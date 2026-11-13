@@ -20,7 +20,7 @@ namespace CriCriMods.Servidor
     public sealed class Plugin : BasePlugin
     {
         public const string Id = "br.com.cricribr.servidor";
-        public const string Versao = "0.4.2";
+        public const string Versao = "0.4.3";
         internal static BepInEx.Logging.ManualLogSource Registro;
 
         public override void Load()
@@ -36,6 +36,8 @@ namespace CriCriMods.Servidor
             // messages (OnEnable), which are real functions, never inlined.
             ClassInjector.RegisterTypeInIl2Cpp<Regiao>();
             ClassInjector.RegisterTypeInIl2Cpp<AbaSala>();
+            ClassInjector.RegisterTypeInIl2Cpp<ProcurarCricriBr>();
+            ClassInjector.RegisterTypeInIl2Cpp<ContaCricriBr>();
 #if AMIGOS_DE_MENTIRA || AMIGOS_REAL
             ClassInjector.RegisterTypeInIl2Cpp<AmigosCricriBr>();
 #endif
@@ -47,6 +49,8 @@ namespace CriCriMods.Servidor
             objeto.hideFlags = HideFlags.HideAndDontSave;
             objeto.AddComponent<Regiao>();
             objeto.AddComponent<AbaSala>();
+            objeto.AddComponent<ProcurarCricriBr>();
+            objeto.AddComponent<ContaCricriBr>();
 #if AMIGOS_DE_MENTIRA || AMIGOS_REAL
             objeto.AddComponent<AmigosCricriBr>();
 #endif

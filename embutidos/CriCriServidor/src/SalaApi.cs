@@ -157,6 +157,7 @@ namespace CriCriMods.Servidor
             public int Codigo;                 // HTTP status (0 = no connection)
             public string Etag;
             public JsonDocument Corpo;         // null on 304 and on errors
+            public string Problema;            // (13/11) on a 400 of MandarRota: the site's sentence ({"problema"}), already through TextoPuro
         }
 
         // GET the room the account is in; the answer arrives on the main thread through Respostas.
@@ -185,6 +186,75 @@ namespace CriCriMods.Servidor
                 catch { l.Codigo = 0; }
                 Respostas.Enqueue(() => { _ocupado = false; Recusada(l.Codigo, usada); depois(l); });
             });
+        }
+
+        // (13/11) GET of another /api/mod/ route ("conta"); the answer arrives on the main thread through Respostas. The caller keeps its
+        // own "asking" flag (this does not touch _ocupado, which is the room tab's). False = nothing was sent (no key, or waiting a 429).
+        internal static bool LerRota(string rota, string etag, Action<Leitura> depois)
+        {
+            if (_chave == null || DateTime.UtcNow < _naoAntes) return false;
+#pragma warning disable CS0162   // no celular PausaDaRecusa é a constante "false"
+            if (PausaDaRecusa) { Respostas.Enqueue(() => depois(new Leitura { Codigo = 401 })); return true; }
+#pragma warning restore CS0162
+            string usada = _chave;
+            var cliente = Cliente();
+            Task.Run(async () =>
+            {
+                var l = new Leitura();
+                try
+                {
+                    using var pedido = new HttpRequestMessage(HttpMethod.Get, Site + "/api/mod/" + rota);
+                    if (!string.IsNullOrEmpty(etag)) pedido.Headers.TryAddWithoutValidation("If-None-Match", etag);
+                    using var r = await cliente.SendAsync(pedido).ConfigureAwait(false);
+                    l.Codigo = (int)r.StatusCode;
+                    l.Etag = r.Headers.ETag?.ToString();
+                    Esperar(r);
+                    if (r.StatusCode == HttpStatusCode.OK)
+                        l.Corpo = JsonDocument.Parse(await r.Content.ReadAsStringAsync().ConfigureAwait(false));
+                }
+                catch { l.Codigo = 0; }
+                Respostas.Enqueue(() => { Recusada(l.Codigo, usada); depois(l); });
+            });
+            return true;
+        }
+
+        // (13/11, fase 4) POST of a JSON body to another /api/mod/ route ("suporte", "avisos/tipo"...). The body is built inside the task
+        // (the first System.Text.Json run costs tens of ms on a phone, see Gravar). The answer arrives on the main thread through Respostas:
+        // Corpo on 200, Problema on 400 (the site's sentence). False = nothing was sent (no key, or waiting a 429).
+        internal static bool MandarRota(string rota, Func<string> json, Action<Leitura> depois)
+        {
+            if (_chave == null || DateTime.UtcNow < _naoAntes) return false;
+#pragma warning disable CS0162   // no celular PausaDaRecusa é a constante "false"
+            if (PausaDaRecusa) { Respostas.Enqueue(() => depois(new Leitura { Codigo = 401 })); return true; }
+#pragma warning restore CS0162
+            string usada = _chave;
+            var cliente = Cliente();
+            Task.Run(async () =>
+            {
+                var l = new Leitura();
+                try
+                {
+                    using var corpo = new StringContent(json(), Encoding.UTF8, "application/json");
+                    using var r = await cliente.PostAsync(Site + "/api/mod/" + rota, corpo).ConfigureAwait(false);
+                    l.Codigo = (int)r.StatusCode;
+                    Esperar(r);
+                    if (r.StatusCode == HttpStatusCode.OK)
+                        l.Corpo = JsonDocument.Parse(await r.Content.ReadAsStringAsync().ConfigureAwait(false));
+                    else if (r.StatusCode == HttpStatusCode.BadRequest)
+                    {
+                        try
+                        {
+                            using var d = JsonDocument.Parse(await r.Content.ReadAsStringAsync().ConfigureAwait(false));
+                            if (d.RootElement.ValueKind == JsonValueKind.Object && d.RootElement.TryGetProperty("problema", out var p) && p.ValueKind == JsonValueKind.String)
+                                l.Problema = TextoPuro.De(p.GetString(), 200);
+                        }
+                        catch { }
+                    }
+                }
+                catch { l.Codigo = 0; }
+                Respostas.Enqueue(() => { Recusada(l.Codigo, usada); depois(l); });
+            });
+            return true;
         }
 
         // PUT the values to the current room (agora) or to the account's next rooms (padrao).

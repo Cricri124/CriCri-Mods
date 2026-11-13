@@ -34,5 +34,26 @@ namespace CriCriMods.Servidor
             if (r.Length > 0 && char.IsHighSurrogate(r[r.Length - 1])) r.Length--;
             return r.ToString();
         }
+
+        // (13/11, fase 4) O mesmo, guardando as quebras de linha de verdade (o caractere, não o "\n" escrito, que vira "/n"): a conversa
+        // do suporte tem parágrafos. No máximo uma linha em branco seguida.
+        internal static string ComLinhas(string s, int max)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var partes = s.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            var r = new StringBuilder();
+            int brancas = 0;
+            foreach (var parte in partes)
+            {
+                var linha = De(parte, max).Trim();
+                if (linha.Length == 0) { if (++brancas > 1 || r.Length == 0) continue; }
+                else brancas = 0;
+                if (r.Length > 0) r.Append('\n');
+                r.Append(linha);
+                if (r.Length >= max) break;
+            }
+            var t = r.ToString().TrimEnd('\n');
+            return t.Length > max ? t.Substring(0, max) : t;
+        }
     }
 }

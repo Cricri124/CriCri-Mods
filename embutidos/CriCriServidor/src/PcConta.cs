@@ -56,8 +56,20 @@ namespace CriCriMods.Servidor
         bool _falhou;
         string _aviso = "";
 
+        // (13/11, o CriCri: "lá [em A MINHA CONTA] aparece o conta cricri br no lugar daquele antes") A porta agora é o botão
+        // CONTA CRICRI BR do menu A MINHA CONTA (ContaCricriBr.cs), que abre a janela da conta; dela, "Chave da conta" abre esta tela.
+        // O botão CONTA BR solto no menu principal não é mais criado.
+        internal static PcTelaConta Instancia;
+        internal static readonly bool BotaoNoMenuPrincipal = false;
+
+        internal void AbrirDeFora()
+        {
+            if (SceneManager.GetActiveScene().name == "MainMenu") AbrirPopup();
+        }
+
         void Update()
         {
+            Instancia = this;
             float agora = Time.unscaledTime;
             if (_botao != null)
             {
@@ -77,6 +89,7 @@ namespace CriCriMods.Servidor
                 return;
             }
             if (_falhou) return;
+            if (!BotaoNoMenuPrincipal) return;
             try
             {
                 if (_menu == null) _menu = FindObjectOfType<MainMenuManager>();
