@@ -159,6 +159,11 @@ public final class ModsRemotos {
         return new File(context.getFilesDir(), PASTA);
     }
 
+    /** This build checks the site for mods (MODS_URL is https; "" turns it off). */
+    public static boolean ligado() {
+        return BuildConfig.MODS_URL.startsWith("https://");
+    }
+
     /** The last accepted catalog, checked again from disk (null when there is none). */
     public static Catalogo atual(Context context) {
         File dir = pasta(context);

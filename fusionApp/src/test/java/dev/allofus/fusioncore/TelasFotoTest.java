@@ -250,6 +250,133 @@ public class TelasFotoTest {
         assertTrue("o fim do conteúdo passa por baixo da barra", doFim[1] + conteudo.getHeight() <= daBarra[1] + 1);
     }
 
+    /**
+     * (13/11, ele: "faça as atualizações quando forem publicadas nos mods, aparece uma notificação no mod atualizado e quando eu
+     * clico no mod aparece, quando foi atualizado, o que chegou") A new catalog brings a newer Replay (with what came) and a newer
+     * Servidor (only the day): "Atualizado" on those two rows, until each is opened; the details say when and what came.
+     */
+    @Test
+    public void modAtualizado_avisoNaLinha_eNovidadesNosDetalhes() throws Exception {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        dev.allofus.fusioncore.tools.CatalogoDeTeste site = new dev.allofus.fusioncore.tools.CatalogoDeTeste();
+        try {
+            // the phone already had catalog 7: what is on the list counts as seen, nothing lit
+            site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(7), null, null);
+            assertEquals("nada aceso antes de chegar versão nova", 0, selosAcesos(abrirApp()));
+
+            // catalog 8: Replay 1.9.0 with what came in it (sample sentences), Servidor 0.4.3 with only the day
+            byte[] dllReplay = "replay 1.9.0".getBytes(StandardCharsets.UTF_8);
+            byte[] dllServidor = "servidor 0.4.3".getBytes(StandardCharsets.UTF_8);
+            JSONObject replay = doApk("com.cricri.replay").put("version", "1.9.0").put("url", "CriCriReplay-1.9.0.dll")
+                    .put("sha256", sha256(dllReplay)).put("atualizado", String.format(java.util.Locale.ROOT, "%tF", java.util.Calendar.getInstance()))
+                    .put("novidades", new org.json.JSONArray()
+                            .put("Botão de pular a reunião enquanto assiste.")
+                            .put("Os nomes ficam em cima dos bonecos, como no jogo.")
+                            .put("Partidas longas abrem mais rápido."));
+            JSONObject servidor = doApk("br.com.cricribr.servidor").put("version", "0.4.3").put("url", "CriCriServidor-0.4.3.dll")
+                    .put("sha256", sha256(dllServidor)).put("atualizado", "2026-11-08");
+            site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(8, replay, servidor), "CriCriReplay-1.9.0.dll", dllReplay);
+            site.guardarDll(ctx, "CriCriServidor-0.4.3.dll", dllServidor);
+
+            SelectorActivity tela = (SelectorActivity) abrirApp();
+            android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
+            View linhaReplay = linha(lista, "CriCri Replay"), linhaServidor = linha(lista, "Servidor CRICRI BR");
+            assertEquals(View.VISIBLE, linhaReplay.findViewById(R.id.mod_novidade).getVisibility());
+            assertEquals(View.VISIBLE, linhaServidor.findViewById(R.id.mod_novidade).getVisibility());
+            assertEquals("só os dois que mudaram", 2, selosAcesos(tela));
+            assertEquals("Atualizado", texto(linhaReplay, R.id.mod_novidade));
+            // the picture with the list in view (it starts below the fold)
+            android.widget.ScrollView rolagem = tela.findViewById(R.id.scroll);
+            int[] daLista = new int[2], daRolagem = new int[2];
+            lista.getLocationOnScreen(daLista);
+            rolagem.getLocationOnScreen(daRolagem);
+            rolagem.scrollTo(0, daLista[1] - daRolagem[1] - Math.round(64 * tela.getResources().getDisplayMetrics().density));
+            esperar(50);
+            foto(tela.getWindow().getDecorView(), "home-mod-atualizado");
+            assertUmaAcaoPrincipal(tela);
+
+            // tapping the Replay: the day, the version and what came, right under the switch; the row's mark goes away
+            linhaReplay.performClick();
+            esperar(300);
+            Dialog folha = tela.ultimaFolha;
+            assertTrue(folha.isShowing());
+            assertEquals(View.VISIBLE, folha.findViewById(R.id.sheet_novidades).getVisibility());
+            assertEquals("Atualizado hoje", texto(folha.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_quando));
+            assertEquals("O que chegou na versão 1.9.0", texto(folha.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
+            assertEquals("o dia já está no bloco: sem o \"atualizado pelo site\"", "por CriCri · versão 1.9.0",
+                    texto(folha.findViewById(R.id.sheet_nome).getRootView(), R.id.sheet_autor));
+            android.widget.LinearLayout frases = folha.findViewById(R.id.sheet_novidades_itens);
+            assertEquals(3, frases.getChildCount());
+            assertEquals(ctx.getString(R.string.sheet_item_format, "Os nomes ficam em cima dos bonecos, como no jogo."),
+                    ((TextView) frases.getChildAt(1)).getText().toString());
+            foto(folha.findViewById(R.id.sheet_nome).getRootView(), "detalhes-novidades");
+            assertEquals("o aviso some ao abrir", View.GONE, linhaReplay.findViewById(R.id.mod_novidade).getVisibility());
+            assertEquals(View.VISIBLE, linhaServidor.findViewById(R.id.mod_novidade).getVisibility());
+            folha.dismiss();
+
+            // the Servidor came without sentences: the day and the version only
+            linhaServidor.performClick();
+            esperar(300);
+            Dialog doServidor = tela.ultimaFolha;
+            int ano = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+            assertEquals(ano == 2026 ? "Atualizado em 08/11" : "Atualizado em 08/11/2026",
+                    texto(doServidor.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_quando));
+            assertEquals("Versão 0.4.3", texto(doServidor.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
+            assertEquals(0, ((android.widget.LinearLayout) doServidor.findViewById(R.id.sheet_novidades_itens)).getChildCount());
+            foto(doServidor.findViewById(R.id.sheet_nome).getRootView(), "detalhes-so-o-dia");
+            doServidor.dismiss();
+
+            // a mod inside the APK (no day, no sentences): no block at all
+            linha(lista, "Otimização").performClick();
+            esperar(300);
+            assertEquals(View.GONE, tela.ultimaFolha.findViewById(R.id.sheet_novidades).getVisibility());
+            tela.ultimaFolha.dismiss();
+
+            // opening the app again: nothing lit
+            assertEquals(0, selosAcesos(abrirApp()));
+        } finally {
+            dev.allofus.fusioncore.tools.CatalogoDeTeste.limpar();
+        }
+    }
+
+    // the APK's own entry of a mod (assets/mods/mods.json), to build a catalog entry that looks like the real one
+    private JSONObject doApk(String id) throws Exception {
+        try (java.io.InputStream in = ctx.getAssets().open("mods/mods.json")) {
+            org.json.JSONArray mods = new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getJSONArray("mods");
+            for (int i = 0; i < mods.length(); i++) if (id.equals(mods.getJSONObject(i).getString("id"))) return mods.getJSONObject(i);
+        }
+        throw new AssertionError("sem " + id + " no mods.json do app");
+    }
+
+    private static String sha256(byte[] dados) throws Exception {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(dados)) hex.append(String.format(java.util.Locale.ROOT, "%02x", b));
+        return hex.toString();
+    }
+
+    private static int selosAcesos(Activity tela) {
+        android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
+        int acesos = 0;
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            View selo = lista.getChildAt(i).findViewById(R.id.mod_novidade);
+            if (selo != null && selo.getVisibility() == View.VISIBLE) acesos++;
+        }
+        return acesos;
+    }
+
+    private static View linha(android.widget.LinearLayout lista, String nome) {
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            View v = lista.getChildAt(i);
+            if (nome.equals(((TextView) v.findViewById(R.id.mod_name)).getText().toString())) return v;
+        }
+        throw new AssertionError("sem a linha " + nome);
+    }
+
+    private static String texto(View dentro, int id) {
+        return ((TextView) dentro.findViewById(id)).getText().toString();
+    }
+
     /** Every touch target of the home screen is at least 48 dp tall and wide. */
     @Test
     public void alvosDeToque_tem48dp() {

@@ -63,6 +63,23 @@
             android:textColor="@color/cricri_warning"
             android:textSize="13sp"
             android:visibility="gone" />
+
+        <!-- (13/11) a version newer than the last one the person saw here: until the row is tapped (the details say when and what came) -->
+        <TextView
+            android:id="@+id/mod_novidade"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_selo_atualizado"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:text="@string/mod_atualizado"
+            android:textColor="@color/cricri_link"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <com.google.android.material.materialswitch.MaterialSwitch

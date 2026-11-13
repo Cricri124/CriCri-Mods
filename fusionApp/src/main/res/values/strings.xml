@@ -71,6 +71,15 @@
     <string name="sheet_parte_do_app">Faz parte do app e fica sempre ligado.</string>
     <string name="sheet_ligado">Ligado</string>
     <string name="sheet_desligado">Desligado</string>
+    <!-- (13/11) a mod updated since the person last saw the list: on its row until it is opened; in its details, the day and what came -->
+    <string name="mod_atualizado">Atualizado</string>
+    <string name="novidades_atualizado_format">Atualizado %1$s</string>
+    <string name="novidades_hoje">hoje</string>
+    <string name="novidades_ontem">ontem</string>
+    <string name="novidades_em_format">em %1$s</string>
+    <string name="novidades_sem_dia">Novidades</string>
+    <string name="novidades_o_que_chegou_format">O que chegou na versão %1$s</string>
+    <string name="novidades_versao_format">Versão %1$s</string>
     <string name="play">JOGAR</string>
     <string name="install_game">Instalar o Among Us</string>
     <string name="resumo_format">Entra %1$s · %2$s</string>

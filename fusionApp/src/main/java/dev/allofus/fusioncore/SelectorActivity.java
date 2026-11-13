@@ -583,6 +583,9 @@ public class SelectorActivity extends AppCompatActivity {
             return;
         }
 
+        // the version of each mod the first time it is in the list counts as seen; a newer one later lights "Atualizado"
+        ModsManager.conhecer(this, mods);
+
         // the ones the person can switch first, then the ones that are part of the app
         List<ModsManager.Mod> ordem = new ArrayList<>();
         for (ModsManager.Mod mod : mods) if (mod.listed && !mod.hidden) ordem.add(mod);
@@ -619,8 +622,11 @@ public class SelectorActivity extends AppCompatActivity {
                     atualizarResumo(gameVersion != null);
                 });
             }
+            // (13/11) updated since the person last looked: the mark stays until the row is tapped
+            TextView novidade = row.findViewById(R.id.mod_novidade);
+            novidade.setVisibility(ModsManager.temNovidade(this, mod) ? View.VISIBLE : View.GONE);
             // the row opens what the mod does; the switch alone turns it on and off
-            row.setOnClickListener(v -> abrirDetalhes(mod, gameVersion, toggle));
+            row.setOnClickListener(v -> abrirDetalhes(mod, gameVersion, toggle, novidade));
             list.addView(row);
         }
         emBreve(list, inflater);
@@ -658,34 +664,27 @@ public class SelectorActivity extends AppCompatActivity {
     private String autorEVersao(ModsManager.Mod mod, int formato) {
         String autor = mod.author.isEmpty() ? getString(R.string.app_name) : mod.author;
         String texto = getString(formato, autor, mod.version);
-        return mod.remoto ? texto + getString(R.string.mod_do_site) : texto;
+        // (13/11) with the day in the catalog, the details' "Atualizado hoje" already says it
+        return mod.remoto && mod.atualizado.isEmpty() ? texto + getString(R.string.mod_do_site) : texto;
     }
 
-    // The details of one mod, from the bottom of the screen: what it does, where it is in the game, the game
-    // version it was checked on and its switch (the same as the row's).
-    private void abrirDetalhes(ModsManager.Mod mod, String gameVersion, MaterialSwitch chaveDaLinha) {
+    // The details of one mod, from the bottom of the screen: when it was updated and what came (when the catalog says), what it
+    // does, where it is in the game, the game version it was checked on and its switch (the same as the row's).
+    private void abrirDetalhes(ModsManager.Mod mod, String gameVersion, MaterialSwitch chaveDaLinha, View seloDaLinha) {
+        // opened: the row's "Atualizado" has done its job
+        ModsManager.marcarVisto(this, mod);
+        seloDaLinha.setVisibility(View.GONE);
+
         var folha = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
         View v = LayoutInflater.from(this).inflate(R.layout.sheet_mod, null, false);
         ((ImageView) v.findViewById(R.id.sheet_icone)).setImageResource(icone(mod.icon));
         ((TextView) v.findViewById(R.id.sheet_nome)).setText(mod.name);
         ((TextView) v.findViewById(R.id.sheet_autor)).setText(autorEVersao(mod, R.string.sheet_autor_format));
         ((TextView) v.findViewById(R.id.sheet_resumo)).setText(mod.description);
+        mostrarNovidades(v, mod);
 
         LinearLayout itens = v.findViewById(R.id.sheet_itens);
-        for (String item : mod.details) {
-            TextView t = new TextView(this);
-            t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
-            // hanging indent: the wrapped lines start under the text, not under the bullet
-            String linha = getString(R.string.sheet_item_format, item);
-            String marca = linha.substring(0, linha.length() - item.length());
-            android.text.SpannableString recuado = new android.text.SpannableString(linha);
-            recuado.setSpan(new android.text.style.LeadingMarginSpan.Standard(0, Math.round(t.getPaint().measureText(marca))),
-                    0, linha.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            t.setText(recuado);
-            t.setTextColor(corPrimaria());
-            t.setPadding(0, dp(8), 0, 0);
-            itens.addView(t);
-        }
+        for (String item : mod.details) itens.addView(itemComMarca(item));
         v.findViewById(R.id.sheet_titulo_itens).setVisibility(mod.details.isEmpty() ? View.GONE : View.VISIBLE);
         v.findViewById(R.id.sheet_titulo_onde).setVisibility(mod.where.isEmpty() ? View.GONE : View.VISIBLE);
         TextView onde = v.findViewById(R.id.sheet_onde);
@@ -727,6 +726,51 @@ public class SelectorActivity extends AppCompatActivity {
 
     // for the tests: the details sheet on screen
     android.app.Dialog ultimaFolha;
+
+    // (13/11) The block at the top of the details: "Atualizado hoje", the version and what came in it, one line each. Gone when the
+    // catalog says neither (a mod inside the APK, a catalog from before the field).
+    private void mostrarNovidades(View folha, ModsManager.Mod mod) {
+        View bloco = folha.findViewById(R.id.sheet_novidades);
+        String quando = quandoFoiAtualizado(mod.atualizado);
+        if (quando == null && mod.novidades.isEmpty()) {
+            bloco.setVisibility(View.GONE);
+            return;
+        }
+        bloco.setVisibility(View.VISIBLE);
+        ((TextView) folha.findViewById(R.id.sheet_novidades_quando)).setText(
+                quando != null ? getString(R.string.novidades_atualizado_format, quando) : getString(R.string.novidades_sem_dia));
+        ((TextView) folha.findViewById(R.id.sheet_novidades_versao)).setText(getString(
+                mod.novidades.isEmpty() ? R.string.novidades_versao_format : R.string.novidades_o_que_chegou_format, mod.version));
+        LinearLayout itens = folha.findViewById(R.id.sheet_novidades_itens);
+        for (String frase : mod.novidades) itens.addView(itemComMarca(frase));
+    }
+
+    // "hoje", "ontem", "em 13/11" (with the year when it is not this year's); null without a valid day
+    private String quandoFoiAtualizado(String dia) {
+        java.util.Calendar hoje = java.util.Calendar.getInstance();
+        Integer dias = ModsManager.diasDesde(dia, hoje);
+        if (dias == null) return null;
+        if (dias == 0) return getString(R.string.novidades_hoje);
+        if (dias == 1) return getString(R.string.novidades_ontem);
+        String[] p = dia.split("-");
+        String data = p[2] + "/" + p[1] + (p[0].equals(String.valueOf(hoje.get(java.util.Calendar.YEAR))) ? "" : "/" + p[0]);
+        return getString(R.string.novidades_em_format, data);
+    }
+
+    // One line of a list in the details, with its bullet. Hanging indent: the wrapped lines start under the text, not under the bullet.
+    private TextView itemComMarca(String item) {
+        TextView t = new TextView(this);
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        String linha = getString(R.string.sheet_item_format, item);
+        String marca = linha.substring(0, linha.length() - item.length());
+        android.text.SpannableString recuado = new android.text.SpannableString(linha);
+        recuado.setSpan(new android.text.style.LeadingMarginSpan.Standard(0, Math.round(t.getPaint().measureText(marca))),
+                0, linha.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        t.setText(recuado);
+        t.setTextColor(corPrimaria());
+        t.setPadding(0, dp(8), 0, 0);
+        return t;
+    }
 
     private int corPrimaria() {
         android.util.TypedValue tv = new android.util.TypedValue();

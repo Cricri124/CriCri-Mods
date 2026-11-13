@@ -1,0 +1,34 @@
+{
+  "formato": 1,
+  "numero": 1,
+  "emitido": "2026-11-13T19:49:00.409Z",
+  "mods": [
+    {
+      "id": "com.cricri.replay",
+      "name": "com.cricri.replay",
+      "author": "CriCri",
+      "version": "9.1.0",
+      "file": "CriCriReplay.dll",
+      "description": "teste",
+      "novidades": [
+        "Botão de pular a reunião no replay.",
+        "Os nomes ficam em cima dos bonecos, como no jogo."
+      ],
+      "sha256": "333511b576e482cd4dc646edbc08c2191372901725ba11b07839e8154cd6dacc",
+      "url": "CriCriReplay-9.1.0.dll",
+      "atualizado": "2026-11-13"
+    },
+    {
+      "id": "br.com.cricribr.servidor",
+      "name": "br.com.cricribr.servidor",
+      "author": "CriCri",
+      "version": "9.0.0",
+      "file": "CriCriServidor.dll",
+      "description": "teste",
+      "sha256": "3e700867cffa2d7aa337d7f1e7429686c4e1192bda0e9c0e922b19a77899f06a",
+      "url": "CriCriServidor-9.0.0.dll",
+      "atualizado": "2026-11-13"
+    }
+  ],
+  "noticias": []
+}

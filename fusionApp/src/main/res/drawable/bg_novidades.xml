@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (13/11) The block of a mod's details with the day it was updated and what came: the calm tile, one step above the sheet. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cricri_tile" />
+    <corners android:radius="12dp" />
+</shape>

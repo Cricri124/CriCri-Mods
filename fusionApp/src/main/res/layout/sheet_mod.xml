@@ -92,6 +92,44 @@
             android:layout_height="1dp"
             android:background="@color/cricri_linha" />
 
+        <!-- (13/11) when this version went out and what came in it (the catalog's "atualizado" and "novidades"); gone without
+             either (a mod inside the APK, an older catalog) -->
+        <LinearLayout
+            android:id="@+id/sheet_novidades"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_novidades"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/sheet_novidades_quando"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/sheet_novidades_versao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="2dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/sheet_novidades_itens"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/sheet_resumo"
             android:layout_width="match_parent"

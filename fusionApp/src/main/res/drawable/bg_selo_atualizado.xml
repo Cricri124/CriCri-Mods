@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (13/11) The "Atualizado" mark on a mod's row: a pale tone of the accent, like the links (the saturated orange stays with JOGAR). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cricri_accent_suave" />
+    <corners android:radius="999dp" />
+</shape>
