@@ -18,7 +18,8 @@ namespace CriCriMods
 
       Os modos (Opcoes.BarraPing, um botão só em Definições): 0 só o ping, 1 ping e FPS, 2 ping, FPS e servidor, 3 escondido
       (nem o do jogo aparece). No Freeplay e onde o jogo não mostra ping, a barra mostra só o FPS (nos modos que têm FPS).
-      No menu principal não existe o texto do ping: lá o FPS continua no contador de antes (Otimizacao.AtualizarContador).
+      No menu principal não existe o texto do ping, e (13/11, ele: "tire o contador de fps quando o jogo ta no menu") lá não
+      aparece FPS nenhum: o contador de antes (Otimizacao.AtualizarContador) saiu.
 
       O editor do HUD (EditorDoHud) arrasta esta barra como os botões: ela é o elemento "ping" do LayoutDoHud.
     */

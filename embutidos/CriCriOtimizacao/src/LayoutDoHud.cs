@@ -58,6 +58,10 @@ namespace CriCriMods
         public int Versao { get; set; } = 1;
         public Dictionary<string, ItemDoHud> Atual { get; set; } = new Dictionary<string, ItemDoHud>();
         public List<Dictionary<string, ItemDoHud>> Presets { get; set; } = new List<Dictionary<string, ItemDoHud>> { null, null, null };
+        // (13/11) onde a pessoa deixou a janela do editor (arrastada); sem isso ela foge do item escolhido sozinha
+        public bool PainelMovido { get; set; }
+        public float PainelX { get; set; }
+        public float PainelY { get; set; }
     }
 
     internal static class LayoutDoHud
@@ -283,6 +287,9 @@ namespace CriCriMods
                         while (a.Presets.Count < 3) a.Presets.Add(null);
                         Limpar(a.Atual);
                         foreach (var p in a.Presets) if (p != null) Limpar(p);
+                        if (!float.IsFinite(a.PainelX) || !float.IsFinite(a.PainelY)) a.PainelMovido = false;
+                        a.PainelX = Finito(a.PainelX, 0f, -14f, 14f);
+                        a.PainelY = Finito(a.PainelY, 0f, -6f, 6f);
                         return a;
                     }
                 }
@@ -315,7 +322,7 @@ namespace CriCriMods
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Caminho));
-                var limpo = new ArquivoDoHud { Versao = 1, Presets = Arquivo.Presets };
+                var limpo = new ArquivoDoHud { Versao = 1, Presets = Arquivo.Presets, PainelMovido = Arquivo.PainelMovido, PainelX = Arquivo.PainelX, PainelY = Arquivo.PainelY };
                 foreach (var par in Arquivo.Atual) if (par.Value != null && !par.Value.Padrao) limpo.Atual[par.Key] = par.Value;
                 File.WriteAllText(Caminho, JsonSerializer.Serialize(limpo, new JsonSerializerOptions { WriteIndented = true }));
             }

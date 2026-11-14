@@ -28,6 +28,16 @@ namespace CriCriMods
 
       O painel é desenhado pelo mod (caixas e a letra do jogo) e lê o dedo direto (Input), sem os botões do jogo: assim nenhum
       clique dele chega no jogo. O que muda vai para o LayoutDoHud, que é quem põe no jogo (o mesmo caminho de fora do editor).
+
+      (13/11, ele: "melhore essa janela do hud que é meio feia e deixa ela ser arrastável a janela")
+      - a cara das janelas do próprio jogo: fundo preto, borda branca, e os botões com a moldura dos botões das Definições
+        (a imagem é copiada do menu de opções do jogo; branca, verde quando ligado, amarela esperando, vermelha confirmando);
+      - em cima, a faixa do título: os pontinhos de pegar, o nome do item escolhido (amarelo) e a dica; embaixo dela, Tamanho
+        e Opacidade como as barras de som do jogo (linha branca e bolinha), com o nome e a porcentagem em cima de cada uma;
+        sem item escolhido, as barras dão lugar a uma frase dizendo o que fazer;
+      - ARRASTAR A JANELA: segurar no fundo dela (fora dos botões e das barras) e arrastar. Onde ela fica é guardado com o HUD
+        (ArquivoDoHud.PainelX/Y) e vale nas próximas vezes; enquanto ninguém arrastou, ela continua fugindo do item escolhido.
+        Um toque parado no fundo da janela ainda escolhe o item que está embaixo dela, como antes.
     */
     internal static class EditorDoHud
     {
@@ -36,16 +46,16 @@ namespace CriCriMods
         const int Camada = 5;          // a camada que a câmera do HUD desenha
         const int Ordem = 3000;        // por cima de tudo do HUD
 
-        // as cores (o azul-escuro dos painéis do jogo, o amarelo do contorno de "usar", o verde dos botões ligados)
-        static readonly Color FundoDoPainel = new Color(0.055f, 0.07f, 0.10f, 0.93f);
-        static readonly Color BordaDoPainel = new Color(1f, 1f, 1f, 0.22f);
-        static readonly Color FundoDoBotao = new Color(0.17f, 0.20f, 0.26f, 1f);
-        static readonly Color BordaDoBotao = new Color(1f, 1f, 1f, 0.16f);
-        static readonly Color Verde = new Color(0.30f, 0.86f, 0.42f, 1f);
-        static readonly Color VerdeEscuro = new Color(0.13f, 0.50f, 0.25f, 1f);
-        static readonly Color VermelhoEscuro = new Color(0.58f, 0.17f, 0.17f, 1f);
+        // (13/11) as cores das janelas do jogo: preto, borda branca, o verde dos botões ligados das Definições; o amarelo do
+        // contorno de "usar" marca o que está escolhido ou esperando
+        static readonly Color FundoDoPainel = new Color(0f, 0f, 0f, 0.94f);
+        static readonly Color FundoDoBotao = new Color(0f, 0f, 0f, 1f);
+        static readonly Color Branco = Color.white;
+        static readonly Color Verde = new Color(0.1f, 1f, 0.1f, 1f);
+        static readonly Color Vermelho = new Color(1f, 0.3f, 0.3f, 1f);
         static readonly Color Amarelo = new Color(1f, 0.86f, 0.18f, 1f);
-        static readonly Color Cinza = new Color(0.68f, 0.72f, 0.78f, 1f);
+        static readonly Color Cinza = new Color(0.72f, 0.72f, 0.72f, 1f);
+        static readonly Color Linha = new Color(1f, 1f, 1f, 0.2f);
         static readonly Color Apagado = new Color(1f, 1f, 1f, 0.32f);
         static readonly Color ContornoDeLeve = new Color(1f, 1f, 1f, 0.45f);
         static readonly Color FundoDaEtiqueta = new Color(0.055f, 0.07f, 0.10f, 0.85f);
@@ -62,8 +72,8 @@ namespace CriCriMods
         sealed class Barra
         {
             public GameObject Go;
-            public SpriteRenderer Trilho, Cheio, Pino;
-            public TextMeshPro Rotulo;
+            public SpriteRenderer Trilho, Pino;
+            public TextMeshPro Rotulo, Valor;
             public Vector2 Centro, Tamanho;
             public float Min, Max;
             public string Nome;
@@ -78,14 +88,19 @@ namespace CriCriMods
         }
 
         static GameObject _raiz, _painelGo;
-        static float _painelY = 1.05f, _painelX;
+        static float _painelY = 1f, _painelX, _painelXPadrao;
+        static Vector2 _painelInicio;
         static HudManager _h;
         static Camera _cam;
         static TextMeshPro _modelo;
         static float _w, _metadeL, _metadeA;
-        const float AlturaDoPainel = 2.25f;
+        const float AlturaDoPainel = 2.45f;
+        const float AlturaDoTitulo = 0.58f;   // a faixa de cima (o nome e os pontinhos de pegar)
+        static SpriteRenderer _bordaDoPainel;
+        // (13/11) as molduras do próprio jogo (menu de opções): a da janela e a dos botões; null = a do mod
+        static Sprite _molduraDoPainel, _molduraDoBotao;
 
-        static TextMeshPro _nome, _dica;
+        static TextMeshPro _nome, _dica, _semItem;
         static Barra _tamanho, _opacidade;
         static Botao _tecla, _visual, _modo, _padrao, _salvarPreset, _pronto;
         static float _xCtx, _cMeio;
@@ -106,7 +121,7 @@ namespace CriCriMods
         static bool _esperandoTecla, _salvandoPreset;
         static float _confirmarPadraoAte, _avisoAte;
         static string _aviso;
-        static int _pegou;            // 0 nada, 1 tamanho, 2 opacidade, 3 botão do painel, 4 peça do HUD
+        static int _pegou;            // 0 nada, 1 tamanho, 2 opacidade, 3 botão do painel, 4 peça do HUD, 5 a janela
         static Botao _botaoPegado;
         static Vector2 _ponteiroInicio, _pivoInicio, _deslocInicio;
         static bool _arrastou, _segurava;
@@ -132,6 +147,7 @@ namespace CriCriMods
                 _h = HudManager.Instance;
                 _cam = _h.UICamera;
                 _modelo = Desenho.ModeloDoHud(_h);
+                MoldurasDoJogo();
                 Travar();
                 Montar();
                 _sel = null; _esperandoTecla = false; _salvandoPreset = false; _pegou = 0; _segurava = false;
@@ -245,56 +261,123 @@ namespace CriCriMods
             // estreito e um pouco para a esquerda: os botões do jogo ficam nas beiradas (os de ação e os de cima à direita,
             // o joystick embaixo à esquerda), e assim o painel cobre o mínimo deles
             _w = Math.Min(7.2f, _metadeL * 2f - 0.4f);
-            _painelX = Mathf.Clamp(-1.1f, -_metadeL + _w / 2f + 0.2f, _metadeL - _w / 2f - 0.2f);
+            _painelXPadrao = Mathf.Clamp(-1.1f, -_metadeL + _w / 2f + 0.2f, _metadeL - _w / 2f - 0.2f);
             _painelGo = new GameObject("Painel");
             _painelGo.layer = Camada;
             _painelGo.transform.SetParent(_raiz.transform, false);
-            _painelY = 1.05f;
+            var a = LayoutDoHud.Arquivo;
+            var inicio = Prender(a.PainelMovido ? new Vector2(a.PainelX, a.PainelY) : new Vector2(_painelXPadrao, 1f));
+            _painelX = inicio.x; _painelY = inicio.y;
             _painelGo.transform.localPosition = new Vector3(_painelX, _painelY, 0f);
             var t = _painelGo.transform;
+            float topo = AlturaDoPainel / 2f, esq = -_w / 2f, dir = _w / 2f;
             Desenho.Caixa(t, "Fundo", _w, AlturaDoPainel, FundoDoPainel, Ordem, Camada);
-            Desenho.Caixa(t, "Borda", _w, AlturaDoPainel, BordaDoPainel, Ordem + 1, Camada, true);
+            _bordaDoPainel = Moldura(t, "Borda", _w, AlturaDoPainel, _molduraDoPainel, Branco, Ordem + 1);
 
-            // linha 1: o nome (e a dica) | Tamanho | Opacidade | Tecla ou Visual
-            float y1 = 0.52f, y2 = -0.55f;
-            float esq = -_w / 2f + 0.18f, util = _w - 0.36f;
-            float cNome = util * 0.21f, cBarra = util * 0.235f, cCtx = util * 0.32f;
-            float x = esq;
-            _nome = Desenho.Texto(t, "Nome", _modelo, 0.25f, Color.white, Ordem + 3, Camada);
-            _nome.transform.localPosition = new Vector3(x + cNome / 2f, y1 + 0.13f, 0f);
-            _nome.rectTransform.sizeDelta = new Vector2(cNome, 0.5f);
-            Encolher(_nome);
-            _dica = Desenho.Texto(t, "Dica", _modelo, 0.15f, Cinza, Ordem + 3, Camada);
-            _dica.transform.localPosition = new Vector3(x + cNome / 2f, y1 - 0.2f, 0f);
-            _dica.rectTransform.sizeDelta = new Vector2(cNome, 0.4f);
-            _dica.enableWordWrapping = true;
-            x += cNome;
-            _tamanho = NovaBarra(t, "Tamanho", new Vector2(x + cBarra / 2f, y1), cBarra - 0.3f, 0.5f, 2f);
-            x += cBarra;
-            _opacidade = NovaBarra(t, "Opacidade", new Vector2(x + cBarra / 2f, y1), cBarra - 0.3f, 0.2f, 1f);
-            x += cBarra;
-            _xCtx = x; _cMeio = cCtx / 2f;
-            _tecla = NovoBotao(t, "Tecla", new Vector2(x + _cMeio / 2f, y1), new Vector2(_cMeio - 0.1f, 0.78f), ApertarTecla);
-            _visual = NovoBotao(t, "Visual", new Vector2(x + _cMeio * 1.5f, y1), new Vector2(_cMeio - 0.1f, 0.78f), ApertarVisual);
-            _modo = NovoBotao(t, "ModoEscuro", new Vector2(x + _cMeio, y1), new Vector2(cCtx - 0.1f, 0.78f), ApertarModoEscuro);
-
-            // linha 2: Padrão | 1 | 2 | 3 | Salvar preset | Pronto
-            float[] larg = { 0.17f, 0.10f, 0.10f, 0.10f, 0.26f, 0.27f };
-            x = esq;
-            var acoes = new Action[] { ApertarPadrao, () => ApertarPreset(0), () => ApertarPreset(1), () => ApertarPreset(2), ApertarSalvarPreset, () => Fechar(true) };
-            var nomes = new[] { "Padrao", "Preset1", "Preset2", "Preset3", "SalvarPreset", "Pronto" };
-            var criados = new Botao[6];
+            // a faixa de cima: os pontinhos de pegar (a janela se arrasta), o nome do item e a dica à direita
+            float yTitulo = topo - AlturaDoTitulo / 2f;
             for (int i = 0; i < 6; i++)
             {
-                float c = util * larg[i];
-                criados[i] = NovoBotao(t, nomes[i], new Vector2(x + c / 2f, y2), new Vector2(c - 0.12f, 0.8f), acoes[i]);
-                x += c;
+                var pt = Desenho.Retangulo(t, "Pegar" + i, 0.075f, 0.075f, Cinza, Ordem + 3, Camada);
+                pt.sprite = Desenho.Circulo();
+                pt.transform.localPosition = new Vector3(esq + 0.27f + (i % 2) * 0.13f, yTitulo + (1 - i / 2) * 0.13f, 0f);
             }
-            _padrao = criados[0];
-            _presets[0] = criados[1]; _presets[1] = criados[2]; _presets[2] = criados[3];
-            _salvarPreset = criados[4];
-            _pronto = criados[5];
+            _nome = Desenho.Texto(t, "Nome", _modelo, 0.25f, Branco, Ordem + 3, Camada, TextAlignmentOptions.Left);
+            _nome.rectTransform.pivot = new Vector2(0f, 0.5f);
+            _nome.rectTransform.sizeDelta = new Vector2(_w * 0.5f, 0.45f);
+            _nome.transform.localPosition = new Vector3(esq + 0.6f, yTitulo, 0f);
+            Encolher(_nome);
+            _dica = Desenho.Texto(t, "Dica", _modelo, 0.16f, Cinza, Ordem + 3, Camada, TextAlignmentOptions.Right);
+            _dica.rectTransform.pivot = new Vector2(1f, 0.5f);
+            _dica.rectTransform.sizeDelta = new Vector2(_w * 0.42f, 0.4f);
+            _dica.transform.localPosition = new Vector3(dir - 0.28f, yTitulo, 0f);
+            Encolher(_dica);
+            var linha = Desenho.Retangulo(t, "Linha", _w - 0.3f, 0.025f, Linha, Ordem + 2, Camada);
+            linha.transform.localPosition = new Vector3(0f, topo - AlturaDoTitulo, 0f);
+
+            // o meio: Tamanho | Opacidade | Tecla e Visual (ou, sem item, a frase e o Modo escuro)
+            float util = _w - 0.5f, x0 = esq + 0.25f, k = util / 6.7f;
+            float yMeio = topo - AlturaDoTitulo - 0.5f;
+            float cBarra = util * 0.3f, vao = util * 0.045f, cCtx = util - 2f * (cBarra + vao);
+            _tamanho = NovaBarra(t, "Tamanho", new Vector2(x0 + cBarra / 2f, yMeio), cBarra, 0.5f, 2f);
+            _opacidade = NovaBarra(t, "Opacidade", new Vector2(x0 + cBarra + vao + cBarra / 2f, yMeio), cBarra, 0.2f, 1f);
+            _xCtx = x0 + 2f * (cBarra + vao); _cMeio = cCtx / 2f;
+            const float hCtx = 0.7f;
+            _tecla = NovoBotao(t, "Tecla", new Vector2(_xCtx + _cMeio / 2f, yMeio), new Vector2(_cMeio - 0.08f, hCtx), ApertarTecla);
+            _visual = NovoBotao(t, "Visual", new Vector2(_xCtx + _cMeio * 1.5f, yMeio), new Vector2(_cMeio - 0.08f, hCtx), ApertarVisual);
+            _modo = NovoBotao(t, "ModoEscuro", new Vector2(_xCtx + _cMeio, yMeio), new Vector2(cCtx - 0.08f, hCtx), ApertarModoEscuro);
+            _semItem = Desenho.Texto(t, "SemItem", _modelo, 0.18f, Cinza, Ordem + 3, Camada);
+            _semItem.transform.localPosition = new Vector3(x0 + cBarra + vao / 2f, yMeio, 0f);
+            _semItem.rectTransform.sizeDelta = new Vector2(2f * cBarra + vao, 0.7f);
+            _semItem.enableWordWrapping = true;
+            _semItem.text = "Toque num item com contorno para mudar o tamanho, a opacidade e a tecla";
+            Encolher(_semItem);
+
+            // embaixo: Padrão | 1 2 3 | Salvar preset ... Pronto (na ponta direita)
+            float yBaixo = -topo + 0.45f, hB = 0.62f;
+            float x = x0;
+            _padrao = NovoBotao(t, "Padrao", new Vector2(x + 0.55f * k, yBaixo), new Vector2(1.1f * k, hB), ApertarPadrao);
+            x += 1.25f * k;
+            for (int i = 0; i < 3; i++)
+            {
+                int n = i;
+                _presets[i] = NovoBotao(t, "Preset" + (i + 1), new Vector2(x + 0.3f * k, yBaixo), new Vector2(0.6f * k, hB), () => ApertarPreset(n));
+                x += 0.68f * k;
+            }
+            x += 0.07f * k;
+            _salvarPreset = NovoBotao(t, "SalvarPreset", new Vector2(x + 0.78f * k, yBaixo), new Vector2(1.55f * k, hB), ApertarSalvarPreset);
+            float wPronto = 1.35f * k;
+            _pronto = NovoBotao(t, "Pronto", new Vector2(dir - 0.25f - wPronto / 2f, yBaixo), new Vector2(wPronto, hB), () => Fechar(true));
             AtualizarTextos();
+        }
+
+        /* (13/11) As molduras do próprio jogo: a da janela do menu de opções e a dos botões dele (a de "Censurar chat"). Só
+           servem se o jogo as desenha em pedaços (Sliced): aí esticam sem deformar a borda. Senão fica a do mod. */
+        static void MoldurasDoJogo()
+        {
+            _molduraDoPainel = _molduraDoBotao = null;
+            try
+            {
+                foreach (var m in UnityEngine.Object.FindObjectsOfType<OptionsMenuBehaviour>(true))
+                {
+                    if (m == null) continue;
+                    var b = m.CensorChatButton != null ? m.CensorChatButton.Background : null;
+                    if (_molduraDoBotao == null && b != null && b.sprite != null && b.drawMode != SpriteDrawMode.Simple) _molduraDoBotao = b.sprite;
+                    var f = m.Background;
+                    if (_molduraDoPainel == null && f != null && f.sprite != null && f.drawMode != SpriteDrawMode.Simple) _molduraDoPainel = f.sprite;
+                }
+            }
+            catch (Exception e) { Log.LogWarning("[hud] molduras do jogo: " + e.Message); }
+            if (!_logouMolduras)
+            {
+                _logouMolduras = true;
+                Log.LogInfo("[hud] editor: moldura da janela " + (_molduraDoPainel != null ? "do jogo (" + _molduraDoPainel.name + ")" : "do mod")
+                    + ", dos botoes " + (_molduraDoBotao != null ? "do jogo (" + _molduraDoBotao.name + ")" : "do mod"));
+            }
+        }
+        static bool _logouMolduras;
+
+        // Uma moldura (só a borda) de w x h: a do jogo, se houver, ou a do mod. A cor tinge a borda.
+        static SpriteRenderer Moldura(Transform pai, string nome, float w, float h, Sprite doJogo, Color cor, int ordem)
+        {
+            if (doJogo == null) return Desenho.Caixa(pai, nome, w, h, cor, ordem, Camada, true);
+            var go = new GameObject(nome);
+            go.layer = Camada;
+            go.transform.SetParent(pai, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = doJogo;
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = new Vector2(w, h);
+            sr.color = cor;
+            sr.sortingOrder = ordem;
+            return sr;
+        }
+
+        // O lugar da janela sempre inteira dentro da tela.
+        static Vector2 Prender(Vector2 p)
+        {
+            float mx = Math.Max(0f, _metadeL - _w / 2f - 0.05f), my = Math.Max(0f, _metadeA - AlturaDoPainel / 2f - 0.05f);
+            return new Vector2(Mathf.Clamp(p.x, -mx, mx), Mathf.Clamp(p.y, -my, my));
         }
 
         // muda o lugar e a largura de um botão do painel (a Tecla e o Visual dividem o espaço, ou um fica com ele todo)
@@ -336,8 +419,8 @@ namespace CriCriMods
             b.Go.transform.SetParent(pai, false);
             b.Go.transform.localPosition = new Vector3(centro.x, centro.y, 0f);
             b.Fundo = Desenho.Caixa(b.Go.transform, "Fundo", tamanho.x, tamanho.y, FundoDoBotao, Ordem + 1, Camada);
-            b.Borda = Desenho.Caixa(b.Go.transform, "Borda", tamanho.x, tamanho.y, BordaDoBotao, Ordem + 2, Camada, true);
-            b.Texto = Desenho.Texto(b.Go.transform, "Texto", _modelo, 0.21f, Color.white, Ordem + 3, Camada);
+            b.Borda = Moldura(b.Go.transform, "Borda", tamanho.x, tamanho.y, _molduraDoBotao, Branco, Ordem + 2);
+            b.Texto = Desenho.Texto(b.Go.transform, "Texto", _modelo, 0.19f, Branco, Ordem + 3, Camada);
             b.Texto.rectTransform.sizeDelta = new Vector2(tamanho.x - 0.12f, tamanho.y);
             b.Texto.enableWordWrapping = true;
             Encolher(b.Texto);
@@ -345,7 +428,9 @@ namespace CriCriMods
             return b;
         }
 
-        const float Encolhe = 0.3f;
+        // (13/11) como as barras de som das Definições do jogo: uma linha branca fina e a bolinha; o nome em cima à esquerda e a
+        // porcentagem em cima à direita (antes os dois ficavam juntos no meio e batiam no texto ao lado)
+        const float YDaLinha = -0.1f;
 
         static Barra NovaBarra(Transform pai, string nome, Vector2 centro, float largura, float min, float max)
         {
@@ -354,33 +439,33 @@ namespace CriCriMods
             b.Go.layer = Camada;
             b.Go.transform.SetParent(pai, false);
             b.Go.transform.localPosition = new Vector3(centro.x, centro.y, 0f);
-            // a caixa redonda tem no mínimo 0,5 de altura: desenhada maior e encolhida por igual, vira um trilho de 0,15 com as pontas redondas
-            b.Trilho = Desenho.Caixa(b.Go.transform, "Trilho", largura / Encolhe, 0.5f, new Color(1f, 1f, 1f, 0.16f), Ordem + 1, Camada);
-            b.Trilho.transform.localPosition = new Vector3(0f, -0.17f, 0f);
-            b.Trilho.transform.localScale = new Vector3(Encolhe, Encolhe, 1f);
-            b.Cheio = Desenho.Caixa(b.Go.transform, "Cheio", largura / Encolhe, 0.5f, Verde, Ordem + 2, Camada);
-            b.Cheio.transform.localScale = new Vector3(Encolhe, Encolhe, 1f);
-            b.Pino = Desenho.Retangulo(b.Go.transform, "Pino", 0.36f, 0.36f, Color.white, Ordem + 3, Camada);
+            // acima da moldura da janela (Ordem + 1), que é a imagem do jogo e é cheia por dentro
+            b.Trilho = Desenho.Retangulo(b.Go.transform, "Trilho", largura, 0.045f, Branco, Ordem + 2, Camada);
+            b.Trilho.transform.localPosition = new Vector3(0f, YDaLinha, 0f);
+            b.Pino = Desenho.Retangulo(b.Go.transform, "Pino", 0.27f, 0.27f, Branco, Ordem + 3, Camada);
             b.Pino.sprite = Desenho.Circulo();
-            b.Rotulo = Desenho.Texto(b.Go.transform, "Rotulo", _modelo, 0.19f, Color.white, Ordem + 3, Camada);
-            b.Rotulo.transform.localPosition = new Vector3(0f, 0.2f, 0f);
-            b.Rotulo.rectTransform.sizeDelta = new Vector2(largura + 0.2f, 0.4f);
+            b.Rotulo = Desenho.Texto(b.Go.transform, "Rotulo", _modelo, 0.18f, Branco, Ordem + 3, Camada, TextAlignmentOptions.Left);
+            b.Rotulo.rectTransform.pivot = new Vector2(0f, 0.5f);
+            b.Rotulo.rectTransform.sizeDelta = new Vector2(largura * 0.7f, 0.35f);
+            b.Rotulo.transform.localPosition = new Vector3(-largura / 2f, 0.2f, 0f);
+            b.Rotulo.text = nome;
+            b.Valor = Desenho.Texto(b.Go.transform, "Valor", _modelo, 0.18f, Amarelo, Ordem + 3, Camada, TextAlignmentOptions.Right);
+            b.Valor.rectTransform.pivot = new Vector2(1f, 0.5f);
+            b.Valor.rectTransform.sizeDelta = new Vector2(largura * 0.4f, 0.35f);
+            b.Valor.transform.localPosition = new Vector3(largura / 2f, 0.2f, 0f);
             return b;
         }
 
         static void PorBarra(Barra b, float valor, bool ativa)
         {
+            if (b.Go.activeSelf != ativa) b.Go.SetActive(ativa);
+            if (!ativa) return;
             float f = Mathf.Clamp01((valor - b.Min) / (b.Max - b.Min));
             float largura = b.Tamanho.x;
-            float cheio = Math.Max(0.5f * Encolhe, largura * f);
-            Desenho.Tamanho(b.Cheio, cheio / Encolhe, 0.5f);
-            b.Cheio.transform.localPosition = new Vector3(-largura / 2f + cheio / 2f, -0.17f, 0f);
-            b.Pino.transform.localPosition = new Vector3(-largura / 2f + largura * f, -0.17f, 0f);
-            string texto = b.Nome + "  <b>" + Mathf.RoundToInt(valor * 100f) + "%</b>";
-            if (b.Rotulo.text != texto) b.Rotulo.text = texto;
-            b.Rotulo.color = ativa ? Color.white : Apagado;
-            b.Pino.color = ativa ? Color.white : Apagado;
-            b.Cheio.color = ativa ? Verde : Apagado;
+            var lugar = new Vector3(-largura / 2f + largura * f, YDaLinha, 0f);
+            if (b.Pino.transform.localPosition != lugar) b.Pino.transform.localPosition = lugar;
+            string texto = Mathf.RoundToInt(valor * 100f) + "%";
+            if (b.Valor.text != texto) b.Valor.text = texto;
         }
 
         // ---------------- todo quadro ----------------
@@ -409,19 +494,30 @@ namespace CriCriMods
             }
         }
 
-        // O painel foge: fica em cima, e desce quando o item escolhido está na metade de cima; some enquanto o dedo arrasta.
+        // O painel foge: fica em cima, e desce quando o item escolhido está na metade de cima; some enquanto o dedo arrasta um item.
+        // (13/11) Depois que a pessoa arrasta a janela, ela fica onde foi deixada (e não foge mais).
         static void LugarDoPainel()
         {
-            bool arrastando = _pegou == 4 && _arrastou;
-            if (_painelGo.activeSelf == arrastando) _painelGo.SetActive(!arrastando);
-            float alvo = 1.05f;
-            var peca = PecaSel();
-            if (peca != null && CaixaDaPeca(peca, out var caixa, out _) && LocalDoMundo(caixa.center).y > 0.1f) alvo = -1.05f;
-            if (Math.Abs(alvo - _painelY) > 0.001f)
+            bool arrastandoPeca = _pegou == 4 && _arrastou;
+            if (_painelGo.activeSelf == arrastandoPeca) _painelGo.SetActive(!arrastandoPeca);
+            var a = LayoutDoHud.Arquivo;
+            Vector2 alvo;
+            if (a.PainelMovido) alvo = new Vector2(a.PainelX, a.PainelY);
+            else
             {
-                _painelY = alvo;
+                alvo = new Vector2(_painelXPadrao, 1f);
+                var peca = PecaSel();
+                if (peca != null && CaixaDaPeca(peca, out var caixa, out _) && LocalDoMundo(caixa.center).y > 0.1f) alvo.y = -1f;
+            }
+            alvo = Prender(alvo);
+            if (Math.Abs(alvo.x - _painelX) > 0.001f || Math.Abs(alvo.y - _painelY) > 0.001f)
+            {
+                _painelX = alvo.x; _painelY = alvo.y;
                 _painelGo.transform.localPosition = new Vector3(_painelX, _painelY, 0f);
             }
+            // a borda fica amarela enquanto a janela é arrastada
+            var cor = _pegou == 5 && _arrastou ? Amarelo : Branco;
+            if (_bordaDoPainel != null && _bordaDoPainel.color != cor) _bordaDoPainel.color = cor;
         }
 
         static Vector2 Local(Vector2 telaPx)
@@ -496,11 +592,31 @@ namespace CriCriMods
                 if (_sel != null && Dentro(pp, _opacidade.Centro, _opacidade.Tamanho, 0.12f)) { _pegou = 2; Arrastar(p); return; }
                 foreach (var b in _botoes)
                     if (b.Go.activeSelf && Dentro(pp, b.Centro, b.Tamanho, 0.05f)) { _pegou = 3; _botaoPegado = b; return; }
+                // (13/11) o resto da janela (a faixa de cima e os vãos): arrastar move a janela; um toque parado escolhe o
+                // item que está embaixo dela (Soltar)
+                _pegou = 5;
+                _painelInicio = new Vector2(_painelX, _painelY);
+                return;
             }
             // depois as peças do HUD: a menor que tem o ponto (com uma folga para o dedo)
+            var melhor = PecaEm(p, out var pivo);
+            if (melhor == null)
+            {
+                // fora de tudo (e fora do painel): nada escolhido, e o painel mostra o Modo escuro
+                Escolher(null);
+                return;
+            }
+            Escolher(melhor.Chave);
+            _pegou = 4;
+            _pivoInicio = pivo;
+        }
+
+        // A peça do HUD neste ponto: a menor que o tem (com uma folga para o dedo), ou null.
+        static LayoutDoHud.Peca PecaEm(Vector2 p, out Vector2 pivo)
+        {
             LayoutDoHud.Peca melhor = null;
             float area = float.MaxValue;
-            Vector2 pivo = default;
+            pivo = default;
             foreach (var peca in LayoutDoHud.Pecas)
             {
                 if (!CaixaDaPeca(peca, out var caixa, out var piv)) continue;
@@ -510,15 +626,17 @@ namespace CriCriMods
                 float a = tam.x * tam.y;
                 if (a < area) { area = a; melhor = peca; pivo = piv; }
             }
-            if (melhor == null)
-            {
-                // fora de tudo (e fora do painel): nada escolhido, e o painel mostra o Modo escuro
-                if (!_painelGo.activeSelf || !Dentro(pp, Vector2.zero, new Vector2(_w, AlturaDoPainel))) Escolher(null);
-                return;
-            }
-            Escolher(melhor.Chave);
-            _pegou = 4;
-            _pivoInicio = pivo;
+            return melhor;
+        }
+
+        // (13/11) A janela no lugar novo (sempre inteira na tela); guardado com o HUD no Pronto.
+        static void MoverPainel(Vector2 d)
+        {
+            var novo = Prender(_painelInicio + d);
+            var a = LayoutDoHud.Arquivo;
+            a.PainelMovido = true;
+            a.PainelX = novo.x;
+            a.PainelY = novo.y;
         }
 
         static void Escolher(string chave)
@@ -556,6 +674,14 @@ namespace CriCriMods
                 if (_pegou == 1) it.Escala = v; else it.Opacidade = v;
                 return;
             }
+            if (_pegou == 5)
+            {
+                var dp = p - _ponteiroInicio;
+                if (!_arrastou && dp.magnitude < 0.08f) return;
+                _arrastou = true;
+                MoverPainel(dp);
+                return;
+            }
             if (_pegou != 4 || _sel == null) return;
             var d = p - _ponteiroInicio;
             if (!_arrastou && d.magnitude < 0.08f) return;
@@ -589,6 +715,17 @@ namespace CriCriMods
             {
                 try { _botaoPegado.Acao?.Invoke(); }
                 catch (Exception e) { Log.LogWarning("[hud] botao do editor: " + e.Message); }
+            }
+            // um toque parado no fundo da janela: o item embaixo dela (como era antes de a janela se arrastar)
+            if (_pegou == 5 && !_arrastou)
+            {
+                var peca = PecaEm(p, out _);
+                if (peca != null) Escolher(peca.Chave);
+            }
+            if (_pegou == 5 && _arrastou)
+            {
+                var a = LayoutDoHud.Arquivo;
+                Log.LogInfo("[hud] editor: janela arrastada para " + a.PainelX.ToString("0.00") + ", " + a.PainelY.ToString("0.00"));
             }
         }
 
@@ -823,13 +960,13 @@ namespace CriCriMods
             _avisoAte = Time.unscaledTime + 2.5f;
         }
 
-        static void Pintar(Botao b, string texto, Color fundo, bool destaque = false, bool ativo = true)
+        // (13/11) como os botões das Definições: o fundo preto e a cor na BORDA (branca; verde ligado; amarela esperando; vermelha
+        // confirmando). Texto apagado = não faz nada agora (preset vazio).
+        static void Pintar(Botao b, string texto, Color borda, bool ativo = true, Color? corDoTexto = null)
         {
             if (b.Texto.text != texto) b.Texto.text = texto;
-            if (b.Fundo.color != fundo) b.Fundo.color = fundo;
-            var borda = destaque ? Amarelo : BordaDoBotao;
             if (b.Borda.color != borda) b.Borda.color = borda;
-            var corTexto = ativo ? Color.white : Apagado;
+            var corTexto = !ativo ? Apagado : corDoTexto ?? Branco;
             if (b.Texto.color != corTexto) b.Texto.color = corTexto;
         }
 
@@ -839,11 +976,15 @@ namespace CriCriMods
             var it = _sel != null ? LayoutDoHud.Item(_sel) : null;
             float agora = Time.unscaledTime;
             bool aviso = agora < _avisoAte;
-            string nome = aviso ? _aviso : peca != null ? peca.Nome : "Toque num item";
+            string nome = aviso ? _aviso : peca != null ? peca.Nome : "Personalizar HUD";
             if (_nome.text != nome) _nome.text = nome;
-            _nome.color = peca != null || aviso ? Amarelo : Color.white;
-            string dica = peca != null ? (peca.DoChat ? "Arraste; o chat abre para editar" : "Arraste para mover") : "Tudo com contorno se edita";
+            var corNome = peca != null || aviso ? Amarelo : Branco;
+            if (_nome.color != corNome) _nome.color = corNome;
+            string dica = peca != null ? (peca.DoChat ? "Arraste o item; o chat abre para editar" : "Arraste o item para mover")
+                : "Segure aqui para arrastar a janela";
             if (_dica.text != dica) _dica.text = dica;
+            bool semItem = peca == null;
+            if (_semItem.gameObject.activeSelf != semItem) _semItem.gameObject.SetActive(semItem);
 
             PorBarra(_tamanho, it != null ? it.Escala : 1f, peca != null);
             PorBarra(_opacidade, it != null ? it.Opacidade : 1f, peca != null);
@@ -853,39 +994,39 @@ namespace CriCriMods
             if (_tecla.Go.activeSelf != mTecla) _tecla.Go.SetActive(mTecla);
             if (_visual.Go.activeSelf != mVisual) _visual.Go.SetActive(mVisual);
             if (_modo.Go.activeSelf != mModo) _modo.Go.SetActive(mModo);
-            float largo = _cMeio * 2f - 0.1f, estreito = _cMeio - 0.1f;
+            float largo = _cMeio * 2f - 0.08f, estreito = _cMeio - 0.08f;
             if (mTecla && mVisual) { Encaixar(_tecla, _xCtx + _cMeio / 2f, estreito); Encaixar(_visual, _xCtx + _cMeio * 1.5f, estreito); }
             else if (mTecla) Encaixar(_tecla, _xCtx + _cMeio, largo);
             else if (mVisual) Encaixar(_visual, _xCtx + _cMeio, largo);
             if (mVisual)
             {
                 bool escuro = it != null && it.Visual == 1;
-                Pintar(_visual, "Visual\n<b>" + LayoutDoHud.NomeDoVisual(escuro ? 1 : 0) + "</b>", escuro ? VerdeEscuro : FundoDoBotao);
+                Pintar(_visual, "Visual\n<b>" + LayoutDoHud.NomeDoVisual(escuro ? 1 : 0) + "</b>", escuro ? Verde : Branco);
             }
             if (mTecla)
             {
-                if (_esperandoTecla) Pintar(_tecla, "Aperte uma tecla", FundoDoBotao, true);
+                if (_esperandoTecla) Pintar(_tecla, "Aperte uma tecla", Amarelo, true, Amarelo);
                 else
                 {
                     bool tem = it != null && !string.IsNullOrEmpty(it.Tecla);
-                    Pintar(_tecla, "Tecla\n<b>" + LayoutDoHud.NomeDaTecla(tem ? it.Tecla : "") + "</b>", tem ? VerdeEscuro : FundoDoBotao);
+                    Pintar(_tecla, "Tecla\n<b>" + LayoutDoHud.NomeDaTecla(tem ? it.Tecla : "") + "</b>", tem ? Verde : Branco);
                 }
             }
             if (mModo)
             {
                 int m = LayoutDoHud.ModoEscuro();
-                Pintar(_modo, "Modo escuro\n<b>" + LayoutDoHud.NomeDoModoEscuro(m) + "</b>", m != LayoutDoHud.EscuroNormal ? VerdeEscuro : FundoDoBotao);
+                Pintar(_modo, "Modo escuro\n<b>" + LayoutDoHud.NomeDoModoEscuro(m) + "</b>", m != LayoutDoHud.EscuroNormal ? Verde : Branco);
             }
 
             bool confirmando = agora < _confirmarPadraoAte;
-            Pintar(_padrao, confirmando ? "Toque de novo" : "Padrão", confirmando ? VermelhoEscuro : FundoDoBotao, confirmando);
+            Pintar(_padrao, confirmando ? "Toque de novo" : "Padrão", confirmando ? Vermelho : Branco, true, confirmando ? Vermelho : (Color?)null);
             for (int i = 0; i < 3; i++)
             {
                 bool salvo = LayoutDoHud.TemPreset(i);
-                Pintar(_presets[i], (i + 1).ToString(), _salvandoPreset ? FundoDoBotao : salvo ? VerdeEscuro : FundoDoBotao, _salvandoPreset, _salvandoPreset || salvo);
+                Pintar(_presets[i], (i + 1).ToString(), _salvandoPreset ? Amarelo : salvo ? Verde : Branco, _salvandoPreset || salvo);
             }
-            Pintar(_salvarPreset, _salvandoPreset ? "Toque no número" : "Salvar preset", FundoDoBotao, _salvandoPreset);
-            Pintar(_pronto, "<b>Pronto</b>", VerdeEscuro);
+            Pintar(_salvarPreset, _salvandoPreset ? "Toque no número" : "Salvar preset", _salvandoPreset ? Amarelo : Branco, true, _salvandoPreset ? Amarelo : (Color?)null);
+            Pintar(_pronto, "<b>Pronto</b>", Verde, true, Verde);
         }
 
 #if OTIM_TESTE
@@ -905,7 +1046,15 @@ namespace CriCriMods
         {
             foreach (var b in _botoes.ToArray()) if (b.Go != null && b.Go.name == "Botao" + qual) { b.Acao?.Invoke(); return; }
         }
-        internal static string TesteEstado() => Aberto ? "aberto, escolhido " + (_sel ?? "nada") + ", " + _ligados.Count + " ligados, " + _colisores.Count + " colisores desligados, chat " + (_abriuChat ? "aberto pelo editor" : "-") + ", modo escuro " + LayoutDoHud.NomeDoModoEscuro(LayoutDoHud.ModoEscuro()) : "fechado";
+        internal static string TesteEstado() => Aberto ? "aberto, escolhido " + (_sel ?? "nada") + ", " + _ligados.Count + " ligados, " + _colisores.Count + " colisores desligados, chat " + (_abriuChat ? "aberto pelo editor" : "-") + ", modo escuro " + LayoutDoHud.NomeDoModoEscuro(LayoutDoHud.ModoEscuro())
+            + ", janela em (" + _painelX.ToString("0.00") + "," + _painelY.ToString("0.00") + ")" + (LayoutDoHud.Arquivo.PainelMovido ? " arrastada" : " sozinha") : "fechado";
+        // (13/11) arrastar a janela como o dedo faria: segurar no fundo e mover dx, dy
+        internal static void TesteArrastarJanela(float dx, float dy)
+        {
+            _painelInicio = new Vector2(_painelX, _painelY);
+            MoverPainel(new Vector2(dx, dy));
+        }
+        internal static void TesteJanelaSozinha() { LayoutDoHud.Arquivo.PainelMovido = false; }
 #endif
     }
 }

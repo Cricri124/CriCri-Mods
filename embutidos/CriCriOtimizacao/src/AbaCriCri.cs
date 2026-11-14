@@ -19,6 +19,21 @@ namespace CriCriMods
     // ("Imagem tremida") in the middle. So the options are copies of the game's own buttons and slider. The game
     // positions its buttons only after the menu opens (at Start they all read (0,0,0)), so the layout is measured
     // while the tab is on screen and redone every half second.
+    //
+    /* (13/11, ele: "organizee tambem todas as configuraçoes no celular e pc, no geral, em controlos, tire o comando e o
+       tátil e o dimensoes e coloque só o personalizar hud lá, em cima do modo streamer")
+       A aba Geral do jogo começa com "Controlos": dois botões de modo (no celular "Comando" e "Tátil", no PC os MESMOS
+       objetos dizem "Rato" e "Rato e Teclado") e, só no celular, a barra "Dimensões" (tamanho do analógico). Agora:
+         Controlos
+           [Personalizar HUD]        <- na linha dos dois botões de modo, no meio
+           [Modo streamer]           <- uma linha abaixo (no PC é o botão do próprio jogo, trazido de baixo)
+         (PC) [Mover com rato] [Alterar atalhos]   <- o título "Opções do teclado" sai para caber
+         Som ...
+         [Censurar chat] [Convites]
+         [Texto para daltónicos] [Nome na cor do jogador]   <- no PC entra no lugar que era do streamer
+       Os botões de modo e a barra ficam ESCONDIDOS (SetActive), não apagados: o modo de controle e o tamanho guardados
+       continuam valendo, e o tamanho do analógico agora se acerta no editor do HUD. O "Personalizar HUD" sai de
+       Gráficos (celular) e da aba Otimização (PC); se a Geral não tiver os botões de modo, ele fica onde estava. */
     internal static class AbaCriCri
     {
         static BepInEx.Logging.ManualLogSource Log => Plugin.Registro;
@@ -29,6 +44,7 @@ namespace CriCriMods
             public Func<bool> Ligada;      // green border when true (like the game's "Sim")
             public Action Clique;
             public Func<bool> Visivel;     // null = always
+            public bool Sozinha;           // (13/11) PC: a fileira inteira, no meio (a chave "Otimização" em cima das outras)
             public GameObject Objeto;
             public TextMeshPro Texto;
             public SpriteRenderer Fundo;
@@ -65,6 +81,14 @@ namespace CriCriMods
             public Opcao Daltonico, Streamer;
             public Transform BotaoDaltonico, ColunaDireita, Geral;
             public float VaoLogado = -1f;
+            // (13/11) "Controlos" da aba Geral (ver MontarControlos): os dois botões de modo do jogo marcam a linha do
+            // "Personalizar HUD"; o que sai fica na lista Escondidos; no PC o modo streamer é o botão do próprio jogo.
+            public Opcao Hud;
+            public Transform Modo1, Modo2, StreamerDoJogo;
+            public readonly List<GameObject> Escondidos = new List<GameObject>();
+            public GameObject GeralGo;
+            public int QuadrosNaTela;
+            public bool LogouControlos;
             // (11/11) No PC as opções ficam numa aba própria (MontarPc): a aba, a aba do jogo que serviu de molde e
             // o lugar dela na lista do jogo.
             public bool Pc;
@@ -150,15 +174,17 @@ namespace CriCriMods
                 if (m.Menu == null || m.Conteudo == null) { mortos.Add(par.Key); continue; }
                 if (m.Pc)
                 {
-                    // PC: a aba própria. Nada do mod entra em Gráficos nem em Geral.
+                    // PC: a aba própria, e (13/11) na Geral o "Personalizar HUD", o streamer e o nome na cor
                     PosicionarAbaPc(m);
+                    PosicionarDaltonico(m);
+                    PosicionarGeral(m);
                     if (!m.Conteudo.activeInHierarchy) continue;
                     PosicionarPc(m);
                     Atualizar(m);
                     continue;
                 }
                 PosicionarDaltonico(m);
-                PosicionarStreamer(m);
+                PosicionarGeral(m);
                 if (!m.Conteudo.activeInHierarchy) continue;
                 Posicionar(m);
                 Atualizar(m);
@@ -229,14 +255,7 @@ namespace CriCriMods
             // General tab: the colorblind colors option beside the game's colorblind button, and streamer mode.
             if (menu.ColorBlindButton != null)
             {
-                var o = Opcoes.Atual;
-                m.Daltonico = new Opcao
-                {
-                    Rotulo = () => "Nome na cor do jogador: " + (o.DaltonicoCorNoNome ? "Sim" : "Não"),
-                    Ligada = () => o.DaltonicoCorNoNome,
-                    Clique = () => { o.DaltonicoCorNoNome = !o.DaltonicoCorNoNome; Salvar(); },
-                    Visivel = () => DataManager.IsSettingsLoaded && DataManager.Settings.Accessibility.ColorBlindMode,
-                };
+                m.Daltonico = OpcaoDoDaltonico(null);
                 m.BotaoDaltonico = menu.ColorBlindButton.transform;
                 m.ColunaDireita = menu.EnableFriendInvitesButton != null ? menu.EnableFriendInvitesButton.transform : null;
                 Copiar(m, m.Daltonico, menu.ColorBlindButton, m.BotaoDaltonico.parent, "CriCriDaltonico");
@@ -255,11 +274,70 @@ namespace CriCriMods
                     },
                 };
                 Copiar(m, m.Streamer, menu.ColorBlindButton, m.BotaoDaltonico.parent, "CriCriStreamer");
+                // (13/11) "Controlos": o "Personalizar HUD" no lugar de Comando/Tátil/Dimensões, em cima do streamer
+                MontarControlos(m);
             }
             Log.LogInfo("[aba] " + m.Opcoes.Count + " opcoes em Graficos (modelo " + modelo.name + ")"
                 + (m.Resolucao != null ? " + barra de resolucao (" + m.Resolucao.Passos.Count + " tamanhos, copia de " + barraModelo.name + ")" : "")
-                + (m.Daltonico != null ? " + cor no nome e modo streamer em Geral" : ""));
+                + (m.Daltonico != null ? " + cor no nome e modo streamer em Geral" : "")
+                + (m.Hud != null ? " + Personalizar HUD em Controlos" : ""));
             return m;
+        }
+
+        /* (13/11) "Controlos" da aba Geral. Os dois botões de modo do jogo são achados pelos campos do menu (JoystickButton
+           e TouchButton são os fundos deles; o botão é o pai com o PassiveButton). Saem eles, a barra "Dimensões" e, no PC,
+           o título "Opções do teclado"; entra a cópia do botão do jogo "Personalizar HUD". Sem os dois botões: nada muda
+           (o HUD continua em Gráficos / na aba Otimização). */
+        static bool MontarControlos(Montagem m)
+        {
+            var menu = m.Menu;
+            if (m.BotaoDaltonico == null || menu.ColorBlindButton == null) return false;
+            var a = BotaoDoJogo(menu.JoystickButton, m.Geral);
+            var b = BotaoDoJogo(menu.TouchButton, m.Geral);
+            if (a == null || b == null || a == b)
+            {
+                Log.LogWarning("[aba] Geral: nao achei os botoes de modo do jogo (Controlos); o Personalizar HUD fica onde estava");
+                return false;
+            }
+            m.Modo1 = a;
+            m.Modo2 = b;
+            m.Escondidos.Add(a.gameObject);
+            m.Escondidos.Add(b.gameObject);
+            if (menu.JoystickSizeSlider != null) m.Escondidos.Add(menu.JoystickSizeSlider.gameObject);
+            if (m.Pc && menu.KeyboardOptions != null)
+            {
+                // o título "Opções do teclado" (filho direto com texto e sem botão); os dois botões dele ficam
+                var ko = menu.KeyboardOptions.transform;
+                for (int i = 0; i < ko.childCount; i++)
+                {
+                    var f = ko.GetChild(i);
+                    if (f.GetComponent<TextMeshPro>() != null && f.GetComponent<PassiveButton>() == null) m.Escondidos.Add(f.gameObject);
+                }
+                // no PC o streamer é o botão do próprio jogo (o mesmo que o jogo põe embaixo, ao lado do daltónico)
+                if (menu.StreamerModeButton != null) m.StreamerDoJogo = menu.StreamerModeButton.transform;
+            }
+            m.Hud = OpcaoDoHud(m, null);
+            Copiar(m, m.Hud, menu.ColorBlindButton, m.BotaoDaltonico.parent, "CriCriHud");
+            m.GeralGo = (m.Geral != null ? m.Geral : m.BotaoDaltonico.parent).gameObject;
+            return true;
+        }
+
+        // Pinta o nome de cada jogador na cor dele; só aparece com o modo daltónico do jogo ligado (aba Geral).
+        static Opcao OpcaoDoDaltonico(Func<bool> tambem) => new Opcao
+        {
+            Rotulo = () => "Nome na cor do jogador: " + (Opcoes.Atual.DaltonicoCorNoNome ? "Sim" : "Não"),
+            Ligada = () => Opcoes.Atual.DaltonicoCorNoNome,
+            Clique = () => { var o = Opcoes.Atual; o.DaltonicoCorNoNome = !o.DaltonicoCorNoNome; Salvar(); },
+            Visivel = () => (tambem == null || tambem()) && DataManager.IsSettingsLoaded && DataManager.Settings.Accessibility.ColorBlindMode,
+        };
+
+        // O botão do jogo dono de um desenho: o próprio objeto ou o primeiro pai (até a aba) que tem PassiveButton.
+        static Transform BotaoDoJogo(SpriteRenderer fundo, Transform aba)
+        {
+            if (fundo == null) return null;
+            for (var t = fundo.transform; t != null && t != aba; t = t.parent)
+                if (t.GetComponent<PassiveButton>() != null) return t;
+            return fundo.transform.parent;
         }
 
         // A copy of one of the game's on/off buttons, without the game's behaviour, calling ours.
@@ -442,9 +520,104 @@ namespace CriCriMods
             Pintar(op);
         }
 
+        /* (13/11) "Controlos": o "Personalizar HUD" no meio da linha dos dois botões de modo (que saem) e o modo streamer uma
+           linha abaixo, no passo das fileiras de botões do próprio jogo. Tudo medido do que está na tela, então segue o
+           menu e a partida, o celular e o PC. Sem os botões de modo (MontarControlos não os achou): o jeito de antes. */
+        static void PosicionarGeral(Montagem m)
+        {
+            if (m.Modo1 == null || m.Modo2 == null || m.Hud == null)
+            {
+                if (!m.Pc) PosicionarStreamer(m);
+                return;
+            }
+            if (m.GeralGo == null || !m.GeralGo.activeInHierarchy) return;
+            EsconderControles(m);
+            Vector3 a = m.Modo1.position, b = m.Modo2.position;
+            // antes de a caixa abrir de verdade os botões do jogo estão todos no mesmo ponto: espera (o HUD fica escondido)
+            if ((a - b).sqrMagnitude < 0.01f) return;
+            float passo = PassoDasLinhas(m);
+            var linhaHud = new Vector3((a.x + b.x) * 0.5f, a.y, a.z);
+            var linhaStreamer = new Vector3(linhaHud.x, a.y - passo, a.z);
+            Por(m.Hud, linhaHud);
+            if (m.Pc)
+            {
+                var s = m.StreamerDoJogo;
+                if (s != null && s.gameObject.activeInHierarchy)
+                {
+                    var alvo = new Vector3(linhaStreamer.x, linhaStreamer.y, s.position.z);
+                    if ((s.position - alvo).sqrMagnitude > 0.00001f) s.position = alvo;
+                }
+            }
+            else Por(m.Streamer, linhaStreamer);
+            if (!m.LogouControlos)
+            {
+                m.LogouControlos = true;
+                Log.LogInfo("[aba] Geral: Personalizar HUD em Controlos (" + linhaHud.x.ToString("0.00") + "," + linhaHud.y.ToString("0.00")
+                    + "), streamer uma linha abaixo (passo " + passo.ToString("0.00") + "); escondidos " + m.Escondidos.Count + " controles do jogo");
+            }
+        }
+
+        // O que saiu de "Controlos" fica desligado. O jogo religa a barra "Dimensões" ao abrir as Definições (ResetText),
+        // por isso isto também roda em todo quadro com a aba Geral na tela (Quadro).
+        static void EsconderControles(Montagem m)
+        {
+            for (int i = 0; i < m.Escondidos.Count; i++)
+            {
+                var go = m.Escondidos[i];
+                if (go != null && go.activeSelf) go.SetActive(false);
+            }
+        }
+
+        // A distância entre duas fileiras de botões do jogo (Censurar chat -> Texto para daltónicos); sem elas, 1,22 botão.
+        static float PassoDasLinhas(Montagem m)
+        {
+            var menu = m.Menu;
+            float altura = 0.4f;
+            var f = menu.ColorBlindButton != null ? menu.ColorBlindButton.Background : null;
+            if (f != null && f.bounds.size.y > 0.01f) altura = f.bounds.size.y;
+            if (menu.CensorChatButton != null && menu.ColorBlindButton != null)
+            {
+                float d = Math.Abs(menu.CensorChatButton.transform.position.y - menu.ColorBlindButton.transform.position.y);
+                if (d > altura * 1.05f && d < altura * 2.5f) return d;
+            }
+            return altura * 1.22f;
+        }
+
+        // Uma cópia de botão do jogo num lugar do mundo (ligada e com o texto/borda em dia).
+        static void Por(Opcao op, Vector3 alvo)
+        {
+            if (op == null || op.Objeto == null) return;
+            if (!op.Objeto.activeSelf) op.Objeto.SetActive(true);
+            if ((op.Objeto.transform.position - alvo).sqrMagnitude > 0.00001f) op.Objeto.transform.position = alvo;
+            Pintar(op);
+        }
+
+        /* (13/11) Todo quadro, e barato (uma pergunta por menu; mais três só com a aba Geral na tela): os controles que
+           saíram continuam fora mesmo quando o jogo os religa, e no quadro em que a aba Geral aparece o HUD e o streamer
+           já entram no lugar (antes esperavam o meio segundo do Procurar). */
+        public static void Quadro()
+        {
+            if (_montagens.Count == 0) return;
+            foreach (var m in _montagens.Values)
+            {
+                if (m.Hud == null || m.GeralGo == null) continue;
+                bool naTela = m.GeralGo.activeInHierarchy;
+                if (!naTela) { m.QuadrosNaTela = 0; continue; }
+                // nos primeiros quadros a caixa ainda está abrindo: o lugar é refeito a cada quadro; depois só esconde
+                if (m.QuadrosNaTela < 10)
+                {
+                    m.QuadrosNaTela++;
+                    try { PosicionarDaltonico(m); PosicionarGeral(m); }
+                    catch (Exception e) { if (m.QuadrosNaTela == 1) Log.LogWarning("[aba] Geral: " + e.GetType().Name + ": " + e.Message); }
+                }
+                else EsconderControles(m);
+            }
+        }
+
         // Streamer mode goes in the tallest empty band of the General tab above the first row of on/off buttons
         // (on the phone, between "Dimensões" and "Som"), centered between the two columns. Measured from what is on
         // screen, so it follows the layout (joystick or touch controls, menu or match).
+        // (13/11) Só quando a Geral não tem os botões de modo; com eles, PosicionarGeral.
         static void PosicionarStreamer(Montagem m)
         {
             var op = m.Streamer;
@@ -554,7 +727,10 @@ namespace CriCriMods
                 if (k < Acima)
                 {
                     int linha = k / 2, coluna = k % 2;
-                    alvo = new Vector3(centro.x + (coluna == 0 ? -meiaColuna : meiaColuna), centro.y + passoY * (filas - linha), centro.z);
+                    // (13/11) a última de cima, sozinha na fileira, fica no meio (como já era embaixo)
+                    bool sozinha = coluna == 0 && k == Math.Min(visiveis, Acima) - 1;
+                    float x = sozinha ? centro.x : centro.x + (coluna == 0 ? -meiaColuna : meiaColuna);
+                    alvo = new Vector3(x, centro.y + passoY * (filas - linha), centro.z);
                 }
                 else
                 {
@@ -645,8 +821,8 @@ namespace CriCriMods
             });
             // (12/11) o "Contador de FPS" virou a barra do ping: o FPS vai junto do ping, embaixo
             m.Opcoes.Add(OpcaoDoPing(pagina1));
-            // row 2
-            m.Opcoes.Add(OpcaoDoHud(m, pagina1));
+            // row 2. (13/11) O "Personalizar HUD" foi para Geral > Controlos; aqui só se a Geral não tiver onde pô-lo.
+            m.Opcoes.Add(OpcaoDoHud(m, () => !_mais && m.Hud == null));
             m.Opcoes.Add(OpcaoDoEscuro(pagina1));
             m.Opcoes.Add(new Opcao
             {
@@ -836,6 +1012,12 @@ namespace CriCriMods
             menu.Tabs = lista;
 
             var m = new Montagem { Menu = menu, Conteudo = conteudo, Pc = true, Aba = aba, MoldeDaAba = molde, IndiceDaAba = nova };
+            // (13/11) aba Geral do jogo: o Personalizar HUD e o streamer em Controlos, o nome na cor ao lado do daltónico
+            if (PcComoCelular)
+            {
+                try { MontarGeralPc(m); }
+                catch (Exception e) { Log.LogWarning("[aba] PC: Geral: " + e.GetType().Name + ": " + e.Message); }
+            }
             CriarOpcoesPc(m);
             for (int i = 0; i < m.Opcoes.Count; i++)
                 Copiar(m, m.Opcoes[i], modelo, conteudo.transform, "CriCriOpcao" + i);
@@ -843,6 +1025,28 @@ namespace CriCriMods
             PosicionarAbaPc(m);
             Log.LogInfo("[aba] PC: aba Otimizacao com " + m.Opcoes.Count + " opcoes (aba " + (nova + 1) + " de " + (nova + 1) + ", molde " + molde.name + ")");
             return m;
+        }
+
+        /* (13/11) No PC a aba Geral fica como a do celular: os botões "Rato" / "Rato e Teclado" saem (são os mesmos objetos
+           que no celular dizem "Comando" / "Tátil"), o "Personalizar HUD" entra no lugar, o "Modo para streamers" do jogo
+           sobe para baixo dele e o "Nome na cor do jogador" ocupa o lugar que era do streamer. false = a Geral do PC
+           continua só do jogo e o HUD e o nome na cor ficam na aba Otimização (como era até 12/11). */
+        const bool PcComoCelular = true;
+
+        static void MontarGeralPc(Montagem m)
+        {
+            var menu = m.Menu;
+            if (menu.ColorBlindButton == null) return;
+            var abas = menu.Tabs;
+            for (int i = 0; i < abas.Length && m.Geral == null; i++)
+                if (abas[i] != null && abas[i].Content != null && menu.ColorBlindButton.transform.IsChildOf(abas[i].Content.transform))
+                    m.Geral = abas[i].Content.transform;
+            m.BotaoDaltonico = menu.ColorBlindButton.transform;
+            m.ColunaDireita = menu.EnableFriendInvitesButton != null ? menu.EnableFriendInvitesButton.transform : null;
+            if (!MontarControlos(m)) return;
+            m.Daltonico = OpcaoDoDaltonico(null);
+            Copiar(m, m.Daltonico, menu.ColorBlindButton, m.BotaoDaltonico.parent, "CriCriDaltonico");
+            Log.LogInfo("[aba] PC: Geral com Personalizar HUD e streamer em Controlos, nome na cor ao lado do daltonico");
         }
 
         // Uma aba que não é do jogo: a nossa ou a de outro mod do CriCri (a "CriCri" do QoL).
@@ -961,16 +1165,20 @@ namespace CriCriMods
             float passoY = altura * 1.3f;
             float y0 = yAbas - altura * 1.9f;
 
-            int k = 0;
+            // (13/11) uma opção "Sozinha" ocupa a fileira inteira, no meio; a última que sobra sozinha também vai para o meio
+            int ultima = -1;
+            for (int i = 0; i < m.Opcoes.Count; i++)
+                if (m.Opcoes[i].Objeto != null && m.Opcoes[i].Objeto.activeSelf) ultima = i;
+            int linha = 0, coluna = 0;
             for (int i = 0; i < m.Opcoes.Count; i++)
             {
                 var op = m.Opcoes[i];
                 if (op.Objeto == null || !op.Objeto.activeSelf) continue;
-                int linha = k / 2, coluna = k % 2;
-                bool sozinha = coluna == 0 && k == visiveis - 1;
-                float x = sozinha ? (xEsq + xDir) * 0.5f : (coluna == 0 ? xEsq : xDir);
+                if (op.Sozinha && coluna != 0) { linha++; coluna = 0; }
+                bool meio = op.Sozinha || (coluna == 0 && i == ultima);
+                float x = meio ? (xEsq + xDir) * 0.5f : (coluna == 0 ? xEsq : xDir);
                 var alvo = new Vector3(x, y0 - passoY * linha, z);
-                k++;
+                if (op.Sozinha || coluna == 1) { linha++; coluna = 0; } else coluna = 1;
                 if ((op.Objeto.transform.localPosition - alvo).sqrMagnitude > 0.0001f) op.Objeto.transform.localPosition = alvo;
             }
             if (!m.PosicionouPc)
@@ -988,16 +1196,17 @@ namespace CriCriMods
             var quadros = new List<int> { 0, 30, 60, 90, 120, 144, 165, 240 };
             string Sn(bool v) => v ? "Sim" : "Não";
 
+            /* (13/11) Em ordem: a chave geral sozinha em cima; depois o desempenho (FPS, movimento, texturas, flash) e por
+               último a aparência (ping, modo escuro). O "Personalizar HUD" e o "Nome na cor" foram para a aba Geral; só
+               voltam para cá se a Geral não tiver onde pô-los (PcComoCelular desligado ou sem os botões de modo). */
             m.Opcoes.Add(new Opcao
             {
                 // a chave geral, para comparar: "Não" = o jogo como vem (o contador fica)
                 Rotulo = () => "Otimização: " + (o.Ligada ? "Sim" : "Não (jogo normal)"),
                 Ligada = () => o.Ligada,
                 Clique = () => { o.Ligada = !o.Ligada; Salvar(); },
+                Sozinha = true,
             });
-            m.Opcoes.Add(OpcaoDoPing(null));
-            m.Opcoes.Add(OpcaoDoHud(m, null));
-            m.Opcoes.Add(OpcaoDoEscuro(null));
             m.Opcoes.Add(new Opcao
             {
                 // no PC o limite só vale com o VSync do jogo desligado (com ele ligado quem manda é o monitor), e o mod
@@ -1025,14 +1234,10 @@ namespace CriCriMods
                 Ligada = () => o.Ligada && o.ModoFlash,
                 Clique = () => { o.ModoFlash = !o.ModoFlash; Salvar(); },
             });
-            m.Opcoes.Add(new Opcao
-            {
-                // só com o modo daltônico do jogo ligado (aba Geral): pinta o nome da cor de cada jogador
-                Rotulo = () => "Nome na cor do jogador: " + Sn(o.DaltonicoCorNoNome),
-                Ligada = () => o.DaltonicoCorNoNome,
-                Clique = () => { o.DaltonicoCorNoNome = !o.DaltonicoCorNoNome; Salvar(); },
-                Visivel = () => DataManager.IsSettingsLoaded && DataManager.Settings.Accessibility.ColorBlindMode,
-            });
+            m.Opcoes.Add(OpcaoDoPing(null));
+            m.Opcoes.Add(OpcaoDoEscuro(null));
+            m.Opcoes.Add(OpcaoDoHud(m, () => m.Hud == null));
+            m.Opcoes.Add(OpcaoDoDaltonico(() => m.Daltonico == null));
 #if OTIM_DIAG
             m.Opcoes.Add(new Opcao
             {
@@ -1076,6 +1281,7 @@ namespace CriCriMods
             Atualizar(m);
             PosicionarDaltonico(m);
             if (m.Streamer != null && m.Streamer.Objeto != null && m.Streamer.Objeto.activeSelf) Pintar(m.Streamer);
+            if (m.Hud != null && m.Hud.Objeto != null && m.Hud.Objeto.activeSelf) Pintar(m.Hud);
         }
 
         static void Atualizar(Montagem m)
@@ -1122,6 +1328,30 @@ namespace CriCriMods
         }
 
         internal static int TesteMontagens => _montagens.Count;
+
+        // (13/11) a aba Geral: onde estão o HUD, o streamer e o nome na cor, e se o que saiu de "Controlos" está fora
+        internal static string TesteGeral()
+        {
+            var sb = new System.Text.StringBuilder();
+            string Onde(Transform t) => t == null ? "-" : (t.gameObject.activeInHierarchy ? "(" + t.position.x.ToString("0.00") + "," + t.position.y.ToString("0.00") + ")" : "escondido");
+            foreach (var m in _montagens.Values)
+            {
+                sb.Append(m.Pc ? "PC" : "celular").Append(": HUD ").Append(Onde(m.Hud?.Objeto != null ? m.Hud.Objeto.transform : null))
+                  .Append(" [").Append(m.Hud?.Texto != null ? m.Hud.Texto.text : "-").Append("]")
+                  .Append(" | streamer ").Append(Onde(m.Pc ? m.StreamerDoJogo : (m.Streamer?.Objeto != null ? m.Streamer.Objeto.transform : null)))
+                  .Append(" | nome na cor ").Append(Onde(m.Daltonico?.Objeto != null ? m.Daltonico.Objeto.transform : null))
+                  .Append(" | modos ").Append(Onde(m.Modo1)).Append(' ').Append(Onde(m.Modo2)).Append(" | fora:");
+                foreach (var go in m.Escondidos) sb.Append(' ').Append(go == null ? "nulo" : go.name + (go.activeSelf ? "=LIGADO" : "=fora"));
+                sb.Append(" || ");
+            }
+            return sb.ToString();
+        }
+
+        internal static void TesteClicarHud()
+        {
+            foreach (var m in _montagens.Values)
+                if (m.Hud != null && m.Hud.Objeto != null && m.Hud.Objeto.activeInHierarchy) { Clicar(m, m.Hud); return; }
+        }
 #endif
 
         // Once: the menu's layout in the log (names, which tab is open), for later tuning.

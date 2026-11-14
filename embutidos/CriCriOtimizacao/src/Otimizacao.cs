@@ -28,8 +28,6 @@ namespace CriCriMods
         readonly HashSet<IntPtr> _corposSuaves = new HashSet<IntPtr>();
         readonly HashSet<string> _avisos = new HashSet<string>();
 
-        TextMeshPro _contador;
-        Camera _cameraDoContador;
         static readonly Action _flash = Flash.Quadro;
         static readonly Action _leve = Leve.Quadro;
         static readonly Action _sombra = Sombra.Tique;
@@ -71,6 +69,9 @@ namespace CriCriMods
             catch (Exception e) { if (_avisos.Add("hud" + e.GetType().Name)) Log.LogWarning("[hud] " + e.GetType().Name + ": " + e.Message); }
             try { EditorDoHud.Quadro(); }
             catch (Exception e) { if (_avisos.Add("editor" + e.GetType().Name)) Log.LogWarning("[hud] editor: " + e.GetType().Name + ": " + e.Message); }
+            // (13/11) aba Geral das Definições: depois do Update do jogo (que religa a barra "Dimensões" ao abrir), antes do desenho
+            try { AbaCriCri.Quadro(); }
+            catch (Exception e) { if (_avisos.Add("abageral" + e.GetType().Name)) Log.LogWarning("[aba] Geral: " + e.GetType().Name + ": " + e.Message); }
 #if OTIM_TESTE
             BytesDoHud += GC.GetAllocatedBytesForCurrentThread() - antesDoHud;
 #endif
@@ -88,7 +89,6 @@ namespace CriCriMods
                 _fpsMedido = _quadros / _tempo;
                 _quadros = 0;
                 _tempo = 0f;
-                Tentar("contador", AtualizarContador);
             }
 
             Tentar("flash", _flash);
@@ -585,122 +585,9 @@ namespace CriCriMods
             }
         }
 
-        // ---------------- FPS counter ----------------
-
-        void AtualizarContador()
-        {
-            // (12/11) Onde o jogo tem o texto do ping (sala, Freeplay, partida), o FPS vai na barra do ping (BarraDoPing). Este
-            // contador de cima fica só para onde não há ping (o menu), e só nos modos da barra que têm FPS.
-            int modo = Opcoes.Atual.BarraPing;
-            bool querFps = modo == BarraDoPing.PingEFps || modo == BarraDoPing.ComServidor;
-            if (!querFps || BarraDoPing.PingDoJogo != null)
-            {
-                if (_contador != null) _contador.gameObject.SetActive(false);
-                return;
-            }
-            // Phone test 08/11: nothing showed. Among Us doesn't tag its camera "MainCamera" everywhere, so
-            // Camera.main can be null: use the camera that draws the HUD texts.
-            var cam = Camera.main;
-            if (cam == null || !cam.isActiveAndEnabled) cam = CameraDoHud();
-            if (cam == null)
-            {
-                if (_avisos.Add("contador-sem-camera")) Log.LogWarning("[jogo] contador: nenhuma camera achada");
-                return;
-            }
-            if (_contador == null || _cameraDoContador == null || _cameraDoContador.Pointer != cam.Pointer) CriarContador(cam);
-            if (_contador == null) return;
-            if (!_contador.gameObject.activeSelf) _contador.gameObject.SetActive(true);
-
-            int fps = Fps.Mostrado;   // (12/11) o número estável, o mesmo da barra do ping
-            _contador.text = fps + " FPS";
-            // Fixed bands (the CriCri's rule, 08/11): 0-30 red, 31-45 yellow, 46+ green. Relative to the target, 60
-            // of 120 showed red and 30 of 30 green, which read backwards.
-            _contador.color = fps >= 46 ? new Color32(120, 230, 120, 255)
-                : fps >= 31 ? new Color32(250, 210, 90, 255) : new Color32(255, 110, 100, 255);
-        }
-
-        // The orthographic camera that renders the layer of an on-screen TextMeshPro (the HUD's camera).
-        static Camera CameraDoHud()
-        {
-            var textos = FindObjectsOfType<TextMeshPro>();
-            var cameras = Camera.allCameras;
-            for (int i = 0; i < textos.Length; i++)
-            {
-                var t = textos[i];
-                if (t == null || !t.isActiveAndEnabled) continue;
-                int camada = 1 << t.gameObject.layer;
-                for (int c = 0; c < cameras.Length; c++)
-                    if (cameras[c] != null && cameras[c].isActiveAndEnabled && cameras[c].orthographic && (cameras[c].cullingMask & camada) != 0)
-                        return cameras[c];
-            }
-            return cameras.Length > 0 ? cameras[0] : null;
-        }
-
-        void CriarContador(Camera cam)
-        {
-            if (_contador != null) Destroy(_contador.gameObject);
-            _contador = null;
-            // a text this camera draws, to copy its font, layer and depth
-            TextMeshPro modelo = null;
-            var textos = FindObjectsOfType<TextMeshPro>();
-            for (int i = 0; i < textos.Length && modelo == null; i++)
-            {
-                var t0 = textos[i];
-                if (t0 != null && t0.font != null && t0.isActiveAndEnabled && (cam.cullingMask & (1 << t0.gameObject.layer)) != 0) modelo = t0;
-            }
-            if (modelo == null)
-            {
-                if (_avisos.Add("contador-sem-modelo")) Log.LogWarning("[jogo] contador: nenhum texto visivel pra copiar a fonte");
-                return;
-            }
-
-            var go = new GameObject("CriCriContadorFps");
-            go.layer = modelo.gameObject.layer;
-            go.transform.SetParent(cam.transform, false);
-            float alto = cam.orthographicSize;
-            float z = cam.transform.InverseTransformPoint(modelo.transform.position).z;
-            if (z <= cam.nearClipPlane || z >= cam.farClipPlane) z = Mathf.Clamp(5f, cam.nearClipPlane + 0.1f, cam.farClipPlane - 0.1f);
-            // top center, below the ping line
-            go.transform.localPosition = new Vector3(0f, alto - 0.42f, z);
-
-            var t = go.AddComponent<TextMeshPro>();
-            t.font = modelo.font;
-            try
-            {
-                var mat = modelo.font.material;
-                if (mat != null) t.fontSharedMaterial = mat;
-                mat = t.fontSharedMaterial;
-                // outside any panel: no stencil mask (same rule as the replay's labels)
-                if (mat != null && mat.HasProperty("_StencilComp") && mat.GetFloat("_StencilComp") != 8f)
-                {
-                    mat = t.fontMaterial;
-                    mat.SetFloat("_StencilComp", 8f);
-                    if (mat.HasProperty("_Stencil")) mat.SetFloat("_Stencil", 0f);
-                }
-            }
-            catch { }
-            t.richText = false;
-            t.enableWordWrapping = false;
-            t.alignment = TextAlignmentOptions.Center;
-            t.fontSize = 0.2f * FatorFonte(modelo.font);
-            t.outlineWidth = 0.2f;
-            t.outlineColor = new Color32(0, 0, 0, 255);
-            try
-            {
-                var mr = go.GetComponent<MeshRenderer>();
-                var mrModelo = modelo.GetComponent<MeshRenderer>();
-                if (mr != null && mrModelo != null)
-                {
-                    mr.sortingLayerID = mrModelo.sortingLayerID;
-                    mr.sortingOrder = mrModelo.sortingOrder + 500;
-                }
-            }
-            catch { }
-            _contador = t;
-            _cameraDoContador = cam;
-            Log.LogInfo("[jogo] contador de FPS criado: camera " + cam.name + ", camada " + go.layer + ", pos " + go.transform.localPosition
-                + ", letra " + t.fontSize.ToString("0.0") + " (modelo " + modelo.name + ")");
-        }
+        /* (13/11, ele: "tire o contador de fps quando o jogo ta no menu") O contador de FPS de cima (CriCriContadorFps, que só
+           aparecia onde o jogo não tem o texto do ping, ou seja, no menu) saiu. O FPS fica só na barra do ping (BarraDoPing), na
+           sala, no Freeplay e na partida, como já era. */
 
         static readonly Dictionary<IntPtr, float> _fatores = new Dictionary<IntPtr, float>();
 
