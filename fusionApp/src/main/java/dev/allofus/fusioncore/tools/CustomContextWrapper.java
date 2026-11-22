@@ -10,6 +10,7 @@ import android.content.res.AssetManager;
 import android.os.Build;
 import android.util.Log;
 import android.view.Display;
+import android.view.WindowManager;
 
 
 import org.jetbrains.annotations.Nullable;
@@ -144,7 +145,11 @@ public class CustomContextWrapper extends ContextWrapper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             return this.fusionContext.getDisplay();
         }
-        return null;
+        // CriCri Mods: before Android 11 the display comes from the window manager of the real (fusion) context.
+        // Returning null here crashed every game start on Android 10: PhoneWindow builds its DecorContext with
+        // createDisplayContext(activity.getDisplay()), which throws "display must not be null" (Redmi Note 8, API 29).
+        WindowManager windows = (WindowManager) this.fusionContext.getSystemService(Context.WINDOW_SERVICE);
+        return windows != null ? windows.getDefaultDisplay() : null;
     }
 
     @Override
