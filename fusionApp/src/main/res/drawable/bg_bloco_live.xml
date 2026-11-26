@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/11, ele: "quando eu to em live aparece destacado") the live card on top of the home screen: the Twitch purple, a red edge -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="#2A1747"
+        android:startColor="#3D1F6B" />
+    <stroke
+        android:width="2dp"
+        android:color="#E5383B" />
+    <corners android:radius="16dp" />
+</shape>

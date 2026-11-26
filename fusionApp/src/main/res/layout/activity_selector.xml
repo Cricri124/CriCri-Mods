@@ -54,6 +54,91 @@
                     android:src="@drawable/ic_info" />
             </LinearLayout>
 
+            <!-- (22/11, ele: "quando eu to em live aparece destacado lá, um botão pra assistir live ou entrar na fila") only while a
+                 live with the queue open is on the air (SelectorActivity.populateLive asks the server with the CRICRI BR key) -->
+            <LinearLayout
+                android:id="@+id/bloco_live"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_bloco_live"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/live_selo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_selo_ao_vivo"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:text="@string/live_ao_vivo"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/live_na_fila"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:textColor="#D9CCF2"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/live_titulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/live_entrar"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:text="@string/live_entrar"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#9146FF" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/live_assistir"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:text="@string/live_assistir"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:strokeColor="#B794FF" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- the game -->
             <LinearLayout
                 android:id="@+id/bloco_jogo"
@@ -239,6 +324,18 @@
                             android:textColor="?android:attr/textColorSecondary"
                             android:textSize="14sp" />
 
+                        <!-- (17/11) "Como jogar em live": the simple guide, with the button that turns every mod on -->
+                        <TextView
+                            android:id="@+id/live_guia_link"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="48dp"
+                            android:text="@string/live_guia_link"
+                            android:textColor="@color/cricri_link"
+                            android:textSize="14sp" />
+
                         <!-- only while a link opened on the site is waiting to be confirmed ("Abrir site") -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/chave_br_botao"
@@ -272,6 +369,61 @@
                         android:contentDescription="@string/chave_br_mais"
                         android:src="@drawable/ic_more_vert"
                         android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- (26/11, ele: "faça um login da twitch embaixo da do cricribr no app, mas a twitch se conecta com a cricri br automático,
+                     então pra colocar tem que ativar a cricri br, e se você já tiver logado na twitch com a cricribr ela aparece
+                     automaticamente ligada") the Twitch row, right under CRICRI BR: always on screen; without the CRICRI BR account it
+                     says to link that first; with it, "Ligada: nome" by itself when the account already has the Twitch, or LIGAR -->
+                <LinearLayout
+                    android:id="@+id/bloco_twitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="4dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_twitch" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingTop="6dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/twitch_titulo"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/twitch_br_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="2dp"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/twitch_br_ligar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:minHeight="48dp"
+                            android:text="@string/twitch_br_ligar"
+                            android:textColor="#FFFFFF"
+                            android:visibility="gone"
+                            app:backgroundTint="#9146FF" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 

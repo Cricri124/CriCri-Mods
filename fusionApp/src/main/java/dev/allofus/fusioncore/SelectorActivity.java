@@ -81,6 +81,7 @@ public class SelectorActivity extends AppCompatActivity {
 
         CrashDetector.init(this);
         lancandoAgora = jogarSePedido(getIntent());
+        if (filaSePedida(getIntent())) lancandoAgora = true;
     }
 
     // true while this screen was opened only to launch the game ("Jogar com mods"): no guide over it then
@@ -91,21 +92,168 @@ public class SelectorActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         jogarSePedido(intent);
+        filaSePedida(intent);
     }
 
     private boolean jogarSePedido(Intent intent) {
         if (intent == null || !intent.getBooleanExtra(EXTRA_JOGAR_AGORA, false)) return false;
         intent.removeExtra(EXTRA_JOGAR_AGORA);
         if (findGame() == null) return false;
+        // (22/11) back from the login that "ENTRAR NA FILA" asked for: enter the queue first, then the game opens
+        String fila = filaPendente();
+        if (fila != null && ChaveBr.temChave(this)) {
+            entrarNaFila(fila, false);
+            return true;
+        }
         maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
         return true;
+    }
+
+    // ---- (22/11, ele: "quando eu to em live aparece destacado lá um botão pra assistir live ou entrar na fila [...] quando entra na fila
+    // ou já tá na fila ele abre o jogo ou abre o login se tiver expirado, e quando loga já entra na fila automático") ----
+
+    public static final String EXTRA_ENTRAR_NA_FILA = "dev.allofus.fusioncore.ENTRAR_NA_FILA";
+    private static final String PREFS_FILA = "fila_pelo_app";
+    private static final long PENDENTE_VALE_MS = 15 * 60 * 1000L;
+    private boolean entrandoNaFila;
+
+    // The ENTRAR NA FILA button of the "is live" notice.
+    private boolean filaSePedida(Intent intent) {
+        String id = intent == null ? null : intent.getStringExtra(EXTRA_ENTRAR_NA_FILA);
+        if (id == null) return false;
+        intent.removeExtra(EXTRA_ENTRAR_NA_FILA);
+        dev.allofus.fusioncore.tools.AvisoDeLive.fechar(this);
+        if (findGame() == null) return false;
+        entrarNaFila(id, false);
+        return true;
+    }
+
+    // The live card on top: only while a live with the queue open is on the air (asked again on every return to this screen).
+    private void populateLive() {
+        View bloco = findViewById(R.id.bloco_live);
+        if (findGame() == null || !ChaveBr.temChave(this)) {
+            bloco.setVisibility(View.GONE);
+            return;
+        }
+        dev.allofus.fusioncore.tools.FilaBr.aoVivo(this, live -> {
+            if (isDestroyed() || isFinishing()) return;
+            if (live == null) {
+                bloco.setVisibility(View.GONE);
+                return;
+            }
+            bloco.setVisibility(View.VISIBLE);
+            // (25/11) with the queue open and the live not on the air (a test, or before going live): FILA ABERTA instead of AO VIVO
+            String quem = live.nick.isEmpty() ? "CriCri" : live.nick;
+            ((TextView) findViewById(R.id.live_selo)).setText(live.aoVivo ? R.string.live_ao_vivo : R.string.live_selo_fila_aberta);
+            ((TextView) findViewById(R.id.live_titulo)).setText(live.aoVivo ? getString(R.string.live_titulo, quem)
+                    : getString(R.string.live_titulo_fila_aberta, quem));
+            ((TextView) findViewById(R.id.live_na_fila)).setText(live.euNaFila ? getString(R.string.live_voce_na_fila)
+                    : live.naFila > 0 ? getString(R.string.live_na_fila, live.naFila) : getString(R.string.live_fila_vazia));
+            MaterialButton entrar = findViewById(R.id.live_entrar);
+            entrar.setText(live.euNaFila ? R.string.live_abrir_jogo : R.string.live_entrar);
+            // already in the queue: the game (JOGAR asks for the login first when it expired)
+            entrar.setOnClickListener(v -> {
+                if (live.euNaFila) jogar();
+                else entrarNaFila(live.id, false);
+            });
+            View assistir = findViewById(R.id.live_assistir);
+            assistir.setVisibility(live.url != null ? View.VISIBLE : View.GONE);
+            assistir.setOnClickListener(v -> abrirNoNavegador(live.url));
+        });
+    }
+
+    // Enter the queue of the live {@code id} and open the game. What is missing is asked first (the CRICRI BR key, the game login, the
+    // Twitch) and the entry waits, kept for 15 min: back from each of those, it goes on by itself. {@code automatico}: a retry on the
+    // return to this screen, which opens nothing again (no browser loop when the person gave up).
+    private void entrarNaFila(String id, boolean automatico) {
+        if (entrandoNaFila || id == null || id.isEmpty()) return;
+        guardarFilaPendente(id);
+        if (!ChaveBr.temChave(this)) {
+            if (automatico) return;
+            Toast.makeText(this, R.string.live_precisa_chave, Toast.LENGTH_LONG).show();
+            conectarBr();
+            return;
+        }
+        Conta.Login login = Conta.carregar(this);
+        String lembrado = Conta.nomeLembrado(this);
+        if (lembrado != null && (login == null || !login.valido())) {
+            if (automatico) return;
+            // the same path as JOGAR: after the ✓ the app comes back with "jogar agora", and jogarSePedido enters the queue first
+            Toast.makeText(this, R.string.live_login_venceu, Toast.LENGTH_LONG).show();
+            EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, true);
+            if (!abrirLoginDoGoogle()) EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, false);
+            return;
+        }
+        entrandoNaFila = true;
+        View botao = findViewById(R.id.live_entrar);
+        botao.setEnabled(false);
+        if (!automatico) Toast.makeText(this, R.string.live_entrando, Toast.LENGTH_SHORT).show();
+        dev.allofus.fusioncore.tools.FilaBr.entrar(this, id, r -> {
+            entrandoNaFila = false;
+            botao.setEnabled(true);
+            if (isDestroyed() || isFinishing()) return;
+            if (r.ok) {
+                esquecerFilaPendente();
+                Toast.makeText(this, R.string.live_entrou, Toast.LENGTH_SHORT).show();
+                populateLive();
+                maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+                return;
+            }
+            if (r.semChave) {
+                if (automatico) return;
+                Toast.makeText(this, R.string.live_precisa_chave, Toast.LENGTH_LONG).show();
+                conectarBr();
+                return;
+            }
+            if ("sem-twitch".equals(r.motivo)) {
+                if (automatico) return;
+                Toast.makeText(this, R.string.live_precisa_twitch, Toast.LENGTH_LONG).show();
+                ligarTwitch();
+                return;
+            }
+            if (r.motivo.isEmpty() && automatico) return;   // no answer: try again on the next return
+            esquecerFilaPendente();
+            Toast.makeText(this, !r.problema.isEmpty() ? r.problema : getString(R.string.live_erro), Toast.LENGTH_LONG).show();
+            populateLive();
+        });
+    }
+
+    // Back on this screen with an entry waiting (the key connected, the Twitch linked in the browser): go on with it.
+    private void retomarFilaPendente() {
+        String id = filaPendente();
+        if (id != null) entrarNaFila(id, true);
+    }
+
+    private String filaPendente() {
+        android.content.SharedPreferences p = getSharedPreferences(PREFS_FILA, MODE_PRIVATE);
+        String id = p.getString("id", null);
+        if (id == null || System.currentTimeMillis() - p.getLong("em", 0) > PENDENTE_VALE_MS) return null;
+        return id;
+    }
+
+    private void guardarFilaPendente(String id) {
+        getSharedPreferences(PREFS_FILA, MODE_PRIVATE).edit().putString("id", id).putLong("em", System.currentTimeMillis()).apply();
+    }
+
+    private void esquecerFilaPendente() {
+        getSharedPreferences(PREFS_FILA, MODE_PRIVATE).edit().clear().apply();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
+        dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && ChaveBr.temChave(this)
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                && !getSharedPreferences("aviso_de_live", MODE_PRIVATE).getBoolean("pediu", false)) {
+            getSharedPreferences("aviso_de_live", MODE_PRIVATE).edit().putBoolean("pediu", true).apply();
+            requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 7201);
+        }
         // The game may have been installed or updated while we were in the background.
         refresh();
+        // (22/11) an entry in the queue waiting for the key or the Twitch goes on by itself on the way back
+        retomarFilaPendente();
         // Mods from the site (signed catalog), in the background; the list redraws if something new arrived.
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();
@@ -195,6 +343,7 @@ public class SelectorActivity extends AppCompatActivity {
 
         populateConta();
         populateChaveBr();
+        populateLive();
         populateMods(game != null ? gameVersion : null);
         atualizarResumo(game != null);
     }
@@ -368,13 +517,130 @@ public class SelectorActivity extends AppCompatActivity {
             if (link != null && !ChaveBr.temChave(this)) abrirNoNavegador(link);
             populateChaveBr();
         });
+        populateTwitchBr(tem);
+        findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
+    }
+
+    // ---- (17/11, ele: "vai ter um guia simples de como jogar em live, ali no login da twitch e pra jogar em live tem que ativar todos os
+    // mods") Poucos passos e o botão que liga todos os mods de uma vez, dizendo se falta algum chegar do site. ----
+
+    private void mostrarGuiaDaLive() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.live_guia_titulo)
+                .setMessage(R.string.live_guia_texto)
+                .setNegativeButton(R.string.conta_fechar, null)
+                .setPositiveButton(R.string.live_guia_ativar, (d, w) -> ativarTodosOsMods())
+                .show();
+    }
+
+    // Liga todos os mods da lista (os escondidos já ficam ligados) e conta os do catálogo do site que ainda não chegaram a este celular.
+    private void ativarTodosOsMods() {
+        int ligados = 0;
+        java.util.Set<String> aqui = new java.util.HashSet<>();
+        for (ModsManager.Mod m : ModsManager.catalog(this)) {
+            aqui.add(m.id);
+            if (m.hidden || !m.listed) continue;
+            if (!ModsManager.isEnabled(this, m)) ModsManager.setEnabled(this, m, true);
+            ligados++;
+        }
+        java.util.List<String> faltam = new java.util.ArrayList<>();
+        ModsRemotos.Catalogo site = ModsRemotos.atual(this);
+        if (site != null) {
+            for (org.json.JSONObject e : site.mods) {
+                String id = e.optString("id", "");
+                if (e.optBoolean("retirado", false) || id.isEmpty() || aqui.contains(id)) continue;
+                if (!e.optBoolean("listed", !e.optBoolean("hidden", false))) continue;
+                faltam.add(e.optString("name", id));
+            }
+        }
+        refresh();
+        String texto = faltam.isEmpty() ? getString(R.string.live_guia_todos_ligados, ligados)
+                : getString(R.string.live_guia_faltam, ligados, android.text.TextUtils.join(", ", faltam));
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.live_guia_titulo)
+                .setMessage(texto)
+                .setPositiveButton(R.string.conta_fechar, null)
+                .show();
+        if (!faltam.isEmpty()) ModsRemotos.verificar(this, true, () -> {
+            if (!isFinishing()) refresh();
+        });
+    }
+
+    // ---- (17/11) the Twitch of the CRICRI BR account (tools/TwitchBr): linked here, in the system browser; the server ties it to the key ----
+
+    private boolean twitchLigada;
+    private String twitchNome = "";
+
+    // The name once linked, or "Ligar a Twitch". Asked again on every return to the home screen (the browser comes back through onResume).
+    private void populateTwitchBr(boolean temChave) {
+        // (26/11) its own row under CRICRI BR, always on screen: without the CRICRI BR account it is faded and says to link that first
+        // (the Twitch lives in that account); with it, the account's Twitch shows up by itself ("Ligada: nome") or LIGAR appears
+        TextView status = findViewById(R.id.twitch_br_status);
+        MaterialButton ligar = findViewById(R.id.twitch_br_ligar);
+        View bloco = findViewById(R.id.bloco_twitch);
+        status.setVisibility(View.VISIBLE);
+        status.setTextColor(corSecundaria());
+        if (!temChave) {
+            twitchLigada = false;
+            bloco.setAlpha(0.55f);
+            status.setText(R.string.twitch_precisa_br);
+            ligar.setVisibility(View.GONE);
+            return;
+        }
+        bloco.setAlpha(1f);
+        if (!twitchLigada) status.setText(R.string.twitch_conferindo);
+        ligar.setOnClickListener(v -> ligarTwitch());
+        dev.allofus.fusioncore.tools.TwitchBr.estado(this, e -> {
+            if (isDestroyed()) return;
+            twitchLigada = e.conhecido && e.ligada;
+            twitchNome = e.nome;
+            if (!e.conhecido) status.setText(R.string.twitch_sem_servidor);
+            else if (e.ligada) {
+                status.setText(getString(R.string.twitch_ligada_na_br, e.nome.isEmpty() ? "sim" : e.nome));
+                status.setTextColor(ContextCompat.getColor(this, R.color.cricri_ok));
+            } else status.setText(R.string.twitch_nao_ligada);
+            ligar.setVisibility(e.conhecido && !e.ligada ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    private void ligarTwitch() {
+        View botao = findViewById(R.id.twitch_br_ligar);
+        botao.setEnabled(false);   // two quick taps would open the browser twice
+        dev.allofus.fusioncore.tools.TwitchBr.ligar(this, r -> {
+            botao.setEnabled(true);
+            if (isDestroyed()) return;
+            if (r.url != null) {
+                Toast.makeText(this, R.string.twitch_br_abrindo, Toast.LENGTH_LONG).show();
+                abrirNoNavegador(r.url);
+            } else {
+                Toast.makeText(this, r.problema != null && !r.problema.isEmpty() ? r.problema : getString(R.string.twitch_br_erro), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void confirmarDesligarTwitch() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.twitch_br_desligar_titulo)
+                .setMessage(getString(R.string.twitch_br_desligar_texto, twitchNome))
+                .setNegativeButton(R.string.conta_fechar, null)
+                .setPositiveButton(R.string.twitch_br_desligar_sim, (d, w) -> dev.allofus.fusioncore.tools.TwitchBr.desligar(this, ok -> {
+                    if (isDestroyed()) return;
+                    Toast.makeText(this, ok ? R.string.twitch_br_desligada : R.string.twitch_br_erro, Toast.LENGTH_SHORT).show();
+                    populateChaveBr();
+                }))
+                .show();
     }
 
     // The ⋮ of a linked CRICRI BR account: the one thing left to do with it.
     private void menuDaChaveBr(View ancora) {
         android.widget.PopupMenu menu = new android.widget.PopupMenu(this, ancora);
         menu.getMenu().add(0, 1, 0, R.string.chave_br_apagar);
+        if (twitchLigada) menu.getMenu().add(0, 2, 1, R.string.twitch_br_desligar);
         menu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 2) {
+                confirmarDesligarTwitch();
+                return true;
+            }
             ChaveBr.apagar(this);
             Toast.makeText(this, R.string.chave_br_apagada, Toast.LENGTH_SHORT).show();
             populateChaveBr();
@@ -419,6 +685,8 @@ public class SelectorActivity extends AppCompatActivity {
                 case dev.allofus.fusioncore.tools.ConectarBr.CONECTADA:
                     Toast.makeText(this, R.string.chave_br_conectada, Toast.LENGTH_SHORT).show();
                     populateChaveBr();
+                    populateLive();
+                    retomarFilaPendente();
                     break;
                 case dev.allofus.fusioncore.tools.ConectarBr.RECUSADA:
                     Toast.makeText(this, R.string.chave_br_recusada, Toast.LENGTH_LONG).show();

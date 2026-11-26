@@ -8,6 +8,8 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- (17/11) the "is live" notice: the periodic check comes back after the phone restarts -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
   <!-- Among Us asks for it to keep the screen on during a match. -->
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <!-- EXPORTAR of the CriCri Replay editor (ExportarVideoService). RECORD_AUDIO is what Android demands for
@@ -15,6 +17,11 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- (16/11) A janelinha da fila da live (tools.BolhaDaFila): a posição por cima de outros apps (a pessoa deixa nas configurações do
+       Android, uma vez), o aviso fixo do serviço em primeiro plano e a vibração na vez. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.VIBRATE" />
   <uses-feature android:glEsVersion="0x00030000" />
   <uses-feature android:name="android.hardware.vulkan.version" android:required="false" />
   <uses-feature android:name="android.software.home_screen" android:required="true" />
@@ -118,5 +125,22 @@
         android:name="dev.allofus.fusioncore.tools.ExportarVideoService"
         android:foregroundServiceType="mediaProjection"
         android:exported="false" />
+    <!-- (16/11) A janelinha da fila da live: enquanto a pessoa está na fila, a posição por cima dos outros apps e o jogo abrindo sozinho na vez. -->
+    <service
+        android:name="dev.allofus.fusioncore.tools.BolhaDaFila"
+        android:foregroundServiceType="specialUse"
+        android:exported="false">
+      <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="Mostra a posicao do jogador na fila da live por cima de outros apps e abre o jogo quando chega a vez" />
+    </service>
+    <!-- (17/11) "O CriCri está ao vivo!": every ~15 min the app asks the server who is live with the queue open (tools/AvisoDeLive) -->
+    <receiver
+        android:name="dev.allofus.fusioncore.tools.AvisoDeLive"
+        android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>
