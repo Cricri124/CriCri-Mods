@@ -767,6 +767,21 @@ public class BootstrapActivity extends AppCompatActivity {
             }
             // (12/11) a primeira vez mais curta: duas opções do BepInEx que nenhum mod usa (ver Utilities.setFirstLaunchOptions)
             Utilities.setFirstLaunchOptions(bepInExDir);
+            // (13/11, "o mod fecha ao carregar" no Moto g24) o interop pronto do site em vez de gerar aqui: gerar levou o app a 3 GB
+            // no celular do CriCri. Sem pacote para este jogo, ou qualquer coisa que não confira, o BepInEx gera como antes.
+            dev.allofus.fusioncore.tools.InteropPronto.preparar(appContext, bepInExDir, targetPackage,
+                    new dev.allofus.fusioncore.tools.InteropPronto.Andamento() {
+                        @Override
+                        public void comecou(long total) {
+                            Abertura.marcarPrimeiraVez();
+                            setDownloadStatus(0L, total);
+                        }
+
+                        @Override
+                        public void andou(long feito, long total) {
+                            setDownloadStatus(feito, total);
+                        }
+                    });
             if (!BuildConfig.ALLOW_RUNTIME_DOWNLOADS) {
                 Utilities.setUnityBaseLibrariesSource(bepInExDir, "");
             } else {

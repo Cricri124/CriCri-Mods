@@ -26,6 +26,9 @@ public class JniBridge {
             }
 
             view.setVisibility(enabled ? View.VISIBLE : View.GONE);
+            // (03/12, 0.3.5) preparar os mods para um Among Us novo leva minutos sem ninguém tocar na tela: com ela apagada o Android
+            // congela o jogo no meio
+            view.setKeepScreenOn(enabled);
             Log.i(TAG, "Set loading state to "+enabled);
             // CriCri Mods: o fim da abertura medida (o aviso "Carregando" some quando o BepInEx termina e o jogo aparece)
             if (!enabled) Abertura.carregadorSumiu();

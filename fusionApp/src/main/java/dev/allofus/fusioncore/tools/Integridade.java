@@ -238,8 +238,15 @@ public final class Integridade {
         Map<String, String> agora = hashes(interop);
         if (agora == null || agora.isEmpty()) return false;
         String guardado = lerTexto(memoria);
+        // (03/12) uma memória feita por um app antigo no meio da geração não vale: o interop inteiro que veio depois pareceria "alterado",
+        // seria apagado e o celular geraria de novo a cada JOGAR
+        if (guardado != null && !memoriaDeInteropInteiro(guardado)) {
+            //noinspection ResultOfMethodCallIgnored
+            memoria.delete();
+            guardado = null;
+        }
         if (guardado == null) {
-            escreverTexto(memoria, formatar(versao, agora));
+            if (interopTerminado(interop)) escreverTexto(memoria, formatar(versao, agora));
             return false;
         }
         String primeira = guardado.split("\n", 2)[0];
@@ -254,6 +261,41 @@ public final class Integridade {
         //noinspection ResultOfMethodCallIgnored
         memoria.delete();
         return true;
+    }
+
+    /**
+     * (03/12, 0.3.5) O Android pode matar o jogo no meio da geração (falta de memória): a pasta fica com uma parte dos arquivos. O BepInEx
+     * escreve o assembly-hash.txt por último, então só é um interop inteiro se ele existe e nenhum arquivo é mais novo que ele (numa geração
+     * refeita depois de o jogo atualizar, o assembly-hash.txt velho continua lá enquanto os .dll são escritos de novo).
+     */
+    static boolean interopTerminado(File interop) {
+        if (!InteropPronto.completo(interop)) return false;
+        long fim = new File(interop, InteropPronto.HASH).lastModified() + 2000L;   // sistemas de arquivo com hora de 2 em 2 segundos
+        File[] itens = interop.listFiles();
+        if (itens == null) return false;
+        for (File f : itens) if (f.isFile() && f.getName().endsWith(".dll") && f.lastModified() > fim) return false;
+        return true;
+    }
+
+    /** A memória guardada tem os arquivos que todo interop inteiro tem. */
+    private static boolean memoriaDeInteropInteiro(String guardado) {
+        for (String o : InteropPronto.OBRIGATORIOS) if (!guardado.contains("\n" + o + "\t")) return false;
+        return true;
+    }
+
+    /**
+     * (13/11) O interop pronto que o app acabou de baixar e conferir (assinatura + sha256, ver InteropPronto) vira a memória desta versão do
+     * jogo. Sem isso, trocar um interop já lembrado pelo pacote pareceria "alterado na mesma versão" e seria apagado.
+     */
+    static void lembrarInterop(Context context, File interop, String pacoteDoJogo) {
+        File memoria = new File(context.getNoBackupFilesDir(), MEMORIA_INTEROP);
+        Map<String, String> agora = hashes(interop);
+        if (agora == null || agora.isEmpty()) {
+            //noinspection ResultOfMethodCallIgnored
+            memoria.delete();
+            return;
+        }
+        escreverTexto(memoria, formatar(versaoDoJogo(context, pacoteDoJogo), agora));
     }
 
     private static String formatar(String versao, Map<String, String> arquivos) {

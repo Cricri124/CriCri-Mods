@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.8.1",
+      "version": "1.8.2",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -21,38 +21,41 @@
       "gameVersions": [
         "2026.11.3"
       ],
-      "sha256": "823a5b2ad501b36a9d563b36adfba8b4d677b0254e2e0b32a05cfad061d78717"
+      "sha256": "cd7994ae3f47b7d715946429aacb760016bb3d91294c33d1dd704ea2c617afbe"
     },
     {
       "id": "br.com.cricribr.servidor",
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.4.2",
+      "version": "0.4.9",
       "file": "CriCriServidor.dll",
-      "description": "O servidor brasileiro do CriCri e as opções das salas de lá.",
+      "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
         "Acrescenta a região CriCri BR, com servidor em São Paulo: menos atraso pra quem joga do Brasil.",
         "As regiões oficiais continuam lá; você escolhe em qual jogar.",
+        "No PROCURAR, as salas vêm na ordem do site: código ultra raro, criador de conteúdo e código raro primeiro, com etiqueta e brilho. Em MAIS, as opções do CRICRI BR da sala.",
+        "Em A MINHA CONTA → CONTA CRICRI BR: seu nível, rankings e códigos raros, os seus avisos, o suporte (abrir pedido e responder a equipe) e as dúvidas frequentes, sem sair do jogo.",
+        "As Estatísticas do jogo ficaram em cartões, com as abas CRICRI BR e Ranking.",
         "No lobby do CRICRI BR, a aba CRICRI BR mostra as opções da sala: o dono muda no computador, os outros veem em Ver configurações.",
-        "Pra essa aba e pras partidas chegarem no Replay, cole a chave da sua conta do CRICRI BR em Conta (cricribr.com.br → Minha conta)."
+        "Pra conta, avisos e suporte aparecerem, ligue a sua conta do CRICRI BR (entre numa sala do CRICRI BR e aceite ligar)."
       ],
-      "where": "No lobby do CRICRI BR: a aba CRICRI BR",
+      "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "6e4a95aca352ca4f37af0244cb5ae50fefadd5ea43c5f611c95d7672aae7e950"
+      "sha256": "39e3fec0d8c1eb20284298eb2503c507d80440ddd29483d475c9570c9be8c167"
     },
     {
       "id": "br.com.cricribr.otimizacao",
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
-        "Embaixo, no lugar do ping: o wifi colorido (verde, amarelo, vermelho), os ms e o FPS. Dá pra mostrar o servidor ou esconder.",
-        "Personalizar HUD: arraste qualquer botão, o analógico, o chat, a lista e a barra de tarefas; mude o tamanho, a opacidade e a tecla. 3 presets e Padrão.",
+        "Embaixo, no lugar do ping: o wifi colorido (verde, amarelo, vermelho), os ms e o FPS, no lobby e na partida (no menu, não aparece). Dá pra mostrar o servidor ou esconder.",
+        "Personalizar HUD (em Definições → Controlos): arraste qualquer botão, o analógico, o chat, a lista e a barra de tarefas; mude o tamanho, a opacidade e a tecla. 3 presets e Padrão.",
         "Modo escuro: só o chat ou completo (botões de cima, analógico, lista, barra de tarefas e reunião), ou peça por peça no Personalizar HUD.",
         "Limite de FPS até o máximo da sua tela.",
         "Resolução numa barra, como no PC, e já na recomendada para o seu celular ao ligar a otimização (o tamanho novo vale quando o jogo abre).",
@@ -64,7 +67,7 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "25d0f699531da5813e6fad11cf111a9b8f2556485876977938653302e8f6638f"
+      "sha256": "3497651446e95466dd7e895be796f5cfeb44ade3f72502911f7943dc4ee169bb"
     },
     {
       "id": "br.com.cricribr.conta",
@@ -85,6 +88,26 @@
       "listed": true,
       "gameVersions": [],
       "sha256": "8e922e77e18f7f848c25d25079597e3723eeb9306a86ccb81af915deffdb2718"
+    },
+    {
+      "id": "com.cricri.arms",
+      "name": "Among Arms",
+      "author": "CriCri",
+      "version": "0.2.3",
+      "file": "CriCriArms.dll",
+      "description": "Braços com física nas salas do CriCri.",
+      "details": [
+        "Funciona só nas salas do CriCri com Braços ligado.",
+        "Três mini-analógicos à direita: arrastar mexe o braço, toque curto abre e fecha a mão.",
+        "Agarre, dê tapa no braço de quem te segura, pegue e jogue a decoração (ela volta sozinha).",
+        "Duto só pelo botão e aberto; o impostor saca a FACA e, perto de alguém, o mesmo botão vira MATAR."
+      ],
+      "where": "Na partida, nas salas do CriCri com Braços ligado",
+      "enabledByDefault": true,
+      "gameVersions": [
+        "2026.11.3"
+      ],
+      "sha256": "750813c1a1690b0cd543a238f63b62c20598384147fb1a8d2093c9425a3bbb0c"
     }
   ],
   "removidos": [

@@ -70,6 +70,7 @@ public class IntegridadeTest {
         File interop = pasta.newFolder("interop");
         File memoria = new File(pasta.getRoot(), "memoria.txt");
         escrever(new File(interop, "Assembly-CSharp.dll"), "gerado");
+        terminar(interop);
 
         assertFalse("primeira vez: so lembra", Integridade.conferirInterop(interop, memoria, "1"));
         assertTrue(memoria.isFile());
@@ -86,12 +87,60 @@ public class IntegridadeTest {
         File interop = pasta.newFolder("interop");
         File memoria = new File(pasta.getRoot(), "memoria.txt");
         escrever(new File(interop, "Assembly-CSharp.dll"), "antigo");
+        terminar(interop);
         Integridade.conferirInterop(interop, memoria, "1");
+        assertTrue(memoria.isFile());
 
         escrever(new File(interop, "Assembly-CSharp.dll"), "regenerado pelo BepInEx");
         assertFalse(Integridade.conferirInterop(interop, memoria, "2"));
         assertTrue(new File(interop, "Assembly-CSharp.dll").isFile());
         assertFalse("a proxima abertura lembra os arquivos novos", memoria.exists());
-        assertEquals(1, interop.listFiles().length);
+        assertEquals(3, interop.listFiles().length);
+    }
+
+    /** (03/12) O Android matou o jogo no meio da geração: a metade não pode virar a memória, senão o interop inteiro é apagado depois. */
+    @Test
+    public void interopPelaMetadeNaoEMemorizado() throws IOException {
+        File interop = pasta.newFolder("interop");
+        File memoria = new File(pasta.getRoot(), "memoria.txt");
+        escrever(new File(interop, "Assembly-CSharp.dll"), "metade");
+        assertFalse(Integridade.conferirInterop(interop, memoria, "1"));
+        assertFalse("a metade nao e memorizada", memoria.exists());
+
+        escrever(new File(interop, "Assembly-CSharp.dll"), "inteiro");
+        terminar(interop);
+        assertFalse("o inteiro nao e apagado", Integridade.conferirInterop(interop, memoria, "1"));
+        assertTrue(new File(interop, "Assembly-CSharp.dll").isFile());
+        assertTrue("o inteiro e memorizado", memoria.isFile());
+    }
+
+    /** O jogo atualizou: o hash velho fica na pasta enquanto os .dll novos são escritos. */
+    @Test
+    public void hashVelhoComDllsNovasAindaEMetade() throws IOException {
+        File interop = pasta.newFolder("interop");
+        File memoria = new File(pasta.getRoot(), "memoria.txt");
+        escrever(new File(interop, "Assembly-CSharp.dll"), "novo");
+        terminar(interop);
+        assertTrue(new File(interop, InteropPronto.HASH).setLastModified(System.currentTimeMillis() - 3600_000L));
+        assertFalse(Integridade.conferirInterop(interop, memoria, "1"));
+        assertFalse(memoria.exists());
+    }
+
+    /** Um celular que já tem a memória de uma metade, gravada pelo app antigo: ela é esquecida em vez de apagar o interop inteiro. */
+    @Test
+    public void memoriaDeUmaMetadeDoAppAntigoEEsquecida() throws IOException {
+        File interop = pasta.newFolder("interop");
+        File memoria = new File(pasta.getRoot(), "memoria.txt");
+        escrever(new File(interop, "Assembly-CSharp.dll"), "inteiro");
+        terminar(interop);
+        escrever(memoria, "1\nMethodAddressToToken.db\tabc\n");
+        assertFalse(Integridade.conferirInterop(interop, memoria, "1"));
+        assertTrue(new File(interop, "Assembly-CSharp.dll").isFile());
+        assertFalse("a memoria agora e a do inteiro", Integridade.conferirInterop(interop, memoria, "1"));
+    }
+
+    private static void terminar(File interop) throws IOException {
+        escrever(new File(interop, UnityBaseLibraries.CORE), "core");
+        escrever(new File(interop, InteropPronto.HASH), "abc123");
     }
 }

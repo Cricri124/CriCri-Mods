@@ -178,6 +178,18 @@ public final class Abertura {
         return texto == null ? "" : texto.trim();
     }
 
+    /** A última abertura entregou o jogo para a Unity e ele nunca apareceu (o aviso "Carregando" não sumiu). Sem medida: false. */
+    static boolean ultimaNaoChegouAoJogo(Context context) {
+        return ultimaNaoChegouAoJogo(ler(new File(context.getFilesDir(), ARQUIVO)));
+    }
+
+    static boolean ultimaNaoChegouAoJogo(String texto) {
+        if (texto == null) return false;
+        String ultima = null;
+        for (String l : texto.split("\n")) if (!l.trim().isEmpty()) ultima = l;
+        return ultima != null && !ultima.startsWith("  ") && !ultima.contains("NAO ABRIU");
+    }
+
     // ---------------- por dentro ----------------
 
     private static void fecharEtapa() {

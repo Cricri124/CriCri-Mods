@@ -38,10 +38,8 @@ public class CrashDetector {
             List<ApplicationExitInfo> exitInfos = activityManager.getHistoricalProcessExitReasons(context.getPackageName(), 0, 1);
 
             for (var exitInfo : exitInfos) {
-                if (exitInfo.getReason() != ApplicationExitInfo.REASON_CRASH &&
-                        exitInfo.getReason() != ApplicationExitInfo.REASON_CRASH_NATIVE &&
-                        exitInfo.getReason() != ApplicationExitInfo.REASON_ANR
-                ) {
+                if (!interessa(exitInfo.getReason(), exitInfo.getStatus(), exitInfo.getImportance(),
+                        ActivityManager.isLowMemoryKillReportSupported(), Abertura.ultimaNaoChegouAoJogo(context))) {
                     Log.i(TAG, "skipping exit info with reason " + exitInfo.getReason());
                     continue;
                 }
@@ -54,6 +52,21 @@ public class CrashDetector {
                 Log.i(TAG, "wrote exit info log to " + outputFile.getAbsolutePath());
             }
         }
+    }
+
+    /**
+     * CriCri Mods (03/12, 0.3.5): o Android mata o jogo por falta de memória (gerando o interop, por exemplo) sem erro nenhum, e o app não dizia
+     * nada. Com a pessoa olhando (importância de tela aberta), "falta de memória" conta sempre. Nos aparelhos que não sabem dizer isso, a
+     * mesma morte aparece como sinal 9, igual à do jogo que fecha sozinho ao sair (a Unity se mata assim): aí só conta se a última abertura
+     * não chegou a mostrar o jogo.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.R)
+    static boolean interessa(int motivo, int status, int importancia, boolean sabeDizerFaltaDeMemoria, boolean naoChegouAoJogo) {
+        if (motivo == ApplicationExitInfo.REASON_CRASH || motivo == ApplicationExitInfo.REASON_CRASH_NATIVE
+                || motivo == ApplicationExitInfo.REASON_ANR) return true;
+        if (importancia > ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE) return false;
+        if (motivo == ApplicationExitInfo.REASON_LOW_MEMORY) return true;
+        return motivo == ApplicationExitInfo.REASON_SIGNALED && status == 9 && !sabeDizerFaltaDeMemoria && naoChegouAoJogo;
     }
 
     // (12/11) Uma vez por processo: o init agora é chamado também pela BootstrapActivity (o Android pode recriar o processo direto nela,
@@ -132,6 +145,12 @@ public class CrashDetector {
             if (exitInfo.getReason() == ApplicationExitInfo.REASON_CRASH) {
                 writer.write("Note: Java runtime crashes do not populate ApplicationExitInfo trace streams.\n");
                 writer.write("Description: " + exitInfo.getDescription() + "\n");
+                return;
+            }
+
+            if (exitInfo.getReason() == ApplicationExitInfo.REASON_LOW_MEMORY || exitInfo.getReason() == ApplicationExitInfo.REASON_SIGNALED) {
+                writer.write("O Android fechou o jogo, provavelmente por falta de memoria (pss " + exitInfo.getPss() / 1024
+                        + " MB, rss " + exitInfo.getRss() / 1024 + " MB).\n");
                 return;
             }
 

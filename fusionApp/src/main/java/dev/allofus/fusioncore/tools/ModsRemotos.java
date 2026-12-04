@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
 import android.util.Log;
+import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -35,6 +36,7 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 import dev.allofus.fusioncore.BuildConfig;
+import dev.allofus.fusioncore.R;
 
 /**
  * CriCri Mods: mods updated from the site, without a new APK (the CriCri, 08/11: "atualizar mod sem atualizar o app";
@@ -65,6 +67,8 @@ public final class ModsRemotos {
     private static final String CATALOGO = "catalogo.json";
     private static final String ASSINATURA = "catalogo.json.sig";
     private static final String PREFS = "cricri_mods_remotos";
+    /** How many files of the last catalog seen did not come down (0 = all there). */
+    private static final String FALTARAM = "faltaram";
     private static final long INTERVALO_MS = 10 * 60 * 1000L;
     private static final int LIMITE_CATALOGO = 256 * 1024;
     private static final int LIMITE_DLL = 24 * 1024 * 1024;
@@ -216,7 +220,10 @@ public final class ModsRemotos {
         fila.execute(() -> {
             boolean mudou = false;
             try {
-                mudou = atualizar(app, prefs);
+                mudou = atualizar(app, prefs, ModsRemotos::baixarDoSite);
+                if (prefs.getInt(FALTARAM, 0) > 0) {
+                    new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app, R.string.mods_do_site_incompletos, Toast.LENGTH_LONG).show());
+                }
             } catch (Exception e) {
                 Log.i(TAG, "mods do site: sem atualizacao agora (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")");
             }
@@ -224,12 +231,27 @@ public final class ModsRemotos {
         });
     }
 
-    private static boolean atualizar(Context app, SharedPreferences prefs) throws Exception {
-        String base = BuildConfig.MODS_URL;
-        if (base.isEmpty() || !base.startsWith("https://")) return false;
+    /** One file of the site (the tests give a folder). */
+    interface Fonte {
+        byte[] baixar(String nome, int limite) throws IOException;
+    }
+
+    private static byte[] baixarDoSite(String nome, int limite) throws IOException {
+        return baixar(BuildConfig.MODS_URL + nome, limite);
+    }
+
+    /**
+     * (03/12, 0.3.5) The DLLs come down BEFORE the catalog is written. It used to be the other way round: when one download failed, the new
+     * catalog was already the current one, the mod it pointed to was not there, and the app went back, without a word, to the old DLL inside
+     * the APK. Now a catalog that did not come down whole stays out: the last whole one keeps working, the person is told, and the next
+     * opening tries again. Two exceptions take the new catalog anyway, as before: there is no earlier one to keep, or it takes a mod out
+     * ("retirado" is the emergency switch and never waits for a download).
+     */
+    static boolean atualizar(Context app, SharedPreferences prefs, Fonte site) throws Exception {
+        if (!ligado()) return false;
         int ultimo = prefs.getInt("ultimo_numero", 0);
-        byte[] json = baixar(base + CATALOGO, LIMITE_CATALOGO);
-        byte[] sig = baixar(base + ASSINATURA, 4096);
+        byte[] json = site.baixar(CATALOGO, LIMITE_CATALOGO);
+        byte[] sig = site.baixar(ASSINATURA, 4096);
         Catalogo c;
         try {
             c = conferir(json, sig, ultimo);
@@ -240,9 +262,7 @@ public final class ModsRemotos {
         File dir = pasta(app);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("sem pasta " + dir);
         boolean mudou = c.numero != ultimo;
-        gravar(new File(dir, CATALOGO), json);
-        gravar(new File(dir, ASSINATURA), sig);
-        prefs.edit().putInt("ultimo_numero", c.numero).apply();
+        int faltaram = 0;
 
         Set<String> usados = new HashSet<>();
         usados.add(CATALOGO);
@@ -252,21 +272,49 @@ public final class ModsRemotos {
             String url = m.getString("url"), sha = m.getString("sha256");
             usados.add(url);
             if (baixado(app, url, sha) != null) continue;
-            byte[] dll = baixar(base + url, LIMITE_DLL);
+            byte[] dll;
+            try {
+                dll = site.baixar(url, LIMITE_DLL);
+            } catch (IOException e) {
+                Log.w(TAG, "mods do site: " + url + " nao veio (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")");
+                faltaram++;
+                continue;
+            }
             if (!sha256(dll).equalsIgnoreCase(sha)) {
                 Log.w(TAG, "mods do site: " + url + " nao bate com o sha256 do catalogo; nao usado");
+                faltaram++;
                 continue;
             }
             gravar(new File(dir, url), dll);
             mudou = true;
             Log.i(TAG, "mods do site: baixado " + m.getString("name") + " " + m.getString("version"));
         }
-        // versions no longer in the catalog
-        File[] todos = dir.listFiles();
+        prefs.edit().putInt(FALTARAM, faltaram).apply();
+        if (faltaram > 0) {
+            prefs.edit().putLong("ultima_verificacao", 0).apply();   // the next opening tries again, without waiting the 10 minutes
+            Catalogo antes = atual(app);
+            if (antes != null && antes.numero < c.numero && !retiraMais(antes, c)) {
+                Log.w(TAG, "mods do site: catalogo n " + c.numero + " veio incompleto (" + faltaram + "); fica o n " + antes.numero);
+                return false;
+            }
+        }
+        gravar(new File(dir, CATALOGO), json);
+        gravar(new File(dir, ASSINATURA), sig);
+        prefs.edit().putInt("ultimo_numero", c.numero).apply();
+        // versions no longer in the catalog (kept while something is missing)
+        File[] todos = faltaram > 0 ? null : dir.listFiles();
         if (todos != null) for (File f : todos) if (!usados.contains(f.getName())) //noinspection ResultOfMethodCallIgnored
             f.delete();
         if (mudou) Log.i(TAG, "mods do site: catalogo n " + c.numero + " (" + c.emitido + ") aceito");
         return mudou;
+    }
+
+    /** novo takes out a mod that antes still had. */
+    private static boolean retiraMais(Catalogo antes, Catalogo novo) {
+        Set<String> jaFora = new HashSet<>();
+        for (JSONObject m : antes.mods) if (m.optBoolean("retirado", false)) jaFora.add(m.optString("id"));
+        for (JSONObject m : novo.mods) if (m.optBoolean("retirado", false) && !jaFora.contains(m.optString("id"))) return true;
+        return false;
     }
 
     private static byte[] baixar(String endereco, int limite) throws IOException {

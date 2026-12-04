@@ -265,19 +265,19 @@ public class TelasFotoTest {
             site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(7), null, null);
             assertEquals("nada aceso antes de chegar versão nova", 0, selosAcesos(abrirApp()));
 
-            // catalog 8: Replay 1.9.0 with what came in it (sample sentences), Servidor 0.4.3 with only the day
+            // catalog 8: Replay 1.9.0 with what came in it (sample sentences), Servidor 0.9.0 with only the day
             byte[] dllReplay = "replay 1.9.0".getBytes(StandardCharsets.UTF_8);
-            byte[] dllServidor = "servidor 0.4.3".getBytes(StandardCharsets.UTF_8);
+            byte[] dllServidor = "servidor 0.9.0".getBytes(StandardCharsets.UTF_8);
             JSONObject replay = doApk("com.cricri.replay").put("version", "1.9.0").put("url", "CriCriReplay-1.9.0.dll")
                     .put("sha256", sha256(dllReplay)).put("atualizado", String.format(java.util.Locale.ROOT, "%tF", java.util.Calendar.getInstance()))
                     .put("novidades", new org.json.JSONArray()
                             .put("Botão de pular a reunião enquanto assiste.")
                             .put("Os nomes ficam em cima dos bonecos, como no jogo.")
                             .put("Partidas longas abrem mais rápido."));
-            JSONObject servidor = doApk("br.com.cricribr.servidor").put("version", "0.4.3").put("url", "CriCriServidor-0.4.3.dll")
+            JSONObject servidor = doApk("br.com.cricribr.servidor").put("version", "0.9.0").put("url", "CriCriServidor-0.9.0.dll")
                     .put("sha256", sha256(dllServidor)).put("atualizado", "2026-11-08");
             site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(8, replay, servidor), "CriCriReplay-1.9.0.dll", dllReplay);
-            site.guardarDll(ctx, "CriCriServidor-0.4.3.dll", dllServidor);
+            site.guardarDll(ctx, "CriCriServidor-0.9.0.dll", dllServidor);
 
             SelectorActivity tela = (SelectorActivity) abrirApp();
             android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
@@ -322,7 +322,7 @@ public class TelasFotoTest {
             int ano = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
             assertEquals(ano == 2026 ? "Atualizado em 08/11" : "Atualizado em 08/11/2026",
                     texto(doServidor.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_quando));
-            assertEquals("Versão 0.4.3", texto(doServidor.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
+            assertEquals("Versão 0.9.0", texto(doServidor.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
             assertEquals(0, ((android.widget.LinearLayout) doServidor.findViewById(R.id.sheet_novidades_itens)).getChildCount());
             foto(doServidor.findViewById(R.id.sheet_nome).getRootView(), "detalhes-so-o-dia");
             doServidor.dismiss();
@@ -463,7 +463,7 @@ public class TelasFotoTest {
         // a phrase that IS new starts its own clock
         JniBridge.SetLoadingText(jogo, "Generating IL2CPP Interop files...");
         esperar(1100);
-        assertTrue(aviso.getText().toString(), aviso.getText().toString().startsWith("Preparando os mods (só desta vez, pode demorar)… (00:0"));
+        assertTrue(aviso.getText().toString(), aviso.getText().toString().startsWith(ctx.getString(R.string.espera_so_desta_vez) + " (00:0"));
         assertTrue(aviso.getText().toString(), segundosDoRelogio(aviso) <= 3);
         esperar(6000);
         assertTrue(aviso.getText().toString(), segundosDoRelogio(aviso) >= 7);

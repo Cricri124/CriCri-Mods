@@ -223,7 +223,8 @@
     <string name="loading">Carregando…</string>
     <!-- the wait drawn over the game while the mods load (EsperaDoJogo): BepInEx's own messages come in English, these replace them -->
     <string name="espera_mods">Carregando os mods…</string>
-    <string name="espera_so_desta_vez">Preparando os mods (só desta vez, pode demorar)…</string>
+    <string name="espera_so_desta_vez">Preparando os mods do Among Us novo. Não feche: até 5 min…</string>
+    <string name="mods_do_site_incompletos">Não consegui baixar a atualização de todos os mods. Continuam os de antes. Confira a internet e abra o app de novo.</string>
     <string name="settings_activity_override">Launch Activity</string>
     <string name="settings_activity_override_desc">Manually specify the activity to launch.</string>
     <string name="game_settings_title">Game Settings</string>
