@@ -89,12 +89,19 @@ public final class ModsRemotos {
         public final List<JSONObject> mods;
         /** News for everyone using the launcher, signed together with the catalog (null when there are none). */
         public final JSONArray noticias;
+        /** (04/12, 0.3.6) The newest APK on the site, signed with the catalog (null when the catalog has none): AtualizacaoDoApp. */
+        public final JSONObject app;
 
         Catalogo(int numero, String emitido, List<JSONObject> mods, JSONArray noticias) {
+            this(numero, emitido, mods, noticias, null);
+        }
+
+        Catalogo(int numero, String emitido, List<JSONObject> mods, JSONArray noticias, JSONObject app) {
             this.numero = numero;
             this.emitido = emitido;
             this.mods = mods;
             this.noticias = noticias;
+            this.app = app;
         }
     }
 
@@ -149,7 +156,7 @@ public final class ModsRemotos {
                 m.getString("name");
                 mods.add(m);
             }
-            return new Catalogo(numero, raiz.optString("emitido", ""), mods, raiz.optJSONArray("noticias"));
+            return new Catalogo(numero, raiz.optString("emitido", ""), mods, raiz.optJSONArray("noticias"), raiz.optJSONObject("app"));
         } catch (Recusado r) {
             throw r;
         } catch (Exception e) {

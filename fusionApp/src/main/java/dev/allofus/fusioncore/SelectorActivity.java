@@ -1,10 +1,15 @@
 package dev.allofus.fusioncore;
 
+import android.app.Application;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -23,11 +28,17 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+import java.io.File;
 import java.io.InputStream;
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -36,6 +47,8 @@ import java.util.List;
 import java.util.Map;
 
 import dev.allofus.fusioncore.tools.Atalho;
+import dev.allofus.fusioncore.tools.AtualizacaoDoApp;
+import dev.allofus.fusioncore.hooks.GameRuntime;
 import dev.allofus.fusioncore.tools.ChaveBr;
 import dev.allofus.fusioncore.tools.Conta;
 import dev.allofus.fusioncore.tools.CrashDetector;
@@ -56,11 +69,214 @@ public class SelectorActivity extends AppCompatActivity {
     private String pendingLaunchPackage;
     private String pendingMetadataPackage;
 
+    private AtualizacaoNaTela atualizacao;
+    private final ActivityResultLauncher<Intent> permissaoDaAtualizacao = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                if (AtualizacaoDoApp.podeInstalar(this)) atualizarApp();
+            });
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        continuarAtualizacao();
+    }
+
+    private void mostrarAtualizacao() {
+        View bloco = findViewById(R.id.bloco_atualizacao);
+        if (atualizacao.oferta == null || GameRuntime.jogoAberto()) {
+            bloco.setVisibility(View.GONE);
+            return;
+        }
+        bloco.setVisibility(View.VISIBLE);
+        ((TextView) findViewById(R.id.atualizacao_titulo)).setText(
+                getString(R.string.atualizacao_titulo, atualizacao.oferta.versao));
+        TextView texto = findViewById(R.id.atualizacao_texto);
+        if (atualizacao.erro != 0) texto.setText(atualizacao.erro);
+        else if (atualizacao.baixando) texto.setText(getString(R.string.atualizacao_baixando, atualizacao.progresso));
+        else texto.setText(atualizacao.instalando || atualizacao.pronto
+                ? R.string.atualizacao_instalando : R.string.atualizacao_texto);
+        texto.setTextColor(ContextCompat.getColor(this,
+                atualizacao.erro != 0 ? R.color.cricri_erro : R.color.mod_padrao));
+        LinearProgressIndicator progresso = findViewById(R.id.atualizacao_progresso);
+        progresso.setVisibility(View.GONE);
+        progresso.setIndeterminate(atualizacao.instalando);
+        if (!atualizacao.instalando) progresso.setProgressCompat(atualizacao.progresso, false);
+        progresso.setVisibility(atualizacao.ocupada() ? View.VISIBLE : View.GONE);
+        MaterialButton atualizar = findViewById(R.id.atualizacao_atualizar);
+        atualizar.setText(atualizacao.erro != 0 ? R.string.atualizacao_tentar_de_novo : R.string.atualizacao_atualizar);
+        atualizar.setEnabled(!atualizacao.ocupada());
+        findViewById(R.id.atualizacao_depois).setEnabled(!atualizacao.ocupada());
+    }
+
+    private void atualizarApp() {
+        if (atualizacao.oferta == null || atualizacao.ocupada() || GameRuntime.jogoAberto()) return;
+        if (!AtualizacaoDoApp.podeInstalar(this)) {
+            Toast.makeText(this, R.string.atualizacao_permissao, Toast.LENGTH_LONG).show();
+            try { permissaoDaAtualizacao.launch(AtualizacaoDoApp.telaDaPermissao(this)); }
+            catch (ActivityNotFoundException | SecurityException e) { atualizacao.falhar(R.string.atualizacao_erro_instalar); }
+            return;
+        }
+        atualizacao.baixar();
+    }
+
+    private void continuarAtualizacao() {
+        if (atualizacao == null || isFinishing() || GameRuntime.jogoAberto()
+                || !getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) return;
+        if (atualizacao.confirmacao != null) {
+            Intent confirmar = atualizacao.confirmacao;
+            atualizacao.confirmacao = null;
+            try { startActivity(confirmar); }
+            catch (ActivityNotFoundException | SecurityException e) { atualizacao.falhar(R.string.atualizacao_erro_instalar); }
+        } else if (atualizacao.pronto) {
+            if (AtualizacaoDoApp.podeInstalar(this)) atualizacao.instalar();
+            else {
+                atualizacao.pronto = false;
+                mostrarAtualizacao(); // A permissão mudou: o próximo toque explica e abre as configurações.
+            }
+        }
+    }
+
+    /** Mantém o download numa recriação da tela; guarda só o Application, nunca a Activity. */
+    public static final class AtualizacaoNaTela extends AndroidViewModel {
+        final MutableLiveData<Integer> mudancas = new MutableLiveData<>(0);
+        AtualizacaoDoApp.Oferta oferta;
+        boolean baixando, instalando, pronto;
+        int progresso, erro;
+        File apk;
+        Intent confirmacao;
+        private final android.os.Handler principal = new android.os.Handler(android.os.Looper.getMainLooper());
+        private Thread trabalho;
+        private boolean fechada, registrado = true;
+
+        public AtualizacaoNaTela(Application app) {
+            super(app);
+            ContextCompat.registerReceiver(app, resultado, new IntentFilter(AtualizacaoDoApp.ACAO_RESULTADO),
+                    ContextCompat.RECEIVER_NOT_EXPORTED);
+        }
+
+        private final BroadcastReceiver resultado = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                if (!AtualizacaoDoApp.ACAO_RESULTADO.equals(intent.getAction()) || !instalando) return;
+                int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    if (fechada) {
+                        try { context.getPackageManager().getPackageInstaller().abandonSession(
+                                intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)); }
+                        catch (RuntimeException ignorado) { }
+                        falhar(0);
+                        return;
+                    }
+                    confirmacao = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                    if (confirmacao == null) falhar(R.string.atualizacao_erro_instalar);
+                    else avisar();
+                    return;
+                }
+                falhar(AtualizacaoDoApp.mensagemDoStatus(status));
+                if (status == PackageInstaller.STATUS_SUCCESS) {
+                    oferta = null;
+                    avisar();
+                }
+            }
+        };
+
+        boolean ocupada() { return baixando || instalando; }
+
+        private void avisar() { if (!fechada) mudancas.setValue(mudancas.getValue() + 1); }
+
+        void baixar() {
+            if (ocupada() || oferta == null || fechada) return;
+            AtualizacaoDoApp.Oferta pedido = oferta;
+            erro = 0;
+            progresso = 0;
+            pronto = false;
+            baixando = true;
+            avisar();
+            trabalho = new Thread(() -> {
+                try {
+                    final int[] ultimo = {-1};
+                    File baixado = AtualizacaoDoApp.baixar(getApplication(), pedido, (feito, total) -> {
+                        int porcentagem = (int) (feito * 100 / total);
+                        if (porcentagem == ultimo[0]) return;
+                        ultimo[0] = porcentagem;
+                        principal.post(() -> { if (!fechada && baixando) { progresso = porcentagem; avisar(); } });
+                    });
+                    principal.post(() -> {
+                        if (fechada) return;
+                        apk = baixado;
+                        baixando = false;
+                        pronto = true;
+                        avisar();
+                    });
+                } catch (AtualizacaoDoApp.Falha f) {
+                    principal.post(() -> { if (!fechada) falhar(f.mensagem); });
+                } catch (RuntimeException e) {
+                    principal.post(() -> { if (!fechada) falhar(R.string.atualizacao_erro_rede); });
+                }
+            }, "cricri-baixar-app");
+            trabalho.start();
+        }
+
+        void instalar() {
+            if (!pronto || apk == null || ocupada() || fechada) return;
+            pronto = false;
+            instalando = true;
+            File arquivo = apk;
+            avisar();
+            trabalho = new Thread(() -> {
+                try { AtualizacaoDoApp.instalar(getApplication(), arquivo); }
+                catch (java.io.IOException | RuntimeException e) {
+                    principal.post(() -> falhar(R.string.atualizacao_erro_instalar));
+                }
+            }, "cricri-instalar-app");
+            trabalho.start();
+        }
+
+        void falhar(int mensagem) {
+            baixando = instalando = pronto = false;
+            confirmacao = null;
+            apk = null;
+            erro = mensagem;
+            AtualizacaoDoApp.apagarBaixados(getApplication(), null);
+            if (fechada) liberarReceiver();
+            else avisar();
+        }
+
+        private void liberarReceiver() {
+            if (registrado) {
+                getApplication().unregisterReceiver(resultado);
+                registrado = false;
+            }
+        }
+
+        @Override protected void onCleared() {
+            fechada = true;
+            if (baixando && trabalho != null) trabalho.interrupt();
+            // Uma instalação já entregue ao Android ainda precisa receber o resultado e limpar o APK.
+            if (!instalando) liberarReceiver();
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Utilities.init(this);
         setContentView(R.layout.activity_selector);
+        // Usa o Application desta tela: a factory padrão do Lifecycle 2.6 guarda um singleton
+        // que, no Robolectric, pode apontar para o Application/cache de outro teste.
+        atualizacao = new ViewModelProvider(this,
+                new ViewModelProvider.AndroidViewModelFactory(getApplication())).get(AtualizacaoNaTela.class);
+        atualizacao.mudancas.observe(this, ignorado -> {
+            mostrarAtualizacao();
+            continuarAtualizacao();
+        });
+        findViewById(R.id.atualizacao_atualizar).setOnClickListener(v -> atualizarApp());
+        findViewById(R.id.atualizacao_depois).setOnClickListener(v -> {
+            if (atualizacao.oferta == null || atualizacao.ocupada()) return;
+            AtualizacaoDoApp.adiar(this, atualizacao.oferta);
+            atualizacao.apk = null;
+            atualizacao.pronto = false;
+            refresh();
+        });
 
         View root = findViewById(R.id.selector_root);
         Utilities.applyWindowInsets(root, 0);
@@ -314,6 +530,14 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private void refresh() {
+        // Durante o download, não reler/limpar o cache que a tarefa está escrevendo.
+        if (!atualizacao.ocupada() && !atualizacao.pronto) {
+            AtualizacaoDoApp.Oferta oferta = AtualizacaoDoApp.disponivel(this, BuildConfig.VERSION_CODE);
+            if (oferta == null || atualizacao.oferta == null || oferta.versionCode != atualizacao.oferta.versionCode)
+                atualizacao.erro = 0;
+            atualizacao.oferta = oferta;
+        }
+        mostrarAtualizacao();
         PackageInfo game = findGame();
         String gameVersion = game != null ? game.versionName : null;
 
@@ -862,6 +1086,7 @@ public class SelectorActivity extends AppCompatActivity {
         for (ModsManager.Mod mod : ordem) {
             View row = inflater.inflate(R.layout.item_mod, list, false);
             ((ImageView) row.findViewById(R.id.mod_icone)).setImageResource(icone(mod.icon));
+            mostrarFoto(row.findViewById(R.id.mod_foto), row.findViewById(R.id.mod_icone), mod);
             ((TextView) row.findViewById(R.id.mod_name)).setText(mod.name);
             // (11/11, ele: "menos texto") who made it and the version are in the details sheet; the row names the author only when
             // the mod is not the app's own
@@ -929,6 +1154,53 @@ public class SelectorActivity extends AppCompatActivity {
         }
     }
 
+    // (04/12, ele: "coloque fotos nos mods ... quem olha nao entende") The photo of each mod (res/drawable-nodpi/foto_mod_*, 1280x720
+    // WebP made from real pictures of the game, CriCri-Fotos-Mods), tied to the mod's stable id. The catalog's optional
+    // "imagem" names one of these keys for a mod this APK does not know by id; an unknown key or none = no photo (the row of before).
+    // A switch, like icone(): the resource shrinker keeps only what the code names.
+    static int foto(String id, String imagem) {
+        String chave = imagem != null && !imagem.isEmpty() ? imagem : chaveDaFoto(id);
+        switch (chave) {
+            case "replay": return R.drawable.foto_mod_replay;
+            case "servidor": return R.drawable.foto_mod_servidor;
+            case "otimizacao": return R.drawable.foto_mod_otimizacao;
+            case "conta": return R.drawable.foto_mod_conta;
+            case "among-arms": return R.drawable.foto_mod_among_arms;
+            case "primeira-pessoa": return R.drawable.foto_mod_primeira_pessoa;
+            case "mundo-invertido": return R.drawable.foto_mod_mundo_invertido;
+            case "retro": return R.drawable.foto_mod_retro;
+            case "voz": return R.drawable.foto_mod_voz;
+            case "espectro": return R.drawable.foto_mod_espectro;
+            case "roleta": return R.drawable.foto_mod_roleta;
+            default: return 0;
+        }
+    }
+
+    /** The photo key of a mod the APK knows (its id never changes; the name and the icon can). */
+    static String chaveDaFoto(String id) {
+        switch (id == null ? "" : id) {
+            case "com.cricri.replay": return "replay";
+            case "br.com.cricribr.servidor": return "servidor";
+            case "br.com.cricribr.otimizacao": return "otimizacao";
+            case "br.com.cricribr.conta": return "conta";
+            case "com.cricri.arms": return "among-arms";
+            default: return "";
+        }
+    }
+
+    /** The photo on top (and no small icon) when the mod has one; otherwise the icon, as before. */
+    private static void mostrarFoto(ImageView foto, ImageView iconeDoMod, ModsManager.Mod mod) {
+        int res = foto(mod.id, mod.imagem);
+        if (res == 0) {
+            foto.setVisibility(View.GONE);
+            iconeDoMod.setVisibility(View.VISIBLE);
+            return;
+        }
+        foto.setImageResource(res);
+        foto.setVisibility(View.VISIBLE);
+        iconeDoMod.setVisibility(View.GONE);
+    }
+
     private String autorEVersao(ModsManager.Mod mod, int formato) {
         String autor = mod.author.isEmpty() ? getString(R.string.app_name) : mod.author;
         String texto = getString(formato, autor, mod.version);
@@ -946,6 +1218,7 @@ public class SelectorActivity extends AppCompatActivity {
         var folha = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
         View v = LayoutInflater.from(this).inflate(R.layout.sheet_mod, null, false);
         ((ImageView) v.findViewById(R.id.sheet_icone)).setImageResource(icone(mod.icon));
+        mostrarFoto(v.findViewById(R.id.sheet_foto), v.findViewById(R.id.sheet_icone), mod);
         ((TextView) v.findViewById(R.id.sheet_nome)).setText(mod.name);
         ((TextView) v.findViewById(R.id.sheet_autor)).setText(autorEVersao(mod, R.string.sheet_autor_format));
         ((TextView) v.findViewById(R.id.sheet_resumo)).setText(mod.description);

@@ -54,6 +54,67 @@
                     android:src="@drawable/ic_info" />
             </LinearLayout>
 
+            <!-- A versão vem do campo app do catálogo já validado. Some enquanto o jogo está aberto. -->
+            <LinearLayout
+                android:id="@+id/bloco_atualizacao"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@color/cricri_tile"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/atualizacao_titulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/atualizacao_texto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/atualizacao_texto"
+                    android:textColor="?android:attr/textColorSecondary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/atualizacao_progresso"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:max="100"
+                    android:visibility="gone"
+                    app:indicatorColor="@color/cricri_link" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/atualizacao_atualizar"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/atualizacao_atualizar"
+                    android:textAllCaps="false"
+                    android:textColor="@color/cricri_link"
+                    app:strokeColor="@color/cricri_link" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/atualizacao_depois"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/atualizacao_depois"
+                    android:textAllCaps="false"
+                    android:textColor="@color/cricri_link" />
+            </LinearLayout>
+
             <!-- (22/11, ele: "quando eu to em live aparece destacado lá, um botão pra assistir live ou entrar na fila") only while a
                  live with the queue open is on the air (SelectorActivity.populateLive asks the server with the CRICRI BR key) -->
             <LinearLayout

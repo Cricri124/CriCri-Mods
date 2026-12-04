@@ -59,6 +59,9 @@ public final class ModsManager {
         public final String author;
         // Key of the mod's icon drawn for the app (SelectorActivity.icone), "" = the generic one
         public final String icon;
+        // (04/12, 0.3.6) Optional: the key of a photo inside the APK (SelectorActivity.foto, e.g. "primeira-pessoa") for a mod the
+        // APK does not know by its id yet. Only a key, never an address: no picture is downloaded. "" = by the id (or none).
+        public final String imagem;
         // The details sheet: what it does (one line each) and where it is in the game
         public final List<String> details;
         public final String where;
@@ -101,6 +104,7 @@ public final class ModsManager {
             listed = json.optBoolean("listed", !hidden);
             author = json.optString("author", "");
             icon = json.optString("icon", "");
+            imagem = json.optString("imagem", "");
             where = json.optString("where", "");
             List<String> itens = new ArrayList<>();
             JSONArray detalhes = json.optJSONArray("details");

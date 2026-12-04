@@ -4,14 +4,33 @@
      (11/11, ele: "menos texto") Who made it and the version moved to the details sheet; mod_autor stays for a mod that is
      not the app's own (SelectorActivity shows it only then). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <!-- (04/12, ele: "coloque fotos nos mods ... quem olha nao entende") the mod's photo, whole width, 16:9 (res/drawable-nodpi/
+         foto_mod_*, chosen by SelectorActivity.foto). Gone for a mod without one: then the row is the one of before. -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/mod_foto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:shapeAppearance="@style/CriCri.FotoDoMod" />
+
+    <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:gravity="center_vertical"
-    android:minHeight="72dp"
-    android:orientation="horizontal"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:minHeight="52dp"
+    android:orientation="horizontal">
 
     <ImageView
         android:id="@+id/mod_icone"
@@ -101,4 +120,5 @@
         android:textColor="?android:attr/textColorSecondary"
         android:textSize="12sp"
         android:visibility="gone" />
+</LinearLayout>
 </LinearLayout>

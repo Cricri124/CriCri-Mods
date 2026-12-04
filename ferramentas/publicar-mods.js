@@ -6,6 +6,8 @@
 //   node ferramentas/publicar-mods.js                       the mods inside the app (fusionApp/src/main/assets/mods)
 //   node ferramentas/publicar-mods.js --origem <pasta>      another mods.json + DLLs (a mod update)
 //   node ferramentas/publicar-mods.js --retirar <id>        emergency: takes that mod out of every phone
+//   node ferramentas/publicar-mods.js --apk <arquivo> --apk-versao 0.3.x --apk-codigo N
+//     Copia o APK para a saída e inclui app no catálogo. Sem essas opções, mantém o app anterior.
 //   node ferramentas/publicar-mods.js --nova-chave          new signing key (then the app needs a new APK)
 //
 // Rules the app enforces (ModsRemotos.java): signature with the key fixed in the APK, "numero" never goes down,
@@ -27,6 +29,10 @@ const crypto = require('crypto');
 
 const REPO = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
+const { lerOpcoesApk, prepararApk } = require('./apk-do-catalogo');
+let opcoesApk;
+try { opcoesApk = lerOpcoesApk(args); }
+catch (e) { falhar(e.message); }
 function opcao(nome, padrao) {
   const i = args.indexOf(nome);
   return i >= 0 && i + 1 < args.length ? args[i + 1] : padrao;
@@ -102,6 +108,9 @@ let numero = 1;
 const anterior = path.join(SAIDA, 'catalogo.json');
 const catalogoAnterior = fs.existsSync(anterior) ? JSON.parse(fs.readFileSync(anterior, 'utf8')) : null;
 if (catalogoAnterior) numero = (catalogoAnterior.numero || 0) + 1;
+let app;
+try { app = prepararApk(opcoesApk, catalogoAnterior, SAIDA); }
+catch (e) { falhar(e.message); }
 
 // ---- "novidades" and "atualizado" (see the top of this file) ----
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
@@ -182,6 +191,7 @@ if (fs.existsSync(ARQUIVO_NOTICIAS)) {
 }
 
 const catalogo = { formato: 1, numero, emitido: new Date().toISOString(), mods, noticias };
+if (app !== undefined) catalogo.app = app;
 const json = Buffer.from(JSON.stringify(catalogo, null, 2) + '\n', 'utf8');
 const privada = chavePrivada();
 const assinatura = crypto.sign('sha256', json, privada);   // DER, what Java's SHA256withECDSA reads

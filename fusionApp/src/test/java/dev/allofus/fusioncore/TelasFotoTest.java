@@ -17,6 +17,7 @@ import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -44,6 +45,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 import dev.allofus.fusioncore.tools.Atalho;
+import dev.allofus.fusioncore.tools.CatalogoDeTeste;
 import dev.allofus.fusioncore.tools.Conta;
 import dev.allofus.fusioncore.tools.Guia;
 import dev.allofus.fusioncore.tools.JniBridge;
@@ -340,6 +342,112 @@ public class TelasFotoTest {
         }
     }
 
+    @Test
+    public void fotosEmbutidas_aparecemNaListaENoDetalhe() throws Exception {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        SelectorActivity tela = (SelectorActivity) abrirApp();
+        android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
+        String[] ids = {"com.cricri.replay", "br.com.cricribr.servidor", "br.com.cricribr.otimizacao",
+                "br.com.cricribr.conta", "com.cricri.arms"};
+        int[] fotos = {R.drawable.foto_mod_replay, R.drawable.foto_mod_servidor, R.drawable.foto_mod_otimizacao,
+                R.drawable.foto_mod_conta, R.drawable.foto_mod_among_arms};
+        for (int i = 0; i < ids.length; i++) {
+            assertEquals(fotos[i], SelectorActivity.foto(ids[i], ""));
+            View linha = linha(lista, doApk(ids[i]).getString("name"));
+            conferirFoto(linha, R.id.mod_foto, R.id.mod_icone, fotos[i]);
+            foto(linha, "foto-lista-" + SelectorActivity.chaveDaFoto(ids[i]));
+            linha.performClick();
+            esperar(300);
+            assertTrue(tela.ultimaFolha.isShowing());
+            View detalhe = tela.ultimaFolha.findViewById(R.id.sheet_foto).getRootView();
+            conferirFoto(detalhe, R.id.sheet_foto, R.id.sheet_icone, fotos[i]);
+            foto(detalhe, "foto-detalhe-" + SelectorActivity.chaveDaFoto(ids[i]));
+            tela.ultimaFolha.dismiss();
+        }
+    }
+
+    @Test
+    public void imagemDoCatalogo_escolheFotoEmbutida_eDesconhecidaMantemIcone() throws Exception {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        CatalogoDeTeste site = new CatalogoDeTeste();
+        try {
+            String[] chaves = {"primeira-pessoa", "mundo-invertido", "retro", "voz", "espectro", "roleta", "desconhecida", ""};
+            int[] fotos = {R.drawable.foto_mod_primeira_pessoa, R.drawable.foto_mod_mundo_invertido, R.drawable.foto_mod_retro,
+                    R.drawable.foto_mod_voz, R.drawable.foto_mod_espectro, R.drawable.foto_mod_roleta, 0, 0};
+            byte[] dll = "mod de teste de foto".getBytes(StandardCharsets.UTF_8);
+            JSONObject[] mods = new JSONObject[chaves.length];
+            for (int i = 0; i < chaves.length; i++) {
+                mods[i] = CatalogoDeTeste.mod("foto.teste." + i, "1.0.0", "Foto" + i + ".dll", "Foto" + i + "-1.0.0.dll", dll)
+                        .put("name", "Foto " + i);
+                if (!chaves[i].isEmpty()) mods[i].put("imagem", chaves[i]);
+            }
+            site.guardar(ctx, CatalogoDeTeste.catalogo(10, mods), null, null);
+            for (JSONObject mod : mods) site.guardarDll(ctx, mod.getString("url"), dll);
+            SelectorActivity tela = (SelectorActivity) abrirApp();
+            android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
+            for (int i = 0; i < chaves.length; i++) {
+                assertEquals(fotos[i], SelectorActivity.foto("foto.teste." + i, chaves[i]));
+                View linha = linha(lista, "Foto " + i);
+                conferirFoto(linha, R.id.mod_foto, R.id.mod_icone, fotos[i]);
+                foto(linha, "foto-catalogo-lista-" + i);
+                linha.performClick();
+                esperar(300);
+                View detalhe = tela.ultimaFolha.findViewById(R.id.sheet_nome).getRootView();
+                conferirFoto(detalhe, R.id.sheet_foto, R.id.sheet_icone, fotos[i]);
+                foto(detalhe, "foto-catalogo-detalhe-" + i);
+                tela.ultimaFolha.dismiss();
+            }
+            // A escolha explícita do catálogo também vale para um id conhecido.
+            assertEquals(R.drawable.foto_mod_roleta, SelectorActivity.foto("com.cricri.replay", "roleta"));
+            assertEquals(0, SelectorActivity.foto("com.cricri.replay", "desconhecida"));
+        } finally { CatalogoDeTeste.limpar(); }
+    }
+
+    private void conferirFoto(View raiz, int fotoId, int iconeId, int recurso) {
+        ImageView imagem = raiz.findViewById(fotoId);
+        assertEquals(recurso == 0 ? View.GONE : View.VISIBLE, imagem.getVisibility());
+        assertEquals(recurso == 0 ? View.VISIBLE : View.GONE, raiz.findViewById(iconeId).getVisibility());
+        if (recurso == 0) return;
+        assertNotNull(imagem.getDrawable());
+        assertTrue(imagem.getWidth() > 0 && imagem.getHeight() > 0);
+        assertEquals("foto 16:9", 16.0 / 9.0, (double) imagem.getWidth() / imagem.getHeight(), 0.02);
+        // Compara os pixels exibidos com o recurso esperado, não só a presença de qualquer imagem.
+        android.graphics.drawable.Drawable esperado = androidx.core.content.ContextCompat.getDrawable(ctx, recurso);
+        assertTrue(miniatura(esperado).sameAs(miniatura(imagem.getDrawable())));
+    }
+
+    private static Bitmap miniatura(android.graphics.drawable.Drawable desenho) {
+        Bitmap b = Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888);
+        android.graphics.Rect antes = new android.graphics.Rect(desenho.getBounds());
+        desenho.setBounds(0, 0, 32, 18);
+        desenho.draw(new Canvas(b));
+        desenho.setBounds(antes);
+        return b;
+    }
+
+    @Test
+    public void avisoDeAtualizacao_botoesCabemNaTelaEstreita() throws Exception {
+        Guia.marcarVisto(ctx);
+        CatalogoDeTeste site = new CatalogoDeTeste();
+        try {
+            JSONObject app = new JSONObject().put("versionCode", BuildConfig.VERSION_CODE + 1).put("versao", "0.3.7")
+                    .put("url", "https://cricribr.com.br/mods/CriCri-Mods-0.3.7.apk")
+                    .put("sha256", "a".repeat(64)).put("tamanho", 1234);
+            site.guardar(ctx, CatalogoDeTeste.catalogo(11).put("app", app), null, null);
+            Activity tela = abrirApp();
+            float dp = tela.getResources().getDisplayMetrics().density;
+            View raiz = tela.findViewById(R.id.selector_root);
+            fotoDoTamanho(raiz, Math.round(320 * dp), Math.round(640 * dp), "aviso-atualizacao-estreita");
+            assertEquals(View.VISIBLE, tela.findViewById(R.id.bloco_atualizacao).getVisibility());
+            assertEquals("Atualização disponível: 0.3.7", texto(tela, R.id.atualizacao_titulo));
+            assertCabe(tela.findViewById(R.id.atualizacao_atualizar));
+            assertCabe(tela.findViewById(R.id.atualizacao_depois));
+            assertUmaAcaoPrincipal(tela);
+        } finally { CatalogoDeTeste.limpar(); }
+    }
+
     // the APK's own entry of a mod (assets/mods/mods.json), to build a catalog entry that looks like the real one
     private JSONObject doApk(String id) throws Exception {
         try (java.io.InputStream in = ctx.getAssets().open("mods/mods.json")) {
@@ -368,7 +476,8 @@ public class TelasFotoTest {
     private static View linha(android.widget.LinearLayout lista, String nome) {
         for (int i = 0; i < lista.getChildCount(); i++) {
             View v = lista.getChildAt(i);
-            if (nome.equals(((TextView) v.findViewById(R.id.mod_name)).getText().toString())) return v;
+            TextView titulo = v.findViewById(R.id.mod_name);
+            if (titulo != null && nome.equals(titulo.getText().toString())) return v;
         }
         throw new AssertionError("sem a linha " + nome);
     }
@@ -604,10 +713,11 @@ public class TelasFotoTest {
             Bitmap b = Bitmap.createBitmap(raiz.getWidth(), raiz.getHeight(), Bitmap.Config.ARGB_8888);
             raiz.draw(new Canvas(b));
             try (FileOutputStream out = new FileOutputStream(new File(TELAS, nome + ".png"))) {
-                b.compress(Bitmap.CompressFormat.PNG, 100, out);
+                assertTrue("não gravou a tela " + nome, b.compress(Bitmap.CompressFormat.PNG, 100, out));
             }
+            b.recycle();
         } catch (Exception e) {
-            System.out.println("foto " + nome + ": " + e);
+            throw new AssertionError("foto " + nome, e);
         }
     }
 }
