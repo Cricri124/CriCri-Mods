@@ -295,7 +295,6 @@ public class SelectorActivity extends AppCompatActivity {
             botao.setEllipsize(null);
         }
         nav.addOnButtonCheckedListener((grupo, id, marcado) -> { if (marcado) mudarAba(id); });
-        findViewById(R.id.inicio_mods).setOnClickListener(v -> nav.check(R.id.nav_mods));
         findViewById(R.id.inicio_nivel).setOnClickListener(v -> abrirNivel());
         findViewById(R.id.conta_nivel).setOnClickListener(v -> abrirNivel());
         findViewById(R.id.ajustes_button).setOnClickListener(v -> startActivity(
@@ -322,6 +321,7 @@ public class SelectorActivity extends AppCompatActivity {
             getIntent().removeExtra(EXTRA_ABA_CONTA);
         }
         nav.check(aba);
+        colocarBlocos();
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (aba != R.id.nav_inicio) nav.check(R.id.nav_inicio);
@@ -370,9 +370,26 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.painel_inicio).setVisibility(id == R.id.nav_inicio ? View.VISIBLE : View.GONE);
         findViewById(R.id.painel_mods).setVisibility(id == R.id.nav_mods ? View.VISIBLE : View.GONE);
         findViewById(R.id.secao_conta).setVisibility(id == R.id.nav_conta ? View.VISIBLE : View.GONE);
+        colocarBlocos();
         if (id == R.id.nav_mods && !modsProntos) populateMods(versaoDoJogo);
         if (id == R.id.nav_conta) populateChaveBr();
+        if (id == R.id.nav_inicio) populateModsDoInicio();
         ((android.widget.ScrollView) findViewById(R.id.scroll)).scrollTo(0, 0);
+    }
+
+    // (0.3.7, ele: "coisas essenciais na aba de inicio, como conta, twitch pra logar e jogar comigo, e mods") One account row and
+    // one Twitch block, with one set of code: they live in "Início" and move to "Conta" while that tab is open.
+    private void colocarBlocos() {
+        boolean naConta = aba == R.id.nav_conta;
+        mover(findViewById(R.id.bloco_conta), findViewById(naConta ? R.id.conta_lugar_conta : R.id.inicio_lugar_conta));
+        mover(findViewById(R.id.bloco_twitch), findViewById(naConta ? R.id.conta_lugar_twitch : R.id.inicio_lugar_twitch));
+        botaoConectarDoInicio();
+    }
+
+    private static void mover(View bloco, android.view.ViewGroup para) {
+        if (bloco.getParent() == para) return;
+        ((android.view.ViewGroup) bloco.getParent()).removeView(bloco);
+        para.addView(bloco);
     }
 
     private boolean jogarSePedido(Intent intent) {
@@ -416,8 +433,10 @@ public class SelectorActivity extends AppCompatActivity {
         View tentar = findViewById(R.id.live_tentar);
         if (findGame() == null || !ChaveBr.temChave(this)) {
             bloco.setVisibility(View.GONE);
-            estado.setVisibility(View.GONE);
             tentar.setVisibility(View.GONE);
+            // (0.3.7) with the game and no CRICRI BR account yet: one line saying where the queue shows up
+            estado.setText(R.string.live_fila_aqui);
+            estado.setVisibility(findGame() != null ? View.VISIBLE : View.GONE);
             return;
         }
         if (consultandoLive) return;
@@ -429,7 +448,7 @@ public class SelectorActivity extends AppCompatActivity {
         dev.allofus.fusioncore.tools.FilaBr.consultarAoVivo(this, consulta -> {
             consultandoLive = false;
             if (isDestroyed() || isFinishing()) return;
-            if (!ChaveBr.temChave(this)) { bloco.setVisibility(View.GONE); estado.setVisibility(View.GONE); return; }
+            if (!ChaveBr.temChave(this)) { bloco.setVisibility(View.GONE); estado.setText(R.string.live_fila_aqui); return; }
             dev.allofus.fusioncore.tools.FilaBr.Live live = consulta.live;
             if (live == null) {
                 bloco.setVisibility(View.GONE);
@@ -608,9 +627,16 @@ public class SelectorActivity extends AppCompatActivity {
     private void mostrarGuia() {
         // without the game the one thing to do is on the button; the guide waits for the game (it is not marked as seen)
         if (findGame() == null) return;
+        // (0.3.7, ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo") three steps over the real
+        // blocks of "Início"; a step that is already done says "Feito"
+        if (aba != R.id.nav_inicio) ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_inicio);
+        Conta.Login login = Conta.carregar(this);
         Guia.mostrar(this, java.util.Arrays.asList(
-                new Guia.Passo(findViewById(R.id.nav_conta), R.string.guia_conta_titulo, R.string.guia_conta_texto),
-                new Guia.Passo(findViewById(R.id.play_button), R.string.guia_jogar_titulo, R.string.guia_jogar_texto)));
+                new Guia.Passo(findViewById(R.id.bloco_conta), R.string.guia_google_titulo, R.string.guia_google_texto)
+                        .feito(login != null && login.valido()),
+                new Guia.Passo(findViewById(R.id.bloco_twitch), R.string.guia_twitch_titulo, R.string.guia_twitch_texto)
+                        .feito(twitchLigada),
+                new Guia.Passo(findViewById(R.id.bloco_fila), R.string.guia_fila_titulo, R.string.guia_fila_texto)));
     }
 
     private void refresh() {
@@ -650,12 +676,15 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.install_game_button).setVisibility(game != null ? View.GONE : View.VISIBLE);
         findViewById(R.id.secao_conta).setVisibility(aba == R.id.nav_conta ? View.VISIBLE : View.GONE);
         findViewById(R.id.tutorial_link).setVisibility(game != null ? View.VISIBLE : View.GONE);
+        // (0.3.7) the essentials of "Início" (account, Twitch and queue, mods) come with the game; without it, only installing
+        findViewById(R.id.inicio_essencial).setVisibility(game != null ? View.VISIBLE : View.GONE);
 
         populateConta();
-        if (aba == R.id.nav_conta) populateChaveBr();
+        if (aba != R.id.nav_mods) populateChaveBr();
         populateLive();
         modsProntos = false;
         if (aba == R.id.nav_mods) populateMods(gameVersion);
+        if (aba == R.id.nav_inicio) populateModsDoInicio();
         atualizarResumo(game != null);
     }
 
@@ -823,14 +852,26 @@ public class SelectorActivity extends AppCompatActivity {
         TextView outroJeito = findViewById(R.id.chave_br_colar_link);
         outroJeito.setVisibility(tem ? View.GONE : View.VISIBLE);
         outroJeito.setOnClickListener(v -> outrasFormasChaveBr());
-        botao.setOnClickListener(v -> {
-            String link = dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
-            if (link != null && !ChaveBr.temChave(this)) abrirNoNavegador(link);
-            else if (!ChaveBr.temChave(this)) conectarBr();
-            populateChaveBr();
-        });
+        botao.setOnClickListener(v -> conectarOuAbrirSite());
         populateTwitchBr(tem);
         findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
+    }
+
+    private void conectarOuAbrirSite() {
+        String link = dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
+        if (link != null && !ChaveBr.temChave(this)) abrirNoNavegador(link);
+        else if (!ChaveBr.temChave(this)) conectarBr();
+        populateChaveBr();
+    }
+
+    // (0.3.7) The Twitch block in "Início" has no "Conectar" of the CRICRI BR above it: without that account its own button does
+    // the same as the one in "Conta" (in "Conta" it stays hidden: the real one is right there).
+    private void botaoConectarDoInicio() {
+        MaterialButton conectar = findViewById(R.id.twitch_br_conectar);
+        conectar.setVisibility(!ChaveBr.temChave(this) && aba != R.id.nav_conta ? View.VISIBLE : View.GONE);
+        conectar.setText(dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento() != null
+                ? R.string.chave_br_abrir_de_novo : R.string.twitch_conectar_br);
+        conectar.setOnClickListener(v -> conectarOuAbrirSite());
     }
 
     // ---- (17/11, ele: "vai ter um guia simples de como jogar em live, ali no login da twitch e pra jogar em live tem que ativar todos os
@@ -892,6 +933,7 @@ public class SelectorActivity extends AppCompatActivity {
         View bloco = findViewById(R.id.bloco_twitch);
         status.setVisibility(View.VISIBLE);
         status.setTextColor(corSecundaria());
+        botaoConectarDoInicio();
         if (!temChave) {
             twitchLigada = false;
             bloco.setAlpha(1f);
@@ -984,14 +1026,18 @@ public class SelectorActivity extends AppCompatActivity {
     // One tap: the site confirms in this phone's browser and the key arrives by itself. Pasting by hand stays as the fallback.
     private void conectarBr() {
         View botao = findViewById(R.id.chave_br_botao);
+        View doInicio = findViewById(R.id.twitch_br_conectar);
         botao.setEnabled(false);   // two quick taps would open the site twice
+        doInicio.setEnabled(false);
         Toast.makeText(this, R.string.chave_br_abrindo, Toast.LENGTH_LONG).show();
         dev.allofus.fusioncore.tools.ConectarBr.comecar(this, url -> {
             abrirNoNavegador(url);
             botao.setEnabled(true);
+            doInicio.setEnabled(true);
             if (!isDestroyed()) populateChaveBr();
         }, como -> {
             botao.setEnabled(true);
+            doInicio.setEnabled(true);
             if (isDestroyed()) return;
             populateChaveBr();
             switch (como) {
@@ -1175,18 +1221,38 @@ public class SelectorActivity extends AppCompatActivity {
         for (ModsManager.Mod mod : mods) if (mod.listed && !mod.hidden) ordem.add(mod);
         for (ModsManager.Mod mod : mods) if (mod.listed && mod.hidden) ordem.add(mod);
 
-        for (ModsManager.Mod mod : ordem) {
+        for (ModsManager.Mod mod : ordem) list.addView(linhaDoMod(inflater, list, mod, gameVersion, false));
+        emBreve(list, inflater);
+        filtrarMods();
+    }
+
+    // (0.3.7) "Início": the mods the person can switch, one short row each (icon, name, switch). No photo and no description:
+    // those are in the "Mods" tab and in the details, which the row opens as there.
+    private void populateModsDoInicio() {
+        LinearLayout list = findViewById(R.id.inicio_mods_lista);
+        list.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        ModsManager.conhecer(this, catalogo);
+        for (ModsManager.Mod mod : catalogo) {
+            if (mod.listed && !mod.hidden) list.addView(linhaDoMod(inflater, list, mod, versaoDoJogo, true));
+        }
+    }
+
+    private View linhaDoMod(LayoutInflater inflater, LinearLayout list, ModsManager.Mod mod, String gameVersion, boolean compacta) {
+        {
             View row = inflater.inflate(R.layout.item_mod, list, false);
             ((ImageView) row.findViewById(R.id.mod_icone)).setImageResource(icone(mod.icon));
-            mostrarFoto(row.findViewById(R.id.mod_foto), row.findViewById(R.id.mod_icone), mod);
+            if (compacta) row.setPadding(row.getPaddingLeft(), dp(2), row.getPaddingRight(), dp(2));
+            else mostrarFoto(row.findViewById(R.id.mod_foto), row.findViewById(R.id.mod_icone), mod);
             ((TextView) row.findViewById(R.id.mod_name)).setText(mod.name);
             // (11/11, ele: "menos texto") who made it and the version are in the details sheet; the row names the author only when
             // the mod is not the app's own
             TextView autor = row.findViewById(R.id.mod_autor);
             autor.setText(autorEVersao(mod, R.string.mod_autor_format));
             boolean doApp = mod.author.isEmpty() || mod.author.equalsIgnoreCase(getString(R.string.autor_do_app));
-            autor.setVisibility(doApp ? View.GONE : View.VISIBLE);
+            autor.setVisibility(doApp || compacta ? View.GONE : View.VISIBLE);
             ((TextView) row.findViewById(R.id.mod_description)).setText(mod.description);
+            row.findViewById(R.id.mod_description).setVisibility(compacta ? View.GONE : View.VISIBLE);
 
             TextView warning = row.findViewById(R.id.mod_warning);
             if (gameVersion != null && !mod.supportsGame(gameVersion)) {
@@ -1204,6 +1270,8 @@ public class SelectorActivity extends AppCompatActivity {
                 toggle.setContentDescription(mod.name);
                 toggle.setOnCheckedChangeListener((button, checked) -> {
                     ModsManager.setEnabled(this, mod, checked);
+                    // switched in "Início": the list of the "Mods" tab is drawn again when it opens
+                    if (compacta) modsProntos = false;
                     atualizarResumo(gameVersion != null);
                 });
             }
@@ -1213,10 +1281,8 @@ public class SelectorActivity extends AppCompatActivity {
             // the row opens what the mod does; the switch alone turns it on and off
             row.setOnClickListener(v -> abrirDetalhes(mod, gameVersion, toggle, novidade));
             row.setTag(dev.allofus.fusioncore.tools.BuscaDeMods.normalizar(mod.name + " " + mod.description));
-            list.addView(row);
+            return row;
         }
-        emBreve(list, inflater);
-        filtrarMods();
     }
 
     private void filtrarMods() {

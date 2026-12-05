@@ -38,17 +38,25 @@ import dev.allofus.fusioncore.R;
  */
 public final class Guia {
     private static final String PREFS = "cricri_guia";
-    private static final String VISTO = "visto_v1";
+    // (0.3.7) v2: the guide became "Como jogar comigo" (Google, Twitch, fila); who saw the old one sees this one once
+    private static final String VISTO = "visto_v2";
 
     public static final class Passo {
         final View alvo;
         final int titulo;
         final int texto;
+        boolean feito;
 
         public Passo(View alvo, int titulo, int texto) {
             this.alvo = alvo;
             this.titulo = titulo;
             this.texto = texto;
+        }
+
+        /** The step is already done (logged in, Twitch linked): the panel says "Feito" beside the counter. */
+        public Passo feito(boolean feito) {
+            this.feito = feito;
+            return this;
         }
     }
 
@@ -189,14 +197,17 @@ public final class Guia {
         void irPara(int indice) {
             atual = indice;
             Passo passo = passos.get(indice);
-            contador.setText(getContext().getString(R.string.guia_contador_format, indice + 1, passos.size()));
+            String quanto = getContext().getString(R.string.guia_contador_format, indice + 1, passos.size());
+            contador.setText(passo.feito ? getContext().getString(R.string.guia_contador_feito_format, quanto,
+                    getContext().getString(R.string.guia_feito)) : quanto);
+            contador.setTextColor(ContextCompat.getColor(getContext(), passo.feito ? R.color.cricri_ok : R.color.cricri_secundario));
             titulo.setText(passo.titulo);
             texto.setText(passo.texto);
             boolean ultimo = indice + 1 >= passos.size();
             proximo.setText(ultimo ? R.string.guia_entendi : R.string.guia_proximo);
             pular.setVisibility(ultimo ? View.GONE : View.VISIBLE);
             // one step only: "1 de 1" says nothing
-            contador.setVisibility(passos.size() > 1 ? View.VISIBLE : View.GONE);
+            contador.setVisibility(passos.size() > 1 || passo.feito ? View.VISIBLE : View.GONE);
             // bring the highlighted part on screen (it may be below the fold), then measure where it ended up
             Rect r = new Rect(0, 0, passo.alvo.getWidth(), passo.alvo.getHeight());
             passo.alvo.requestRectangleOnScreen(r, true);

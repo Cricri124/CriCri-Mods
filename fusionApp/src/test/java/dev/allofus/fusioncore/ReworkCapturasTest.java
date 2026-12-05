@@ -72,6 +72,7 @@ public class ReworkCapturasTest {
             SelectorActivity a = app.get();
             esperar();
             pagina(a, "inicio-" + tamanho);
+            tutorial(a, tamanho);
             a.findViewById(R.id.nav_conta).performClick();
             esperar();
             pagina(a, "conta-" + tamanho);
@@ -138,6 +139,37 @@ public class ReworkCapturasTest {
             foto(raiz, "nivel-sem-conta-" + tamanho);
             legivel(raiz);
         }
+    }
+
+    /** O tutorial "Como jogar comigo": cada passo com a janela sobre o bloco de verdade e o painel inteiro na tela, sem cobrir o bloco. */
+    private static void tutorial(SelectorActivity a, String tamanho) throws Exception {
+        a.findViewById(R.id.tutorial_link).performClick();
+        int[] alvos = {R.id.bloco_conta, R.id.bloco_twitch, R.id.bloco_fila};
+        for (int i = 0; i < alvos.length; i++) {
+            ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+            assertTrue(Guia.aberto(a));
+            View decor = a.getWindow().getDecorView();
+            foto(decor, "tutorial-" + (i + 1) + "-" + tamanho);
+            ViewGroup guia = decor.findViewWithTag("cricri_guia");
+            legivel(guia);
+            View painel = guia.getChildAt(0);
+            assertTrue("painel do tutorial sai da tela", painel.getTop() >= 0 && painel.getBottom() <= guia.getHeight());
+            View alvo = a.findViewById(alvos[i]);
+            int[] doAlvo = new int[2], doPainel = new int[2];
+            alvo.getLocationOnScreen(doAlvo);
+            painel.getLocationOnScreen(doPainel);
+            assertTrue("o bloco apontado tem tamanho", alvo.getHeight() > 0);
+            assertTrue("o bloco apontado está na tela", doAlvo[1] >= 0 && doAlvo[1] + alvo.getHeight() <= decor.getHeight());
+            assertTrue("o painel cobre o bloco apontado",
+                    doPainel[1] >= doAlvo[1] + alvo.getHeight() || doPainel[1] + painel.getHeight() <= doAlvo[1]);
+            android.widget.Button botao = (android.widget.Button)((ViewGroup)((ViewGroup)painel).getChildAt(3)).getChildAt(1);
+            assertEquals(a.getString(i < alvos.length - 1 ? R.string.guia_proximo : R.string.guia_entendi), botao.getText().toString());
+            botao.performClick();
+        }
+        esperar();
+        assertFalse(Guia.aberto(a));
+        ((ScrollView)a.findViewById(R.id.scroll)).scrollTo(0, 0);
+        esperar();
     }
 
     private static void pagina(SelectorActivity a, String nome) throws Exception {

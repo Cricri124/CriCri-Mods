@@ -50,7 +50,7 @@
     <string name="twitch_br_ligar">Ligar a Twitch</string>
     <string name="live_guia_link">Como jogar em live</string>
     <string name="live_guia_titulo">Como jogar em live</string>
-    <string name="live_guia_texto">1. Ligue o CRICRI BR e a Twitch na aba Conta.\n\n2. Ative todos os mods.\n\n3. No Início, toque em Entrar na fila quando ela abrir.\n\n4. Espere a sua vez com o jogo aberto. Ele entra na sala sozinho.</string>
+    <string name="live_guia_texto">1. Ligue o CRICRI BR e a Twitch.\n\n2. Ative todos os mods.\n\n3. No Início, toque em Entrar na fila quando ela abrir.\n\n4. Espere a sua vez com o jogo aberto. Ele entra na sala sozinho.</string>
     <string name="live_guia_ativar">Ativar todos os mods</string>
     <string name="live_guia_todos_ligados">Todos os mods estão ativados (%1$d ligados agora). Abra o jogo pelo app.</string>
     <string name="live_guia_faltam">Ativei os mods deste celular (%1$d ligados agora). Ainda faltam chegar: %2$s. Deixe o app aberto com internet por um minuto e toque em Ativar de novo.</string>
@@ -131,7 +131,7 @@
     <string name="about_third_party">Licenças</string>
     <string name="about_close">Fechar</string>
     <string name="bootstrap_status_installing_mods">Instalando os mods…</string>
-    <string name="guia_ver_de_novo">Como usar o app</string>
+    <string name="guia_ver_de_novo">Como jogar comigo</string>
     <string name="guia_contador_format">%1$d de %2$d</string>
     <string name="guia_pular">Pular</string>
     <string name="guia_proximo">Próximo</string>
@@ -242,7 +242,17 @@
     <string name="atualizacao_erro_instalar">Não consegui instalar a atualização. O Android só aceita uma atualização com a mesma assinatura do app instalado.</string>
     <string name="nav_inicio">Início</string>
     <string name="nivel_titulo">Nível da conta</string>
-    <string name="escolher_mods">Escolher mods</string>
+    <string name="inicio_jogar_comigo">Jogar com o CriCri</string>
+    <string name="twitch_conectar_br">Conectar o CRICRI BR</string>
+    <string name="live_fila_aqui">Quando o CriCri abrir a fila, o botão de entrar aparece aqui.</string>
+    <string name="guia_feito">Feito</string>
+    <string name="guia_contador_feito_format">%1$s · %2$s</string>
+    <string name="guia_google_titulo">Entre com o Google</string>
+    <string name="guia_google_texto">Toque em Entrar pra jogar com seu nome e cosméticos.</string>
+    <string name="guia_twitch_titulo">Ligue a Twitch</string>
+    <string name="guia_twitch_texto">Conecte o CRICRI BR e ligue a Twitch aqui. É uma vez só.</string>
+    <string name="guia_fila_titulo">Jogue com o CriCri</string>
+    <string name="guia_fila_texto">Na live, toque em Entrar na fila e deixe o jogo aberto. Na sua vez ele entra na sala sozinho.</string>
     <string name="inicio_dica">Os mods ligados abrem junto com o jogo.</string>
     <string name="conta_do_jogo">Conta do Among Us</string>
     <string name="procurar">PROCURAR</string>

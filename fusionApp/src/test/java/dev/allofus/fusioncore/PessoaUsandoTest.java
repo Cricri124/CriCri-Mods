@@ -88,11 +88,14 @@ public class PessoaUsandoTest {
         Activity tela = app.get();
         assertTrue("o guia aparece na primeira vez", Guia.aberto(tela));
 
-        // app-telas (11/11, ele: "menos texto, menos complexidade"): o guia passou de quatro passos para dois (conta opcional; JOGAR)
-        String[] passos = {"guia-1-conta", "guia-2-jogar"};
+        // 0.3.7 (ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo"): três passos sobre os blocos do Início
+        String[] passos = {"guia-1-google", "guia-2-twitch", "guia-3-fila"};
+        String[] titulos = {"Entre com o Google", "Ligue a Twitch", "Jogue com o CriCri"};
         for (int i = 0; i < passos.length; i++) {
             esperar(400);
             foto(tela.getWindow().getDecorView(), passos[i]);
+            assertTrue("o passo " + (i + 1) + " diz o que fazer", temTexto(tela.getWindow().getDecorView(), titulos[i]));
+            assertFalse("convidado e sem Twitch: nada feito ainda", temTexto(tela.getWindow().getDecorView(), "Feito"));
             assertTrue("o guia diz em que passo está", temTexto(tela.getWindow().getDecorView(), (i + 1) + " de " + passos.length));
             Button botao = acharBotao(tela.getWindow().getDecorView(), i < passos.length - 1 ? "Próximo" : "Entendi");
             assertNotNull("o botão do passo " + (i + 1) + " existe", botao);
@@ -105,6 +108,31 @@ public class PessoaUsandoTest {
         app.pause().stop().destroy();
         ActivityController<SelectorActivity> deNovo = abrirApp();
         assertFalse("na segunda vez o guia não volta", Guia.aberto(deNovo.get()));
+    }
+
+    /** Already logged in with Google: step 1 of the guide says "Feito"; the others do not. The link in "Início" opens it again. */
+    @Test
+    public void guiaDeNovo_oPassoJaFeitoApareceComoFeito() throws Exception {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
+        Activity tela = abrirApp().get();
+        assertFalse(Guia.aberto(tela));
+        TextView link = tela.findViewById(R.id.tutorial_link);
+        assertEquals("Como jogar comigo", link.getText().toString());
+        assertEquals(View.VISIBLE, link.getVisibility());
+        link.performClick();
+        esperar(400);
+        assertTrue(Guia.aberto(tela));
+        foto(tela.getWindow().getDecorView(), "guia-1-google-feito");
+        assertTrue(temTexto(tela.getWindow().getDecorView(), "1 de 3 · Feito"));
+        acharBotao(tela.getWindow().getDecorView(), "Próximo").performClick();
+        esperar(400);
+        assertTrue(temTexto(tela.getWindow().getDecorView(), "2 de 3"));
+        assertFalse(temTexto(tela.getWindow().getDecorView(), "Feito"));
+        acharBotao(tela.getWindow().getDecorView(), "Pular").performClick();
+        esperar(100);
+        assertFalse(Guia.aberto(tela));
     }
 
     /** Someone in a hurry skips the guide and plays right away. */

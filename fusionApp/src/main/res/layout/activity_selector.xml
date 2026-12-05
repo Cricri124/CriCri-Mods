@@ -191,6 +191,117 @@
                         android:textColor="@color/cricri_link" />
                 </LinearLayout>
                 <LinearLayout
+                    android:id="@+id/inicio_essencial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/conta_do_jogo"
+                        style="@style/CriCri.Text.Section" />
+                    <LinearLayout
+                        android:id="@+id/inicio_lugar_conta"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/bloco_conta">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:id="@+id/conta_avatar"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_avatar"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/conta_nome"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="16sp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp" />
+                        <ImageButton
+                            android:id="@+id/conta_mais"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/conta_mais"
+                            android:src="@drawable/ic_more_vert" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/conta_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/conta_entrar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/conta_entrar_curto"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+                    </LinearLayout>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/inicio_jogar_comigo"
+                        style="@style/CriCri.Text.Section" />
+                    <LinearLayout
+                        android:id="@+id/inicio_lugar_twitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/bloco_twitch">
+                    <TextView
+                        android:id="@+id/twitch_br_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/twitch_br_ligar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/twitch_br_ligar"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/twitch_br_conectar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/twitch_conectar_br"
+                        android:visibility="gone"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/bloco_fila"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                <LinearLayout
                     android:id="@+id/bloco_live"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -279,26 +390,7 @@
                     android:text="@string/tentar_novamente"
                     android:visibility="gone"
                     style="@style/CriCri.Button.Secondary" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/inicio_nivel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/nivel_titulo"
-                    style="@style/CriCri.Button.Secondary"
-                    android:textAllCaps="false" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/inicio_mods"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/escolher_mods"
-                    style="@style/CriCri.Button.Secondary"
-                    android:textAllCaps="false" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/inicio_dica"
-                    android:id="@+id/inicio_dica"
-                    style="@style/CriCri.Text.Support" />
+                    </LinearLayout>
                 <TextView
                     android:id="@+id/tutorial_link"
                     android:layout_width="wrap_content"
@@ -309,6 +401,30 @@
                     android:text="@string/guia_ver_de_novo"
                     android:textColor="@color/cricri_link"
                     android:textSize="14sp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mods_title"
+                        style="@style/CriCri.Text.Section" />
+                    <LinearLayout
+                        android:id="@+id/inicio_mods_lista"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/inicio_dica"
+                    android:id="@+id/inicio_dica"
+                    style="@style/CriCri.Text.Support" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/inicio_nivel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_titulo"
+                    style="@style/CriCri.Button.Secondary"
+                    android:textAllCaps="false" />
+                </LinearLayout>
                 <TextView
                     android:id="@+id/about_link"
                     android:layout_width="wrap_content"
@@ -336,57 +452,11 @@
                     android:layout_height="wrap_content"
                     android:text="@string/conta_do_jogo"
                     style="@style/CriCri.Text.Section" />
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:id="@+id/bloco_conta">
                     <LinearLayout
+                        android:id="@+id/conta_lugar_conta"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-                        <TextView
-                            android:id="@+id/conta_avatar"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/bg_avatar"
-                            android:gravity="center"
-                            android:importantForAccessibility="no"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="18sp"
-                            android:textStyle="bold" />
-                        <TextView
-                            android:id="@+id/conta_nome"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="16sp"
-                            android:layout_weight="1"
-                            android:layout_marginStart="12dp" />
-                        <ImageButton
-                            android:id="@+id/conta_mais"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?android:attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/conta_mais"
-                            android:src="@drawable/ic_more_vert" />
-                    </LinearLayout>
-                    <TextView
-                        android:id="@+id/conta_status"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="2dp"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="14sp" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/conta_entrar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/conta_entrar_curto"
-                        style="@style/CriCri.Button.Secondary"
-                        android:textAllCaps="false" />
-                </LinearLayout>
+                        android:orientation="vertical" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -442,26 +512,11 @@
                     android:layout_height="wrap_content"
                     android:text="@string/twitch_titulo"
                     style="@style/CriCri.Text.Section" />
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:id="@+id/bloco_twitch">
-                    <TextView
-                        android:id="@+id/twitch_br_status"
+                    <LinearLayout
+                        android:id="@+id/conta_lugar_twitch"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingTop="2dp"
-                        android:textColor="?android:attr/textColorSecondary"
-                        android:textSize="14sp" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/twitch_br_ligar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/twitch_br_ligar"
-                        style="@style/CriCri.Button.Secondary"
-                        android:textAllCaps="false" />
-                </LinearLayout>
+                        android:orientation="vertical" />
                 <TextView
                     android:id="@+id/live_guia_link"
                     android:layout_width="wrap_content"
