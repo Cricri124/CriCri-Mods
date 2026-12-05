@@ -73,6 +73,7 @@ public class ReworkCapturasTest {
             esperar();
             pagina(a, "inicio-" + tamanho);
             tutorial(a, tamanho);
+            ligando(a, tamanho);
             a.findViewById(R.id.nav_conta).performClick();
             esperar();
             pagina(a, "conta-" + tamanho);
@@ -170,6 +171,32 @@ public class ReworkCapturasTest {
         assertFalse(Guia.aberto(a));
         ((ScrollView)a.findViewById(R.id.scroll)).scrollTo(0, 0);
         esperar();
+    }
+
+    /** A tela "Ligando sua conta…" e o fim "Conta ligada", sem rede: as duas faces entram direto, como o ConectarBr as chama. */
+    private static void ligando(SelectorActivity a, String tamanho) throws Exception {
+        a.mostrarLigando();
+        esperar();
+        assertNotNull(a.telaLigando);
+        assertSame(a.getWindow().getDecorView(), a.telaLigando.getParent());
+        assertEquals(a.getWindow().getDecorView().getHeight(), a.telaLigando.getHeight());
+        assertEquals(a.getString(R.string.ligando_titulo), ((TextView)a.telaLigando.findViewById(R.id.ligando_titulo)).getText().toString());
+        assertEquals(View.VISIBLE, a.telaLigando.findViewById(R.id.ligando_progresso).getVisibility());
+        foto(a.getWindow().getDecorView(), "ligando-" + tamanho);
+        legivel(a.telaLigando);
+        // Voltar cancela a espera e fecha só esta tela
+        a.getOnBackPressedDispatcher().onBackPressed();
+        assertNull(a.telaLigando);
+        assertFalse(a.isFinishing());
+        a.mostrarLigando();
+        a.ligandoPronto();
+        esperar();
+        assertEquals(a.getString(R.string.ligando_pronto), ((TextView)a.telaLigando.findViewById(R.id.ligando_titulo)).getText().toString());
+        assertEquals(View.GONE, a.telaLigando.findViewById(R.id.ligando_progresso).getVisibility());
+        foto(a.getWindow().getDecorView(), "ligando-pronto-" + tamanho);
+        legivel(a.telaLigando);
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);
+        assertNull("a tela de Conta ligada fecha sozinha", a.telaLigando);
     }
 
     private static void pagina(SelectorActivity a, String nome) throws Exception {

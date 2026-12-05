@@ -45,6 +45,12 @@ public final class ConectarBr {
         return linkAberto;
     }
 
+    /** The person gave up on the loading screen: the attempt that is waiting stops asking and its answer is never delivered. */
+    public static void cancelar() {
+        vez++;
+        linkAberto = null;
+    }
+
     private ConectarBr() {
     }
 

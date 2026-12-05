@@ -324,7 +324,8 @@ public class SelectorActivity extends AppCompatActivity {
         colocarBlocos();
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
-                if (aba != R.id.nav_inicio) nav.check(R.id.nav_inicio);
+                if (telaLigando != null) cancelarLigando();
+                else if (aba != R.id.nav_inicio) nav.check(R.id.nav_inicio);
                 else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); }
             }
         });
@@ -1029,20 +1030,21 @@ public class SelectorActivity extends AppCompatActivity {
         View doInicio = findViewById(R.id.twitch_br_conectar);
         botao.setEnabled(false);   // two quick taps would open the site twice
         doInicio.setEnabled(false);
+        mostrarLigando();
         Toast.makeText(this, R.string.chave_br_abrindo, Toast.LENGTH_LONG).show();
         dev.allofus.fusioncore.tools.ConectarBr.comecar(this, url -> {
             abrirNoNavegador(url);
             botao.setEnabled(true);
             doInicio.setEnabled(true);
-            if (!isDestroyed()) populateChaveBr();
+            if (!isDestroyed()) { populateChaveBr(); mostrarLigando(); }
         }, como -> {
             botao.setEnabled(true);
             doInicio.setEnabled(true);
             if (isDestroyed()) return;
+            if (como == dev.allofus.fusioncore.tools.ConectarBr.CONECTADA) ligandoPronto(); else fecharLigando();
             populateChaveBr();
             switch (como) {
                 case dev.allofus.fusioncore.tools.ConectarBr.CONECTADA:
-                    Toast.makeText(this, R.string.chave_br_conectada, Toast.LENGTH_SHORT).show();
                     populateChaveBr();
                     populateLive();
                     retomarFilaPendente();
@@ -1059,6 +1061,62 @@ public class SelectorActivity extends AppCompatActivity {
                     break;
             }
         });
+    }
+
+    // ---- (0.3.7, ele: "faça o botao logar no cricribr ... com tela de carregamento") The app's own loading screen over everything
+    // while the CRICRI BR account links: "Ligando sua conta…" from the tap until the key arrives, then "Conta ligada". It is the
+    // same link as before (ConectarBr: the site confirms in the browser); what the fast one through the game needs is in
+    // docs/LOGAR-RAPIDO.md. ----
+
+    View telaLigando;
+
+    void mostrarLigando() {
+        if (telaLigando == null) {
+            android.view.ViewGroup decor = (android.view.ViewGroup) getWindow().getDecorView();
+            telaLigando = LayoutInflater.from(this).inflate(R.layout.view_ligando, decor, false);
+            decor.addView(telaLigando);
+            Utilities.applyWindowInsets(telaLigando, 0);
+            telaLigando.requestApplyInsets();
+            telaLigando.findViewById(R.id.ligando_cancelar).setOnClickListener(v -> cancelarLigando());
+            telaLigando.findViewById(R.id.ligando_abrir).setOnClickListener(v -> {
+                String link = dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
+                if (link != null) abrirNoNavegador(link);
+            });
+        }
+        // the site's page is known: back from the browser without confirming, the same page opens again from here
+        telaLigando.findViewById(R.id.ligando_abrir).setVisibility(
+                dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento() != null ? View.VISIBLE : View.GONE);
+    }
+
+    void ligandoPronto() {
+        if (telaLigando == null) return;
+        View tela = telaLigando;
+        tela.findViewById(R.id.ligando_progresso).setVisibility(View.GONE);
+        tela.findViewById(R.id.ligando_texto).setVisibility(View.GONE);
+        tela.findViewById(R.id.ligando_abrir).setVisibility(View.GONE);
+        TextView titulo = tela.findViewById(R.id.ligando_titulo);
+        titulo.setText(R.string.ligando_pronto);
+        titulo.setTextColor(ContextCompat.getColor(this, R.color.cricri_ok));
+        MaterialButton fechar = tela.findViewById(R.id.ligando_cancelar);
+        fechar.setText(R.string.conta_fechar);
+        fechar.setOnClickListener(v -> fecharLigando());
+        // long enough to read; the button is there for who does not want to wait
+        tela.postDelayed(() -> { if (telaLigando == tela) fecharLigando(); }, 2500);
+    }
+
+    private void cancelarLigando() {
+        // "Conta ligada" on screen: there is nothing to cancel any more
+        if (!ChaveBr.temChave(this)) dev.allofus.fusioncore.tools.ConectarBr.cancelar();
+        findViewById(R.id.chave_br_botao).setEnabled(true);
+        findViewById(R.id.twitch_br_conectar).setEnabled(true);
+        fecharLigando();
+        populateChaveBr();
+    }
+
+    void fecharLigando() {
+        if (telaLigando == null) return;
+        ((android.view.ViewGroup) telaLigando.getParent()).removeView(telaLigando);
+        telaLigando = null;
     }
 
     private void abrirNoNavegador(String url) {
