@@ -230,7 +230,7 @@ public final class Conta {
         menu.add(item);
         abrir.putParcelableArrayListExtra("android.support.customtabs.extra.MENU_ITEMS", menu);
         abrir.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1);
-        abrir.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF1D1A1F);   // @color/cricri_barra
+        abrir.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", tela.getColor(R.color.cricri_barra));
         try {
             tela.startActivity(abrir);
             return true;

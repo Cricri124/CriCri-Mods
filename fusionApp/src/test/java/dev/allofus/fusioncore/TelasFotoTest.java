@@ -27,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.json.JSONObject;
 import org.junit.Before;
+import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -47,6 +48,7 @@ import java.util.concurrent.TimeUnit;
 import dev.allofus.fusioncore.tools.Atalho;
 import dev.allofus.fusioncore.tools.CatalogoDeTeste;
 import dev.allofus.fusioncore.tools.Conta;
+import dev.allofus.fusioncore.tools.ContaVisualDeTeste;
 import dev.allofus.fusioncore.tools.Guia;
 import dev.allofus.fusioncore.tools.JniBridge;
 
@@ -56,13 +58,16 @@ import dev.allofus.fusioncore.tools.JniBridge;
  * person can do now, and one main action (JOGAR, or installing the game). The pictures go to fusionApp/build/telas too.
  */
 @RunWith(AndroidJUnit4.class)
-@Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi")
+@Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi",
+        shadows = {ContaVisualDeTeste.FilaSemRede.class, ContaVisualDeTeste.TwitchSemRede.class})
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class TelasFotoTest {
     private static final String JOGO = "com.innersloth.spacemafia";
     private static final File TELAS = new File("build/telas");
 
     private Context ctx;
+
+    @After public void limparContaFicticia() { ContaVisualDeTeste.limpar(); }
 
     @Before
     public void preparar() {
@@ -82,6 +87,8 @@ public class TelasFotoTest {
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         chaveBrGuardada();
         Activity tela = abrirApp();
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         foto(tela.getWindow().getDecorView(), "home-tudo-ligado");
         assertUmaAcaoPrincipal(tela);
 
@@ -117,6 +124,8 @@ public class TelasFotoTest {
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         Conta.arquivo(ctx).delete();   // expired: the account is remembered, the token is gone
         Activity tela = abrirApp();
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         foto(tela.getWindow().getDecorView(), "home-login-vencido");
         assertUmaAcaoPrincipal(tela);
         assertEquals("O login venceu", texto(tela, R.id.conta_status));
@@ -169,7 +178,11 @@ public class TelasFotoTest {
         foto(tela.getWindow().getDecorView(), "home-fonte-grande");
         assertUmaAcaoPrincipal(tela);
         assertCabe(tela.findViewById(R.id.play_button));
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         assertCabe(tela.findViewById(R.id.conta_entrar));
+        tela.findViewById(R.id.nav_inicio).performClick();
+        esperar(100);
         Button atalho = tela.findViewById(R.id.atalho_button);
         for (int i = 0; i < atalho.getLayout().getLineCount(); i++) {
             assertEquals("\"" + atalho.getText() + "\" cortado com ...", 0, atalho.getLayout().getEllipsisCount(i));
@@ -244,7 +257,7 @@ public class TelasFotoTest {
         esperar(50);
         foto(tela.getWindow().getDecorView(), "home-rodape");
         View barra = tela.findViewById(R.id.barra_jogar);
-        assertEquals("a página reserva a altura da barra no fim", barra.getHeight(), rolagem.getPaddingBottom());
+        assertTrue("a rolagem termina antes da barra fixa", rolagem.getBottom() <= barra.getTop());
         int[] daBarra = new int[2], doFim = new int[2];
         barra.getLocationOnScreen(daBarra);
         View conteudo = rolagem.getChildAt(0);
@@ -282,6 +295,8 @@ public class TelasFotoTest {
             site.guardarDll(ctx, "CriCriServidor-0.9.0.dll", dllServidor);
 
             SelectorActivity tela = (SelectorActivity) abrirApp();
+            tela.findViewById(R.id.nav_mods).performClick();
+            esperar(100);
             android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
             View linhaReplay = linha(lista, "CriCri Replay"), linhaServidor = linha(lista, "Servidor CRICRI BR");
             assertEquals(View.VISIBLE, linhaReplay.findViewById(R.id.mod_novidade).getVisibility());
@@ -347,6 +362,8 @@ public class TelasFotoTest {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         SelectorActivity tela = (SelectorActivity) abrirApp();
+        tela.findViewById(R.id.nav_mods).performClick();
+        esperar(100);
         android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
         String[] ids = {"com.cricri.replay", "br.com.cricribr.servidor", "br.com.cricribr.otimizacao",
                 "br.com.cricribr.conta", "com.cricri.arms"};
@@ -386,6 +403,8 @@ public class TelasFotoTest {
             site.guardar(ctx, CatalogoDeTeste.catalogo(10, mods), null, null);
             for (JSONObject mod : mods) site.guardarDll(ctx, mod.getString("url"), dll);
             SelectorActivity tela = (SelectorActivity) abrirApp();
+            tela.findViewById(R.id.nav_mods).performClick();
+            esperar(100);
             android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
             for (int i = 0; i < chaves.length; i++) {
                 assertEquals(fotos[i], SelectorActivity.foto("foto.teste." + i, chaves[i]));
@@ -410,12 +429,28 @@ public class TelasFotoTest {
         assertEquals(recurso == 0 ? View.GONE : View.VISIBLE, imagem.getVisibility());
         assertEquals(recurso == 0 ? View.VISIBLE : View.GONE, raiz.findViewById(iconeId).getVisibility());
         if (recurso == 0) return;
-        assertNotNull(imagem.getDrawable());
+        long limite = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+        while (!(imagem.getDrawable() instanceof android.graphics.drawable.BitmapDrawable) && System.nanoTime() < limite) {
+            try { Thread.sleep(10); } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new AssertionError(e); }
+            esperar(20);
+        }
+        esperar(100);
+        assertTrue("a foto terminou de carregar", imagem.getDrawable() instanceof android.graphics.drawable.BitmapDrawable);
+        android.graphics.Bitmap pixels = ((android.graphics.drawable.BitmapDrawable) imagem.getDrawable()).getBitmap();
+        assertTrue("decodificação respeita o tamanho da superfície", pixels.getWidth() <= (fotoId == R.id.mod_foto ? 640 : 1280));
         assertTrue(imagem.getWidth() > 0 && imagem.getHeight() > 0);
         assertEquals("foto 16:9", 16.0 / 9.0, (double) imagem.getWidth() / imagem.getHeight(), 0.02);
         // Compara os pixels exibidos com o recurso esperado, não só a presença de qualquer imagem.
         android.graphics.drawable.Drawable esperado = androidx.core.content.ContextCompat.getDrawable(ctx, recurso);
-        assertTrue(miniatura(esperado).sameAs(miniatura(imagem.getDrawable())));
+        Bitmap original = miniatura(esperado), exibida = miniatura(imagem.getDrawable());
+        long erro = 0;
+        for (int y=0; y<18; y++) for (int x=0; x<32; x++) {
+            int a=original.getPixel(x,y), b=exibida.getPixel(x,y);
+            erro += Math.abs(android.graphics.Color.red(a)-android.graphics.Color.red(b));
+            erro += Math.abs(android.graphics.Color.green(a)-android.graphics.Color.green(b));
+            erro += Math.abs(android.graphics.Color.blue(a)-android.graphics.Color.blue(b));
+        }
+        assertTrue("a foto exibida corresponde à arte do mod", erro / (32.0*18*3) < 10);
     }
 
     private static Bitmap miniatura(android.graphics.drawable.Drawable desenho) {
@@ -464,6 +499,8 @@ public class TelasFotoTest {
     }
 
     private static int selosAcesos(Activity tela) {
+        tela.findViewById(R.id.nav_mods).performClick();
+        esperar(100);
         android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
         int acesos = 0;
         for (int i = 0; i < lista.getChildCount(); i++) {
@@ -497,6 +534,8 @@ public class TelasFotoTest {
         int[] alvos = {R.id.about_button, R.id.atalho_button, R.id.conta_mais, R.id.conta_entrar, R.id.chave_br_mais,
                 R.id.tutorial_link, R.id.about_link, R.id.play_button};
         for (int id : alvos) {
+            tela.findViewById(id == R.id.conta_mais || id == R.id.conta_entrar || id == R.id.chave_br_mais ? R.id.nav_conta : R.id.nav_inicio).performClick();
+            esperar(100);
             View v = tela.findViewById(id);
             String nome = tela.getResources().getResourceEntryName(id);
             assertTrue(nome + " com menos de 48 dp de altura: " + v.getHeight() / dp, v.getHeight() >= 48 * dp - 1);
@@ -635,17 +674,13 @@ public class TelasFotoTest {
         ((ShadowPackageManager) Shadow.extract(ctx.getPackageManager())).installPackage(pi);
     }
 
-    // The home screen only asks "is there a key?" (the file exists); what is inside is ChaveBrTest's business.
+    // O arquivo é o do armazenamento isolado do Robolectric, nunca uma conta do aparelho.
     private File arquivoDaChaveBr() {
         return new File(ctx.getNoBackupFilesDir(), "cricri-br-chave.bin");
     }
 
     private void chaveBrGuardada() {
-        try (FileOutputStream out = new FileOutputStream(arquivoDaChaveBr())) {
-            out.write(1);
-        } catch (Exception e) {
-            throw new AssertionError(e);
-        }
+        ContaVisualDeTeste.guardar(ctx);
     }
 
     private static String tokenFalso(String nome, long segundos) throws Exception {

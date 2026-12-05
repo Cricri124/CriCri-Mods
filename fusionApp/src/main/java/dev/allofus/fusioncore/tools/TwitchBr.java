@@ -75,7 +75,8 @@ public final class TwitchBr {
                 if (r != null && r.status == 200) {
                     JSONObject t = new JSONObject(r.corpo).optJSONObject("twitch");
                     boolean ligada = t != null && t.optBoolean("ligada", false);
-                    e = new Estado(true, ligada, ligada ? limpo(t.optString("nome", ""), 25) : "");
+                    // Servidor antigo sem esse campo não confirma que a Twitch está desligada.
+                    e = new Estado(t != null && t.has("ligada"), ligada, ligada ? limpo(t.optString("nome", ""), 25) : "");
                 }
             } catch (Throwable t) {
                 Log.w(TAG, "twitch estado: " + t.getClass().getSimpleName());

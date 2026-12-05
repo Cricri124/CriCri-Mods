@@ -1,0 +1,211 @@
+package dev.allofus.fusioncore;
+
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.test.core.app.ApplicationProvider;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPackageManager;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.concurrent.TimeUnit;
+import dev.allofus.fusioncore.tools.Atalho;
+import dev.allofus.fusioncore.tools.Guia;
+import dev.allofus.fusioncore.tools.ContaNivelRepositorio.Estado;
+import dev.allofus.fusioncore.tools.ContaNivelRepositorio.Resultado;
+import static org.junit.Assert.*;
+
+/** Capturas reais do layout Android. Os dados de nível são fixtures locais, sem consulta ao servidor. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class ReworkCapturasTest {
+    @Before public void preparar() {
+        Context c = ApplicationProvider.getApplicationContext();
+        Guia.marcarVisto(c);
+        Atalho.marcarOferecido(c);
+        c.getSharedPreferences("cricri_mods_remotos", Context.MODE_PRIVATE).edit()
+                .putLong("ultima_verificacao", System.currentTimeMillis()).commit();
+        PackageInfo jogo = new PackageInfo();
+        jogo.packageName = "com.innersloth.spacemafia";
+        jogo.versionName = "2026.11.3";
+        jogo.applicationInfo = new ApplicationInfo();
+        jogo.applicationInfo.packageName = jogo.packageName;
+        jogo.applicationInfo.sourceDir = "/nao/existe.apk";
+        // Evita as sobrecargas de Shadows.shadowOf que exigem APIs ausentes no SDK de compilação.
+        ((ShadowPackageManager) Shadow.extract(c.getPackageManager())).installPackage(jogo);
+    }
+
+    @Test public void telasEm360dp() throws Exception { capturar("360dp"); }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-xhdpi")
+    public void telasEm320dp() throws Exception { capturar("320dp"); }
+
+    @Test @Config(qualifiers = "w320dp-h640dp-port-xhdpi")
+    public void telasEm320dpComFonteGrande() throws Exception {
+        RuntimeEnvironment.setFontScale(1.5f);
+        capturar("320dp-fonte-150");
+    }
+
+    private void capturar(String tamanho) throws Exception {
+        try (ActivityController<SelectorActivity> app = Robolectric.buildActivity(SelectorActivity.class).setup()) {
+            SelectorActivity a = app.get();
+            esperar();
+            pagina(a, "inicio-" + tamanho);
+            a.findViewById(R.id.nav_conta).performClick();
+            esperar();
+            pagina(a, "conta-" + tamanho);
+            a.findViewById(R.id.conta_entrar).performClick();
+            esperar();
+            android.app.Dialog dialogo = ShadowDialog.getLatestDialog();
+            assertNotNull(dialogo);
+            foto(dialogo.getWindow().getDecorView(), "dialogo-login-" + tamanho);
+            legivel(dialogo.getWindow().getDecorView());
+            dialogo.dismiss();
+            a.findViewById(R.id.live_guia_link).performClick();
+            esperar();
+            dialogo = ShadowDialog.getLatestDialog();
+            foto(dialogo.getWindow().getDecorView(), "dialogo-live-" + tamanho);
+            legivel(dialogo.getWindow().getDecorView());
+            dialogo.dismiss();
+            a.findViewById(R.id.nav_mods).performClick();
+            esperarFotos(a.findViewById(R.id.mods_list));
+            pagina(a, "mods-" + tamanho);
+            LinearLayout lista = a.findViewById(R.id.mods_list);
+            lista.getChildAt(0).performClick();
+            esperarFotos(a.ultimaFolha.getWindow().getDecorView());
+            View folha = a.ultimaFolha.getWindow().getDecorView();
+            foto(folha, "folha-mod-" + tamanho);
+            androidx.core.widget.NestedScrollView rolagem = (androidx.core.widget.NestedScrollView)
+                    a.ultimaFolha.findViewById(R.id.sheet_nome).getParent().getParent().getParent().getParent();
+            foto(rolagem.getChildAt(0), "folha-mod-conteudo-" + tamanho);
+            legivel(folha);
+            a.ultimaFolha.dismiss();
+            ((TextView)a.findViewById(R.id.mods_busca)).setText("sem resultado 123");
+            esperar();
+            foto(a.getWindow().getDecorView(), "mods-vazio-" + tamanho);
+            assertEquals(a.getString(R.string.mods_sem_resultado),
+                    ((TextView)a.findViewById(R.id.mods_resultado)).getText().toString());
+        }
+        capturarNivel(tamanho);
+    }
+
+    private void capturarNivel(String tamanho) throws Exception {
+        // Não passa por onResume: os dois resultados entram no ViewModel sem rede ou conta real.
+        try (ActivityController<NivelContaActivity> app = Robolectric.buildActivity(NivelContaActivity.class).create().start()) {
+            NivelContaActivity a = app.get();
+            NivelContaActivity.Modelo modelo = new ViewModelProvider(a,
+                    new ViewModelProvider.AndroidViewModelFactory(a.getApplication())).get(NivelContaActivity.Modelo.class);
+            modelo.conta.setValue(new Resultado(Estado.PRONTO,
+                    "{\"nick\":\"Conta de teste\",\"nivel\":4,\"xp\":1250,\"xpDoNivel\":1000,\"xpDoProximo\":1500,"
+                    + "\"ranking\":{\"deSempre\":9,\"daSemana\":3},\"numeros\":{\"partidas\":20,\"vitorias\":8,\"taxa\":\"40%\"},"
+                    + "\"raros\":null,\"sorteio\":null,\"nomeNoRanking\":true}"));
+            modelo.fila.setValue(new Resultado(Estado.INDISPONIVEL, null));
+            View raiz = a.findViewById(R.id.nivel_root);
+            medir(raiz);
+            foto(raiz, "nivel-conta-" + tamanho);
+            ScrollView scroll = (ScrollView)((ViewGroup)raiz).getChildAt(1);
+            foto(scroll.getChildAt(0), "nivel-conta-conteudo-" + tamanho);
+            legivel(raiz);
+            assertEquals(View.VISIBLE, a.findViewById(R.id.nivel_dados).getVisibility());
+            modelo.conta.setValue(new Resultado(Estado.PRONTO, "{\"nick\":\"Conta de teste\",\"nivel\":4}"));
+            medir(raiz);
+            foto(raiz, "nivel-dados-ausentes-" + tamanho);
+            assertEquals(View.GONE, a.findViewById(R.id.nivel_progresso).getVisibility());
+            modelo.conta.setValue(new Resultado(Estado.SEM_CONTA, null));
+            modelo.fila.setValue(new Resultado(Estado.SEM_CONTA, null));
+            medir(raiz);
+            foto(raiz, "nivel-sem-conta-" + tamanho);
+            legivel(raiz);
+        }
+    }
+
+    private static void pagina(SelectorActivity a, String nome) throws Exception {
+        foto(a.getWindow().getDecorView(), nome);
+        ScrollView scroll = a.findViewById(R.id.scroll);
+        foto(scroll.getChildAt(0), nome + "-conteudo");
+        legivel(a.getWindow().getDecorView());
+        View barra = a.findViewById(R.id.barra_jogar);
+        assertTrue("conteúdo invade a barra JOGAR", scroll.getBottom() <= barra.getTop());
+    }
+
+    private static void medir(View raiz) {
+        android.util.DisplayMetrics m = raiz.getResources().getDisplayMetrics();
+        raiz.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY));
+        raiz.layout(0, 0, raiz.getMeasuredWidth(), raiz.getMeasuredHeight());
+    }
+
+    private static void esperar() { ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS); }
+
+    private static void esperarFotos(View raiz) throws Exception {
+        long limite = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        do { Thread.sleep(20); esperar(); } while (!fotosProntas(raiz) && System.nanoTime() < limite);
+        assertTrue("foto original não terminou de carregar", fotosProntas(raiz));
+    }
+
+    private static boolean fotosProntas(View v) {
+        if (v.getVisibility() != View.VISIBLE) return true;
+        if (v instanceof ImageView && (v.getId() == R.id.mod_foto || v.getId() == R.id.sheet_foto))
+            return ((ImageView)v).getDrawable() instanceof android.graphics.drawable.BitmapDrawable;
+        if (v instanceof ViewGroup) {
+            ViewGroup grupo = (ViewGroup)v;
+            for (int i = 0; i < grupo.getChildCount(); i++) if (!fotosProntas(grupo.getChildAt(i))) return false;
+        }
+        return true;
+    }
+
+    private static void legivel(View v) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView) {
+            TextView t = (TextView)v;
+            android.text.Layout l = t.getLayout();
+            if (t.getText().length() > 0 && l != null) {
+                String nome = t.getText().toString();
+                for (int i = 0; i < l.getLineCount(); i++) {
+                    assertEquals("texto cortado: " + nome, 0, l.getEllipsisCount(i));
+                    assertTrue("texto sai pela lateral: " + nome, l.getLineMax(i) <= l.getWidth() + 1);
+                }
+                assertTrue("texto sai pela altura: " + nome,
+                        l.getHeight() <= t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom() + 1);
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup grupo = (ViewGroup)v;
+            for (int i = 0; i < grupo.getChildCount(); i++) legivel(grupo.getChildAt(i));
+        }
+    }
+
+    private static void foto(View raiz, String nome) throws Exception {
+        assertTrue("tela sem medida: " + nome, raiz.getWidth() > 0 && raiz.getHeight() > 0);
+        File destino = new File("build/telas/rework-" + nome + ".png");
+        destino.getParentFile().mkdirs();
+        Bitmap b = Bitmap.createBitmap(raiz.getWidth(), raiz.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(b);
+        canvas.drawColor(raiz.getContext().getColor(R.color.cricri_fundo));
+        raiz.draw(canvas);
+        try (FileOutputStream out = new FileOutputStream(destino)) {
+            assertTrue(b.compress(Bitmap.CompressFormat.PNG, 100, out));
+        } finally { b.recycle(); }
+    }
+}

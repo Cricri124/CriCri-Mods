@@ -50,6 +50,7 @@ public class GameSettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_game_settings);
+        dev.allofus.fusioncore.tools.Utilities.applyWindowInsets(findViewById(R.id.settings_root), 0);
 
         initViews();
         setupToolbar();
@@ -65,6 +66,8 @@ public class GameSettingsActivity extends AppCompatActivity {
         resolveAndDisplayPackageInfo(targetPackageName);
         switchLibUnity.setChecked(FusionSettings.getUseUnstrippedLibUnityForGame(this, targetPackageName));
         switchIl2Cpp2Mono.setChecked(FusionSettings.getUseIl2Cpp2Mono(this, targetPackageName));
+        switchLibUnity.setEnabled(BuildConfig.ALLOW_RUNTIME_DOWNLOADS);
+        switchIl2Cpp2Mono.setEnabled(false); // O runtime Mono não acompanha este app.
         actvOverrideActivity.setText(FusionSettings.getActivityOverrideForGame(this, targetPackageName), false);
         setupListeners();
     }

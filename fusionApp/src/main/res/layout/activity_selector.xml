@@ -1,523 +1,304 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- CriCri Mods: home screen. One action: JOGAR, fixed at the bottom in thumb reach. Above it, in reading order:
-     is the game ready (the real installed Among Us icon), who you play as, which mods are on.
-     Plain rows and spacing instead of nested cards; the accent color only on JOGAR and on the switches that are on.
-     (11/11, ele: "design mais bonito e amigável, menos texto, menos complexidade") Every row starts with a 48dp mark and its
-     text starts at the same x (84dp), so the eye runs down one line; what is tappable and is not JOGAR uses the pale link
-     tone or a tonal button. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/selector_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
-
+    android:orientation="vertical"
+    android:id="@+id/selector_root"
+    android:background="@color/cricri_fundo">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="8dp"
+        android:orientation="horizontal">
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="12dp"
+            android:src="@mipmap/app_icon"
+            android:importantForAccessibility="no" />
+        <TextView
+            android:id="@+id/selector_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/app_name"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+        <ImageButton
+            android:id="@+id/about_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/about_title"
+            android:src="@drawable/ic_info" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/navegacao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        app:singleSelection="true"
+        app:selectionRequired="true"
+        app:checkedButton="@id/nav_inicio">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/nav_inicio"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_inicio"
+            style="@style/CriCri.Button.Navigation"
+            android:layout_weight="1"
+            android:textAllCaps="false" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/nav_mods"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/mods_title"
+            style="@style/CriCri.Button.Navigation"
+            android:layout_weight="1"
+            android:textAllCaps="false" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/nav_conta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/conta_title"
+            style="@style/CriCri.Button.Navigation"
+            android:layout_weight="1"
+            android:textAllCaps="false" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:fillViewport="true">
-
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="20dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="20dp">
-
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/selector_title"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/app_name"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-
-                <!-- the glyph, not the 48dp touch box, lines up with the right edge of the content -->
-                <ImageButton
-                    android:id="@+id/about_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginEnd="-12dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/about_title"
-                    android:src="@drawable/ic_info" />
-            </LinearLayout>
-
-            <!-- A versão vem do campo app do catálogo já validado. Some enquanto o jogo está aberto. -->
-            <LinearLayout
-                android:id="@+id/bloco_atualizacao"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@color/cricri_tile"
                 android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/atualizacao_titulo"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="?android:attr/textColorPrimary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/atualizacao_texto"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:accessibilityLiveRegion="polite"
-                    android:text="@string/atualizacao_texto"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/atualizacao_progresso"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:max="100"
-                    android:visibility="gone"
-                    app:indicatorColor="@color/cricri_link" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/atualizacao_atualizar"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="48dp"
-                    android:text="@string/atualizacao_atualizar"
-                    android:textAllCaps="false"
-                    android:textColor="@color/cricri_link"
-                    app:strokeColor="@color/cricri_link" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/atualizacao_depois"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/atualizacao_depois"
-                    android:textAllCaps="false"
-                    android:textColor="@color/cricri_link" />
-            </LinearLayout>
-
-            <!-- (22/11, ele: "quando eu to em live aparece destacado lá, um botão pra assistir live ou entrar na fila") only while a
-                 live with the queue open is on the air (SelectorActivity.populateLive asks the server with the CRICRI BR key) -->
-            <LinearLayout
-                android:id="@+id/bloco_live"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_bloco_live"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone">
-
+                android:id="@+id/painel_inicio">
                 <LinearLayout
+                    android:id="@+id/bloco_jogo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
                     android:gravity="center_vertical"
+                    android:minHeight="56dp"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/live_selo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_selo_ao_vivo"
-                        android:paddingStart="10dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="3dp"
-                        android:text="@string/live_ao_vivo"
-                        android:textColor="#FFFFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/live_na_fila"
+                    <ImageView
+                        android:id="@+id/game_icon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:importantForAccessibility="no" />
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
+                        android:layout_marginStart="16dp"
                         android:layout_weight="1"
-                        android:textColor="#D9CCF2"
-                        android:textSize="13sp" />
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/game_name"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/game_status"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="2dp"
+                            android:textColor="?android:attr/textColorSecondary"
+                            android:textSize="14sp" />
+                    </LinearLayout>
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/live_titulo"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/atalho_button"
+                    style="@style/CriCri.Button.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
+                    android:layout_marginStart="0dp"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="48dp"
+                    android:text="@string/atalho_botao"
+                    android:visibility="gone"
+                    android:textAllCaps="false" />
                 <LinearLayout
+                    android:id="@+id/bloco_atualizacao"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/live_entrar"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:minHeight="52dp"
-                        android:text="@string/live_entrar"
-                        android:textColor="#FFFFFF"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#9146FF" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/live_assistir"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:minHeight="52dp"
-                        android:text="@string/live_assistir"
-                        android:textColor="#FFFFFF"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:strokeColor="#B794FF" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- the game -->
-            <LinearLayout
-                android:id="@+id/bloco_jogo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:minHeight="56dp"
-                android:orientation="horizontal">
-
-                <!-- decorative for the screen reader: "Among Us" is read right after it -->
-                <ImageView
-                    android:id="@+id/game_icon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:importantForAccessibility="no" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
+                    android:background="@drawable/bg_selector_card"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone">
                     <TextView
+                        android:id="@+id/atualizacao_titulo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/game_name"
                         android:textColor="?android:attr/textColorPrimary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
-
                     <TextView
-                        android:id="@+id/game_status"
+                        android:id="@+id/atualizacao_texto"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingTop="2dp"
+                        android:layout_marginTop="8dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/atualizacao_texto"
                         android:textColor="?android:attr/textColorSecondary"
                         android:textSize="14sp" />
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/atualizacao_progresso"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:max="100"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/cricri_link" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/atualizacao_atualizar"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:minHeight="48dp"
+                        android:text="@string/atualizacao_atualizar"
+                        android:textAllCaps="false"
+                        android:textColor="@color/cricri_link"
+                        app:strokeColor="@color/cricri_link" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/atualizacao_depois"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/atualizacao_depois"
+                        android:textAllCaps="false"
+                        android:textColor="@color/cricri_link" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- the habit of opening the plain game: a home-screen shortcut that looks like it, with a MOD badge.
-                 Gone once the shortcut is on the home screen (SelectorActivity.refresh). -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/atalho_button"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="64dp"
-                android:layout_marginTop="4dp"
-                android:minHeight="48dp"
-                android:text="@string/atalho_botao"
-                android:visibility="gone" />
-
-            <!-- the accounts: only with the game installed (without it the one thing to do is installing it) -->
-            <LinearLayout
-                android:id="@+id/secao_conta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/conta_title"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <!-- who you play as; the action sits under the name so a long name or "Entrar de novo" never squeezes it -->
                 <LinearLayout
-                    android:id="@+id/bloco_conta"
+                    android:id="@+id/bloco_live"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:orientation="vertical">
-
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_bloco_live"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:minHeight="56dp"
                         android:orientation="horizontal">
-
                         <TextView
-                            android:id="@+id/conta_avatar"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/bg_avatar"
-                            android:gravity="center"
-                            android:importantForAccessibility="no"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="18sp"
+                            android:id="@+id/live_selo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:text="@string/live_ao_vivo"
+                            android:textColor="@color/cricri_texto"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:id="@+id/conta_textos"
+                        <TextView
+                            android:id="@+id/live_na_fila"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="16dp"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/conta_nome"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textColor="?android:attr/textColorPrimary"
-                                android:textSize="16sp" />
-
-                            <TextView
-                                android:id="@+id/conta_status"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:paddingTop="2dp"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-
-                        <ImageButton
-                            android:id="@+id/conta_mais"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:layout_marginEnd="-12dp"
-                            android:background="?android:attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/conta_mais"
-                            android:src="@drawable/ic_more_vert" />
+                            android:textColor="@color/cricri_secundario"
+                            android:textSize="14sp" />
                     </LinearLayout>
-
-                    <!-- only while there is something to do: guest ("Entrar") or a login that expired ("Entrar de novo") -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/conta_entrar"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
+                    <TextView
+                        android:id="@+id/live_titulo"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="64dp"
-                        android:minHeight="48dp"
-                        android:text="@string/conta_entrar_curto" />
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/cricri_texto"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/live_entrar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/live_entrar"
+                            android:textColor="@color/cricri_texto"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/cricri_tile"
+                            android:textAllCaps="false"
+                            style="@style/CriCri.Button.Secondary" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/live_assistir"
+                            style="@style/CriCri.Button.Secondary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/live_assistir"
+                            android:textColor="@color/cricri_texto"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:strokeColor="@color/cricri_linha"
+                            android:textAllCaps="false" />
+                    </LinearLayout>
                 </LinearLayout>
-
-                <!-- the CRICRI BR account (tools/ChaveBr). It links by itself in the first CRICRI BR lobby, so the row is a state,
-                     not a task: the link below it is the way out when that did not happen, the ⋮ appears only once linked. -->
-                <LinearLayout
-                    android:id="@+id/bloco_chave_br"
+                <TextView
+                    android:id="@+id/live_estado"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="56dp"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="4dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_mod_servidor" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingTop="6dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/chave_br_titulo"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:id="@+id/chave_br_status"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="2dp"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="14sp" />
-
-                        <!-- (17/11) "Como jogar em live": the simple guide, with the button that turns every mod on -->
-                        <TextView
-                            android:id="@+id/live_guia_link"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="48dp"
-                            android:text="@string/live_guia_link"
-                            android:textColor="@color/cricri_link"
-                            android:textSize="14sp" />
-
-                        <!-- only while a link opened on the site is waiting to be confirmed ("Abrir site") -->
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/chave_br_botao"
-                            style="@style/Widget.Material3.Button.TonalButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:minHeight="48dp"
-                            android:visibility="gone" />
-
-                        <TextView
-                            android:id="@+id/chave_br_colar_link"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="48dp"
-                            android:text="@string/chave_br_outro_jeito"
-                            android:textColor="@color/cricri_link"
-                            android:textSize="14sp"
-                            android:visibility="gone" />
-                    </LinearLayout>
-
-                    <ImageButton
-                        android:id="@+id/chave_br_mais"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginEnd="-12dp"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/chave_br_mais"
-                        android:src="@drawable/ic_more_vert"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <!-- (26/11, ele: "faça um login da twitch embaixo da do cricribr no app, mas a twitch se conecta com a cricri br automático,
-                     então pra colocar tem que ativar a cricri br, e se você já tiver logado na twitch com a cricribr ela aparece
-                     automaticamente ligada") the Twitch row, right under CRICRI BR: always on screen; without the CRICRI BR account it
-                     says to link that first; with it, "Ligada: nome" by itself when the account already has the Twitch, or LIGAR -->
-                <LinearLayout
-                    android:id="@+id/bloco_twitch"
+                    android:layout_marginTop="16dp"
+                    android:visibility="gone"
+                    android:accessibilityLiveRegion="polite"
+                    style="@style/CriCri.Text.Support" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/live_tentar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:minHeight="56dp"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="4dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_twitch" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingTop="6dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/twitch_titulo"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:id="@+id/twitch_br_status"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingTop="2dp"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="14sp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/twitch_br_ligar"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:minHeight="48dp"
-                            android:text="@string/twitch_br_ligar"
-                            android:textColor="#FFFFFF"
-                            android:visibility="gone"
-                            app:backgroundTint="#9146FF" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- the mods -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:accessibilityHeading="true"
-                android:text="@string/mods_title"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/mods_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:orientation="vertical" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:minHeight="20dp" />
-
-            <!-- the small print: the guide again, the licenses, Innersloth's notice -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
+                    android:text="@string/tentar_novamente"
+                    android:visibility="gone"
+                    style="@style/CriCri.Button.Secondary" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/inicio_nivel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_titulo"
+                    style="@style/CriCri.Button.Secondary"
+                    android:textAllCaps="false" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/inicio_mods"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/escolher_mods"
+                    style="@style/CriCri.Button.Secondary"
+                    android:textAllCaps="false" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/inicio_dica"
+                    android:id="@+id/inicio_dica"
+                    style="@style/CriCri.Text.Support" />
                 <TextView
                     android:id="@+id/tutorial_link"
                     android:layout_width="wrap_content"
@@ -528,7 +309,6 @@
                     android:text="@string/guia_ver_de_novo"
                     android:textColor="@color/cricri_link"
                     android:textSize="14sp" />
-
                 <TextView
                     android:id="@+id/about_link"
                     android:layout_width="wrap_content"
@@ -539,33 +319,223 @@
                     android:text="@string/open_source_notice"
                     android:textColor="@color/cricri_link"
                     android:textSize="14sp" />
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="16dp"
-                    android:lineSpacingMultiplier="1.1"
                     android:text="@string/disclaimer"
-                    android:textColor="?android:attr/textColorSecondary"
-                    android:textSize="12sp" />
+                    style="@style/CriCri.Text.Support" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/secao_conta"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/conta_do_jogo"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/bloco_conta">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:id="@+id/conta_avatar"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_avatar"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/conta_nome"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="16sp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="12dp" />
+                        <ImageButton
+                            android:id="@+id/conta_mais"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/conta_mais"
+                            android:src="@drawable/ic_more_vert" />
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/conta_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/conta_entrar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/conta_entrar_curto"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chave_br_titulo"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/bloco_chave_br">
+                    <TextView
+                        android:id="@+id/chave_br_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chave_br_botao"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chave_br_conectar"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/conta_nivel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nivel_titulo"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                    <TextView
+                        android:id="@+id/chave_br_colar_link"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:text="@string/chave_br_outro_jeito"
+                        android:textColor="@color/cricri_link"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chave_br_mais"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chave_br_mais"
+                        style="@style/CriCri.Button.Text"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/twitch_titulo"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/bloco_twitch">
+                    <TextView
+                        android:id="@+id/twitch_br_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
+                        android:textColor="?android:attr/textColorSecondary"
+                        android:textSize="14sp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/twitch_br_ligar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/twitch_br_ligar"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/live_guia_link"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/live_guia_link"
+                    android:textColor="@color/cricri_link"
+                    android:textSize="14sp" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ajustes_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/game_settings_title"
+                    style="@style/CriCri.Button.Text"
+                    android:textAllCaps="false" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/painel_mods"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mods_title"
+                    style="@style/CriCri.Text.Section" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/mods_busca"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    app:endIconMode="clear_text">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/mods_busca"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:imeOptions="actionSearch" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mods_procurar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/procurar"
+                    style="@style/CriCri.Button.Secondary"
+                    android:textAllCaps="false" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/mods_dica"
+                    android:id="@+id/mods_resultado"
+                    style="@style/CriCri.Text.Support" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/mods_list" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
-
-    <!-- the one action -->
     <LinearLayout
         android:id="@+id/barra_jogar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
         android:background="@drawable/bg_barra_jogar"
         android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingTop="10dp"
         android:paddingEnd="20dp"
         android:paddingBottom="16dp">
-
         <TextView
             android:id="@+id/jogar_resumo"
             android:layout_width="match_parent"
@@ -573,33 +543,32 @@
             android:gravity="center"
             android:textColor="?android:attr/textColorSecondary"
             android:textSize="14sp" />
-
-        <!-- minHeight, not a fixed height: with the system font at its largest the label must not be cut -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/play_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:minHeight="64dp"
+            android:minHeight="56dp"
             android:text="@string/play"
-            android:textColor="@android:color/white"
+            android:textColor="@color/cricri_sobre_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             app:backgroundTint="@color/cricri_accent"
-            app:cornerRadius="16dp" />
-
+            app:cornerRadius="12dp"
+            android:textAllCaps="false" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/install_game_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:minHeight="64dp"
+            android:minHeight="56dp"
             android:text="@string/install_game"
-            android:textColor="@android:color/white"
+            android:textColor="@color/cricri_sobre_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             android:visibility="gone"
             app:backgroundTint="@color/cricri_accent"
-            app:cornerRadius="16dp" />
+            app:cornerRadius="12dp"
+            android:textAllCaps="false" />
     </LinearLayout>
-</FrameLayout>
+</LinearLayout>

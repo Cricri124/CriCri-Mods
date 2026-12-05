@@ -144,6 +144,8 @@ public class PessoaUsandoTest {
         Guia.marcarVisto(ctx);
         ActivityController<SelectorActivity> app = abrirApp();
         Activity tela = app.get();
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         foto(tela.getWindow().getDecorView(), "home-convidado");
         assertEquals("Convidado", texto(tela, R.id.conta_nome));
         assertEquals("Entrar", ((Button) tela.findViewById(R.id.conta_entrar)).getText().toString());
@@ -290,6 +292,8 @@ public class PessoaUsandoTest {
         Guia.marcarVisto(ctx);
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         Activity tela = abrirApp().get();
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         assertEquals("Fulano", texto(tela, R.id.conta_nome));
 
         tela.findViewById(R.id.conta_mais).performClick();
@@ -308,6 +312,8 @@ public class PessoaUsandoTest {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         Activity tela = abrirApp().get();
+        tela.findViewById(R.id.nav_mods).performClick();
+        esperar(100);
         LinearLayout lista = tela.findViewById(R.id.mods_list);
         java.util.List<MaterialSwitch> chaves = new java.util.ArrayList<>();
         for (int i = 0; i < lista.getChildCount(); i++) {
@@ -343,6 +349,8 @@ public class PessoaUsandoTest {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         SelectorActivity tela = abrirApp().get();
+        tela.findViewById(R.id.nav_mods).performClick();
+        esperar(100);
         LinearLayout lista = tela.findViewById(R.id.mods_list);
         assertTrue(lista.getChildCount() >= 4);
         View replay = lista.getChildAt(0);
@@ -431,10 +439,12 @@ public class PessoaUsandoTest {
         esperar(50);
         foto(tela.getWindow().getDecorView(), "celular-pequeno");
         assertCabe(tela.findViewById(R.id.play_button));
+        tela.findViewById(R.id.nav_conta).performClick();
+        esperar(100);
         assertCabe(tela.findViewById(R.id.conta_entrar));
         // the name/status column must keep a readable width (it was squeezed to one word per line by the button)
         float dp = tela.getResources().getDisplayMetrics().density;
-        assertTrue("coluna da conta espremida", tela.findViewById(R.id.conta_textos).getWidth() >= 160 * dp);
+        assertTrue("status da conta espremido", tela.findViewById(R.id.conta_status).getWidth() >= 160 * dp);
         assertTrue("status da conta em linhas demais", ((TextView) tela.findViewById(R.id.conta_status)).getLineCount() <= 3);
     }
 

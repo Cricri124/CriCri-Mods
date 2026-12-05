@@ -126,6 +126,7 @@ public final class ExportarVideoService extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CANAL, "Exportar vídeo", NotificationManager.IMPORTANCE_LOW));
         return new Notification.Builder(this, CANAL)
+                .setColor(getColor(dev.allofus.fusioncore.R.color.cricri_accent))
                 .setSmallIcon(android.R.drawable.presence_video_online)
                 .setContentTitle("Gravando o vídeo do replay")
                 .setOngoing(true)

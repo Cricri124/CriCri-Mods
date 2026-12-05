@@ -68,6 +68,11 @@ public class SelectorActivity extends AppCompatActivity {
 
     private String pendingLaunchPackage;
     private String pendingMetadataPackage;
+    public static final String EXTRA_ABA_CONTA = "dev.allofus.fusioncore.ABA_CONTA";
+    private int aba = R.id.nav_inicio;
+    private List<ModsManager.Mod> catalogo = java.util.Collections.emptyList();
+    private String versaoDoJogo;
+    private boolean modsProntos;
 
     private AtualizacaoNaTela atualizacao;
     private final ActivityResultLauncher<Intent> permissaoDaAtualizacao = registerForActivityResult(
@@ -280,11 +285,49 @@ public class SelectorActivity extends AppCompatActivity {
 
         View root = findViewById(R.id.selector_root);
         Utilities.applyWindowInsets(root, 0);
-        // the content scrolls under the fixed play bar: keep its end reachable above the bar
-        View barra = findViewById(R.id.barra_jogar);
-        View scroll = findViewById(R.id.scroll);
-        barra.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
-                scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(), b - t));
+        MaterialButtonToggleGroup nav = findViewById(R.id.navegacao);
+        // O grupo impõe uma linha e reticências ao inflar os filhos. Deixe os rótulos
+        // crescerem com a fonte do Android, preservando as três abas e seus alvos de toque.
+        for (int i = 0; i < nav.getChildCount(); i++) {
+            MaterialButton botao = (MaterialButton) nav.getChildAt(i);
+            botao.setSingleLine(false);
+            botao.setMaxLines(Integer.MAX_VALUE);
+            botao.setEllipsize(null);
+        }
+        nav.addOnButtonCheckedListener((grupo, id, marcado) -> { if (marcado) mudarAba(id); });
+        findViewById(R.id.inicio_mods).setOnClickListener(v -> nav.check(R.id.nav_mods));
+        findViewById(R.id.inicio_nivel).setOnClickListener(v -> abrirNivel());
+        findViewById(R.id.conta_nivel).setOnClickListener(v -> abrirNivel());
+        findViewById(R.id.ajustes_button).setOnClickListener(v -> startActivity(
+                new Intent(this, GameSettingsActivity.class).putExtra(GameSettingsActivity.EXTRA_PACKAGE_NAME, BuildConfig.TARGET_PACKAGE)));
+        findViewById(R.id.mods_procurar).setOnClickListener(v -> {
+            filtrarMods();
+            android.view.inputmethod.InputMethodManager teclado = getSystemService(android.view.inputmethod.InputMethodManager.class);
+            if (teclado != null) teclado.hideSoftInputFromWindow(v.getWindowToken(), 0);
+        });
+        android.widget.EditText busca = findViewById(R.id.mods_busca);
+        busca.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            public void onTextChanged(CharSequence s, int start, int before, int count) { filtrarMods(); }
+            public void afterTextChanged(android.text.Editable s) { }
+        });
+        busca.setOnEditorActionListener((v, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) return false;
+            findViewById(R.id.mods_procurar).performClick();
+            return true;
+        });
+        if (savedInstanceState != null) aba = savedInstanceState.getInt("aba", R.id.nav_inicio);
+        if (getIntent().getBooleanExtra(EXTRA_ABA_CONTA, false)) {
+            aba = R.id.nav_conta;
+            getIntent().removeExtra(EXTRA_ABA_CONTA);
+        }
+        nav.check(aba);
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (aba != R.id.nav_inicio) nav.check(R.id.nav_inicio);
+                else { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); }
+            }
+        });
 
         findViewById(R.id.play_button).setOnClickListener(v -> jogar());
         findViewById(R.id.install_game_button).setOnClickListener(v -> openGameStorePage());
@@ -309,6 +352,27 @@ public class SelectorActivity extends AppCompatActivity {
         setIntent(intent);
         jogarSePedido(intent);
         filaSePedida(intent);
+        if (intent.getBooleanExtra(EXTRA_ABA_CONTA, false)) {
+            ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
+            intent.removeExtra(EXTRA_ABA_CONTA);
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        out.putInt("aba", aba);
+        super.onSaveInstanceState(out);
+    }
+
+    private void abrirNivel() { startActivity(new Intent(this, NivelContaActivity.class)); }
+
+    private void mudarAba(int id) {
+        aba = id;
+        findViewById(R.id.painel_inicio).setVisibility(id == R.id.nav_inicio ? View.VISIBLE : View.GONE);
+        findViewById(R.id.painel_mods).setVisibility(id == R.id.nav_mods ? View.VISIBLE : View.GONE);
+        findViewById(R.id.secao_conta).setVisibility(id == R.id.nav_conta ? View.VISIBLE : View.GONE);
+        if (id == R.id.nav_mods && !modsProntos) populateMods(versaoDoJogo);
+        if (id == R.id.nav_conta) populateChaveBr();
+        ((android.widget.ScrollView) findViewById(R.id.scroll)).scrollTo(0, 0);
     }
 
     private boolean jogarSePedido(Intent intent) {
@@ -332,6 +396,7 @@ public class SelectorActivity extends AppCompatActivity {
     private static final String PREFS_FILA = "fila_pelo_app";
     private static final long PENDENTE_VALE_MS = 15 * 60 * 1000L;
     private boolean entrandoNaFila;
+    private boolean consultandoLive;
 
     // The ENTRAR NA FILA button of the "is live" notice.
     private boolean filaSePedida(Intent intent) {
@@ -347,16 +412,35 @@ public class SelectorActivity extends AppCompatActivity {
     // The live card on top: only while a live with the queue open is on the air (asked again on every return to this screen).
     private void populateLive() {
         View bloco = findViewById(R.id.bloco_live);
+        TextView estado = findViewById(R.id.live_estado);
+        View tentar = findViewById(R.id.live_tentar);
         if (findGame() == null || !ChaveBr.temChave(this)) {
             bloco.setVisibility(View.GONE);
+            estado.setVisibility(View.GONE);
+            tentar.setVisibility(View.GONE);
             return;
         }
-        dev.allofus.fusioncore.tools.FilaBr.aoVivo(this, live -> {
+        if (consultandoLive) return;
+        consultandoLive = true;
+        estado.setText(R.string.live_buscando);
+        estado.setVisibility(View.VISIBLE);
+        tentar.setVisibility(View.GONE);
+        tentar.setOnClickListener(v -> populateLive());
+        dev.allofus.fusioncore.tools.FilaBr.consultarAoVivo(this, consulta -> {
+            consultandoLive = false;
             if (isDestroyed() || isFinishing()) return;
+            if (!ChaveBr.temChave(this)) { bloco.setVisibility(View.GONE); estado.setVisibility(View.GONE); return; }
+            dev.allofus.fusioncore.tools.FilaBr.Live live = consulta.live;
             if (live == null) {
                 bloco.setVisibility(View.GONE);
+                estado.setText(consulta.status == 200 ? R.string.live_sem_fila
+                        : consulta.status == 401 || consulta.status == 403 ? R.string.nivel_recusado
+                        : consulta.status == 404 ? R.string.nivel_indisponivel
+                        : consulta.status == 429 ? R.string.nivel_aguarde : R.string.live_sem_conexao);
+                tentar.setVisibility(View.VISIBLE);
                 return;
             }
+            estado.setVisibility(View.GONE);
             bloco.setVisibility(View.VISIBLE);
             // (25/11) with the queue open and the live not on the air (a test, or before going live): FILA ABERTA instead of AO VIVO
             String quem = live.nick.isEmpty() ? "CriCri" : live.nick;
@@ -525,7 +609,7 @@ public class SelectorActivity extends AppCompatActivity {
         // without the game the one thing to do is on the button; the guide waits for the game (it is not marked as seen)
         if (findGame() == null) return;
         Guia.mostrar(this, java.util.Arrays.asList(
-                new Guia.Passo(findViewById(R.id.bloco_conta), R.string.guia_conta_titulo, R.string.guia_conta_texto),
+                new Guia.Passo(findViewById(R.id.nav_conta), R.string.guia_conta_titulo, R.string.guia_conta_texto),
                 new Guia.Passo(findViewById(R.id.play_button), R.string.guia_jogar_titulo, R.string.guia_jogar_texto)));
     }
 
@@ -540,6 +624,8 @@ public class SelectorActivity extends AppCompatActivity {
         mostrarAtualizacao();
         PackageInfo game = findGame();
         String gameVersion = game != null ? game.versionName : null;
+        versaoDoJogo = gameVersion;
+        catalogo = ModsManager.catalog(this);
 
         ImageView icon = findViewById(R.id.game_icon);
         TextView status = findViewById(R.id.game_status);
@@ -562,13 +648,14 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.atalho_button).setVisibility(
                 game != null && Atalho.suportado(this) && !atalhoNaTelaInicial() ? View.VISIBLE : View.GONE);
         findViewById(R.id.install_game_button).setVisibility(game != null ? View.GONE : View.VISIBLE);
-        findViewById(R.id.secao_conta).setVisibility(game != null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.secao_conta).setVisibility(aba == R.id.nav_conta ? View.VISIBLE : View.GONE);
         findViewById(R.id.tutorial_link).setVisibility(game != null ? View.VISIBLE : View.GONE);
 
         populateConta();
-        populateChaveBr();
+        if (aba == R.id.nav_conta) populateChaveBr();
         populateLive();
-        populateMods(game != null ? gameVersion : null);
+        modsProntos = false;
+        if (aba == R.id.nav_mods) populateMods(gameVersion);
         atualizarResumo(game != null);
     }
 
@@ -588,7 +675,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     // every mod that is on was checked on this game version
     private boolean modsConferidos(String gameVersion) {
-        for (ModsManager.Mod mod : ModsManager.catalog(this)) {
+        for (ModsManager.Mod mod : catalogo) {
             if (!mod.hidden && ModsManager.isEnabled(this, mod) && !mod.supportsGame(gameVersion)) return false;
         }
         return true;
@@ -606,7 +693,7 @@ public class SelectorActivity extends AppCompatActivity {
                 ? getString(R.string.resumo_conta_format, login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome)
                 : getString(R.string.resumo_convidado);
         int ligados = 0;
-        for (ModsManager.Mod mod : ModsManager.catalog(this)) {
+        for (ModsManager.Mod mod : catalogo) {
             if (!mod.hidden && ModsManager.isEnabled(this, mod)) ligados++;
         }
         String mods = ligados == 0 ? getString(R.string.resumo_sem_mods)
@@ -728,8 +815,8 @@ public class SelectorActivity extends AppCompatActivity {
         // The account links by itself in the first CRICRI BR lobby. The button exists only while a link opened on the site waits to be
         // confirmed ("Abrir site"). (11/11, ele: "menos complexidade") A linked account shows "Ligada" and nothing to press: erasing
         // the key was a filled "Apagar" beside it, the loudest thing of the block, done in one tap with no question; it is in the ⋮ now.
-        botao.setVisibility(aguardando != null ? View.VISIBLE : View.GONE);
-        botao.setText(R.string.chave_br_abrir_de_novo);
+        botao.setVisibility(!tem ? View.VISIBLE : View.GONE);
+        botao.setText(aguardando != null ? R.string.chave_br_abrir_de_novo : R.string.chave_br_conectar);
         View mais = findViewById(R.id.chave_br_mais);
         mais.setVisibility(tem ? View.VISIBLE : View.GONE);
         mais.setOnClickListener(this::menuDaChaveBr);
@@ -739,6 +826,7 @@ public class SelectorActivity extends AppCompatActivity {
         botao.setOnClickListener(v -> {
             String link = dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
             if (link != null && !ChaveBr.temChave(this)) abrirNoNavegador(link);
+            else if (!ChaveBr.temChave(this)) conectarBr();
             populateChaveBr();
         });
         populateTwitchBr(tem);
@@ -806,7 +894,7 @@ public class SelectorActivity extends AppCompatActivity {
         status.setTextColor(corSecundaria());
         if (!temChave) {
             twitchLigada = false;
-            bloco.setAlpha(0.55f);
+            bloco.setAlpha(1f);
             status.setText(R.string.twitch_precisa_br);
             ligar.setVisibility(View.GONE);
             return;
@@ -815,7 +903,7 @@ public class SelectorActivity extends AppCompatActivity {
         if (!twitchLigada) status.setText(R.string.twitch_conferindo);
         ligar.setOnClickListener(v -> ligarTwitch());
         dev.allofus.fusioncore.tools.TwitchBr.estado(this, e -> {
-            if (isDestroyed()) return;
+            if (isDestroyed() || !ChaveBr.temChave(this)) return;
             twitchLigada = e.conhecido && e.ligada;
             twitchNome = e.nome;
             if (!e.conhecido) status.setText(R.string.twitch_sem_servidor);
@@ -868,6 +956,7 @@ public class SelectorActivity extends AppCompatActivity {
             ChaveBr.apagar(this);
             Toast.makeText(this, R.string.chave_br_apagada, Toast.LENGTH_SHORT).show();
             populateChaveBr();
+            populateLive();
             return true;
         });
         menu.show();
@@ -1067,11 +1156,14 @@ public class SelectorActivity extends AppCompatActivity {
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
 
-        List<ModsManager.Mod> mods = ModsManager.catalog(this);
+        List<ModsManager.Mod> mods = catalogo;
+        modsProntos = true;
         if (mods.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.mods_empty);
+            empty.setTag("");
             list.addView(empty);
+            ((TextView) findViewById(R.id.mods_resultado)).setText(R.string.mods_empty);
             return;
         }
 
@@ -1120,9 +1212,28 @@ public class SelectorActivity extends AppCompatActivity {
             novidade.setVisibility(ModsManager.temNovidade(this, mod) ? View.VISIBLE : View.GONE);
             // the row opens what the mod does; the switch alone turns it on and off
             row.setOnClickListener(v -> abrirDetalhes(mod, gameVersion, toggle, novidade));
+            row.setTag(dev.allofus.fusioncore.tools.BuscaDeMods.normalizar(mod.name + " " + mod.description));
             list.addView(row);
         }
         emBreve(list, inflater);
+        filtrarMods();
+    }
+
+    private void filtrarMods() {
+        if (!modsProntos) return;
+        LinearLayout lista = findViewById(R.id.mods_list);
+        String termo = dev.allofus.fusioncore.tools.BuscaDeMods.normalizar(
+                ((TextView) findViewById(R.id.mods_busca)).getText().toString());
+        int encontrados = 0;
+        for (int i = 0; i < lista.getChildCount(); i++) {
+            View linha = lista.getChildAt(i);
+            boolean mostrar = termo.isEmpty() || (linha.getTag() instanceof String && ((String) linha.getTag()).contains(termo));
+            linha.setVisibility(mostrar ? View.VISIBLE : View.GONE);
+            if (mostrar) encontrados++;
+        }
+        ((TextView) findViewById(R.id.mods_resultado)).setText(encontrados == 0
+                ? getString(R.string.mods_sem_resultado) : termo.isEmpty() ? getString(R.string.mods_dica)
+                : getString(R.string.mods_resultado, encontrados));
     }
 
     // CriCri, 11/11: "eu nao quero liberar nada da oficina ainda, é pra ficar em breve ela". Only a card: no switch, no download, nothing of
@@ -1137,6 +1248,7 @@ public class SelectorActivity extends AppCompatActivity {
         selo.setText(R.string.oficina_em_breve);
         selo.setVisibility(View.VISIBLE);
         row.setAlpha(0.6f);
+        row.setTag(dev.allofus.fusioncore.tools.BuscaDeMods.normalizar(getString(R.string.oficina_nome)));
         row.setContentDescription(getString(R.string.oficina_nome) + ", " + getString(R.string.oficina_em_breve));
         list.addView(row);
     }
@@ -1196,7 +1308,7 @@ public class SelectorActivity extends AppCompatActivity {
             iconeDoMod.setVisibility(View.VISIBLE);
             return;
         }
-        foto.setImageResource(res);
+        dev.allofus.fusioncore.tools.FotosDosMods.carregar(foto, res, foto.getId() == R.id.mod_foto ? 640 : 1280);
         foto.setVisibility(View.VISIBLE);
         iconeDoMod.setVisibility(View.GONE);
     }
@@ -1261,6 +1373,7 @@ public class SelectorActivity extends AppCompatActivity {
             v.findViewById(R.id.sheet_linha_chave).setOnClickListener(x -> chave.toggle());
         }
         folha.setContentView(v);
+        v.findViewById(R.id.sheet_fechar).setOnClickListener(x -> folha.dismiss());
         folha.show();
         ultimaFolha = folha;
     }
@@ -1359,7 +1472,7 @@ public class SelectorActivity extends AppCompatActivity {
         TextView view = new TextView(this);
         int pad = Math.round(getResources().getDisplayMetrics().density * 20f);
         view.setPadding(pad, pad / 2, pad, pad / 2);
-        view.setTextSize(12f);
+        view.setTextSize(14f);
         view.setTextIsSelectable(true);
         view.setText(text);
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
@@ -1520,7 +1633,7 @@ public class SelectorActivity extends AppCompatActivity {
                     pendingMetadataPackage = packageName;
                     pickMetadataLauncher.launch(new String[]{"*/*"});
                 })
-                .setNegativeButton(android.R.string.cancel, null)
+                .setNegativeButton(R.string.login_cancelar, null)
                 .show();
         return true;
     }

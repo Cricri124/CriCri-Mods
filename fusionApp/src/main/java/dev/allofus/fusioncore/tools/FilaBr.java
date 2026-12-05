@@ -42,6 +42,12 @@ public final class FilaBr {
         void pronto(T valor);
     }
 
+    public static final class Consulta {
+        public final Live live;
+        public final int status;
+        Consulta(Live live, int status) { this.live = live; this.status = status; }
+    }
+
     /** Uma live com a fila aberta. */
     public static final class Live {
         public final String id, nick, url;
@@ -79,19 +85,28 @@ public final class FilaBr {
      * null: nenhuma fila aberta, sem chave ou sem resposta. O aviso de live continua só com a live no ar.
      */
     public static void aoVivo(Context context, Fim<Live> fim) {
+        consultarAoVivo(context, resultado -> fim.pronto(resultado.live));
+    }
+
+    /** 200 sem live é vazio; falha de rede/HTTP não é "nenhuma live". */
+    public static void consultarAoVivo(Context context, Fim<Consulta> fim) {
         Context app = context.getApplicationContext();
         fila.execute(() -> {
             Live achada = null;
+            int status = 0;
             try {
                 Resposta r = pedir(app, "GET", "/api/mod/fila/aovivo", null);
+                status = r == null ? 401 : r.status;
                 if (r != null && r.status == 200) {
+                    if (new JSONObject(r.corpo).optJSONArray("lives") == null) throw new IOException("Resposta incompleta");
                     achada = primeiraAoVivo(r.corpo);
                     if (achada == null) achada = primeiraAberta(r.corpo);
                 }
             } catch (Throwable t) {
+                status = 0;
                 Log.w(TAG, "fila aovivo: " + t.getClass().getSimpleName());
             }
-            final Live pronto = achada;
+            final Consulta pronto = new Consulta(achada, status);
             tela.post(() -> fim.pronto(pronto));
         });
     }

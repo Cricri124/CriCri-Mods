@@ -111,16 +111,16 @@ public final class Guia {
             painel.setPadding(p, dp(16), p, dp(10));
             GradientDrawable fundo = new GradientDrawable();
             fundo.setColor(ContextCompat.getColor(activity, R.color.cricri_barra));
-            fundo.setCornerRadius(dp(18));
+            fundo.setCornerRadius(dp(12));
             fundo.setStroke(dp(1), ContextCompat.getColor(activity, R.color.cricri_linha));
             painel.setBackground(fundo);
-            painel.setElevation(dp(6));
+            painel.setElevation(0);
 
-            contador = textoComo(activity, 13, false);
-            contador.setTextColor(Color.argb(170, 255, 255, 255));
+            contador = textoComo(activity, 14, false);
+            contador.setTextColor(ContextCompat.getColor(activity, R.color.cricri_secundario));
             titulo = textoComo(activity, 20, true);
             titulo.setPadding(0, dp(4), 0, 0);
-            texto = textoComo(activity, 15, false);
+            texto = textoComo(activity, 16, false);
             texto.setPadding(0, dp(6), 0, dp(10));
             texto.setLineSpacing(0, 1.15f);
             painel.addView(contador);
@@ -141,8 +141,8 @@ public final class Guia {
             // light and neutral (dark text on near-white, about 15:1): white on the orange was 3:1 at this size, and the orange
             // is JOGAR's
             proximo = new MaterialButton(activity);
-            proximo.setTextColor(Color.rgb(0x1D, 0x1A, 0x1F));
-            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(0xF1, 0xEC, 0xF4)));
+            proximo.setTextColor(ContextCompat.getColor(activity, R.color.cricri_fundo));
+            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.cricri_texto)));
             proximo.setRippleColor(android.content.res.ColorStateList.valueOf(Color.argb(40, 0, 0, 0)));
             proximo.setOnClickListener(v -> {
                 if (atual + 1 < passos.size()) irPara(atual + 1); else terminar();

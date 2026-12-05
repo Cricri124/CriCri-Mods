@@ -1,31 +1,137 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-<style name="UnityThemeSelector" parent="BaseUnityTheme">
-  <item name="android:windowBackground">@android:color/transparent</item>
+    <style name="UnityThemeSelector" parent="BaseUnityTheme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+    <style name="BaseUnityTheme" parent="android:Theme.Holo.Light.NoActionBar.Fullscreen">
 </style>
-<style name="BaseUnityTheme" parent="android:Theme.Holo.Light.NoActionBar.Fullscreen">
-</style>
-<style name="UnityThemeSelector.Translucent" parent="@style/UnityThemeSelector">
-    <item name="android:windowIsTranslucent">true</item>
-    <item name="android:windowBackground">@android:color/transparent</item>
-</style>
-<!-- CriCri Mods: the home screen's colors (PLAY button and switches). -->
-<style name="Theme.CriCriMods" parent="Theme.Material3.Dark.NoActionBar">
-    <item name="colorPrimary">@color/cricri_accent</item>
-    <item name="colorOnPrimary">@android:color/white</item>
-    <item name="colorPrimaryContainer">@color/cricri_accent</item>
-    <item name="colorOnPrimaryContainer">@android:color/white</item>
-</style>
-<!-- CriCri Mods: the "Compartilhar" receiver only shows a dialog over whatever was on screen. -->
-<style name="Theme.CriCriMods.Transparente" parent="Theme.CriCriMods">
-    <item name="android:windowIsTranslucent">true</item>
-    <item name="android:windowBackground">@android:color/transparent</item>
-    <item name="android:windowNoTitle">true</item>
-    <item name="android:backgroundDimEnabled">false</item>
-</style>
-<!-- (04/12) the corners of a mod's photo in the list and in its details -->
-<style name="CriCri.FotoDoMod" parent="">
-    <item name="cornerFamily">rounded</item>
-    <item name="cornerSize">12dp</item>
-</style>
+    <style name="UnityThemeSelector.Translucent" parent="@style/UnityThemeSelector">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+    <style name="Theme.CriCriMods.Base" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:colorBackground">@color/cricri_fundo</item>
+        <item name="android:windowBackground">@color/cricri_fundo</item>
+        <item name="android:textColorPrimary">@color/cricri_texto</item>
+        <item name="android:textColorSecondary">@color/cricri_secundario</item>
+        <item name="colorPrimary">@color/cricri_accent</item>
+        <item name="colorOnPrimary">@color/cricri_sobre_accent</item>
+        <item name="colorPrimaryContainer">@color/cricri_tile</item>
+        <item name="colorOnPrimaryContainer">@color/cricri_texto</item>
+        <item name="colorSecondary">@color/cricri_link</item>
+        <item name="colorOnSecondary">@color/cricri_fundo</item>
+        <item name="colorSecondaryContainer">@color/cricri_tile</item>
+        <item name="colorOnSecondaryContainer">@color/cricri_texto</item>
+        <item name="colorSurface">@color/cricri_barra</item>
+        <item name="colorOnSurface">@color/cricri_texto</item>
+        <item name="colorOnSurfaceVariant">@color/cricri_secundario</item>
+        <item name="colorSurfaceContainer">@color/cricri_barra</item>
+        <item name="colorSurfaceContainerLow">@color/cricri_barra</item>
+        <item name="colorSurfaceContainerHigh">@color/cricri_barra</item>
+        <item name="colorSurfaceContainerHighest">@color/cricri_tile</item>
+        <item name="colorSurfaceContainerLowest">@color/cricri_fundo</item>
+        <item name="colorOutline">@color/cricri_secundario</item>
+        <item name="colorOutlineVariant">@color/cricri_linha</item>
+        <item name="colorError">@color/cricri_erro</item>
+        <item name="colorControlNormal">@color/cricri_secundario</item>
+        <item name="android:statusBarColor">@color/cricri_fundo</item>
+        <item name="android:navigationBarColor">@color/cricri_fundo</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialButtonStyle">@style/CriCri.Button</item>
+        <item name="materialAlertDialogTheme">@style/CriCri.Dialog</item>
+        <item name="bottomSheetDialogTheme">@style/CriCri.Sheet</item>
+        <item name="textAppearanceBodyLarge">@style/CriCri.Text.Body</item>
+        <item name="textAppearanceBodyMedium">@style/CriCri.Text.Support</item>
+        <item name="textAppearanceTitleLarge">@style/CriCri.Text.Title</item>
+    </style>
+    <style name="Theme.CriCriMods.Transparente" parent="Theme.CriCriMods">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <style name="CriCri.FotoDoMod" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="CriCri.Text.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/cricri_texto</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="CriCri.Text.Support" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/cricri_secundario</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="CriCri.Text.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/cricri_texto</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="CriCri.Text.Section" parent="CriCri.Text.Body">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <style name="CriCri.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+    <style name="CriCri.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">12dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/cricri_link</item>
+        <item name="strokeColor">@color/cricri_linha</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+    <!-- O Material lê também left/right ao preparar o fundo; só start/end não basta aqui. -->
+    <style name="CriCri.Button.Navigation" parent="CriCri.Button.Secondary">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingLeft">4dp</item>
+        <item name="android:paddingRight">4dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+    <style name="CriCri.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/cricri_link</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="CriCri.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/cricri_barra</item>
+        <item name="colorPrimary">@color/cricri_link</item>
+        <item name="shapeAppearanceMediumComponent">@style/CriCri.Shape</item>
+        <item name="buttonBarPositiveButtonStyle">@style/CriCri.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/CriCri.Button.Text</item>
+    </style>
+    <style name="CriCri.Shape" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="CriCri.Sheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/CriCri.Sheet.Surface</item>
+    </style>
+    <style name="CriCri.Sheet.Surface" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/cricri_barra</item>
+        <item name="android:elevation">0dp</item>
+        <item name="shapeAppearance">@style/CriCri.Shape</item>
+    </style>
+    <style name="Theme.CriCriMods" parent="Theme.CriCriMods.Base" />
 </resources>

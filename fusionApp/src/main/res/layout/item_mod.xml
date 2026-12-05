@@ -1,19 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- CriCri Mods: one packaged mod. Its icon, name, one line of what it does, and its on/off switch (or "Sempre ligado"
-     for the ones that are part of the app). Tapping the row opens the details.
-     (11/11, ele: "menos texto") Who made it and the version moved to the details sheet; mod_autor stays for a mod that is
-     not the app's own (SelectorActivity shows it only then). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:orientation="vertical"
-    android:paddingTop="12dp"
-    android:paddingBottom="12dp">
-
-    <!-- (04/12, ele: "coloque fotos nos mods ... quem olha nao entende") the mod's photo, whole width, 16:9 (res/drawable-nodpi/
-         foto_mod_*, chosen by SelectorActivity.foto). Gone for a mod without one: then the row is the one of before. -->
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp"
+    android:focusable="true"
+    android:clickable="true">
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/mod_foto"
         android:layout_width="match_parent"
@@ -24,101 +20,90 @@
         android:scaleType="fitCenter"
         android:visibility="gone"
         app:shapeAppearance="@style/CriCri.FotoDoMod" />
-
     <LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:minHeight="52dp"
-    android:orientation="horizontal">
-
-    <ImageView
-        android:id="@+id/mod_icone"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="top"
-        android:layout_marginTop="2dp"
-        android:importantForAccessibility="no" />
-
-    <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/mod_name"
-            android:layout_width="match_parent"
+        android:gravity="center_vertical"
+        android:minHeight="52dp"
+        android:orientation="horizontal">
+        <ImageView
+            android:id="@+id/mod_icone"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top"
+            android:layout_marginTop="2dp"
+            android:importantForAccessibility="no"
+            android:layout_marginEnd="12dp" />
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/mod_autor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="1dp"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/mod_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:paddingTop="2dp"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/mod_warning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="4dp"
-            android:textColor="@color/cricri_warning"
-            android:textSize="13sp"
-            android:visibility="gone" />
-
-        <!-- (13/11) a version newer than the last one the person saw here: until the row is tapped (the details say when and what came) -->
-        <TextView
-            android:id="@+id/mod_novidade"
+            android:layout_marginStart="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:id="@+id/mod_textos">
+            <TextView
+                android:id="@+id/mod_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/mod_autor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="1dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/mod_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="2dp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="14sp" />
+            <TextView
+                android:id="@+id/mod_warning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="4dp"
+                android:textColor="@color/cricri_warning"
+                android:textSize="14sp"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/mod_novidade"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_selo_atualizado"
+                android:paddingStart="10dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
+                android:text="@string/mod_atualizado"
+                android:textColor="@color/cricri_link"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/mod_switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_selo_atualizado"
-            android:paddingStart="10dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="3dp"
-            android:text="@string/mod_atualizado"
-            android:textColor="@color/cricri_link"
-            android:textSize="12sp"
-            android:textStyle="bold"
+            android:layout_marginStart="12dp"
+            android:minWidth="48dp"
+            android:minHeight="48dp" />
+        <TextView
+            android:id="@+id/mod_sempre"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:gravity="end"
+            android:maxWidth="84dp"
+            android:text="@string/mod_sempre_ligado"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
             android:visibility="gone" />
     </LinearLayout>
-
-    <com.google.android.material.materialswitch.MaterialSwitch
-        android:id="@+id/mod_switch"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:minWidth="48dp"
-        android:minHeight="48dp" />
-
-    <TextView
-        android:id="@+id/mod_sempre"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:gravity="end"
-        android:maxWidth="84dp"
-        android:text="@string/mod_sempre_ligado"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp"
-        android:visibility="gone" />
-</LinearLayout>
 </LinearLayout>

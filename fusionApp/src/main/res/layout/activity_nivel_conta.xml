@@ -1,0 +1,166 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:id="@+id/nivel_root"
+    android:background="@color/cricri_fundo">
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/nivel_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        app:title="@string/nivel_titulo"
+        app:navigationIcon="@drawable/ic_back"
+        app:navigationContentDescription="@string/settings_action_back" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nivel_carregando"
+                android:id="@+id/nivel_status"
+                style="@style/CriCri.Text.Body"
+                android:accessibilityLiveRegion="polite" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/nivel_carregando"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:layout_marginTop="12dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nivel_tentar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tentar_novamente"
+                style="@style/CriCri.Button.Secondary" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nivel_abrir_conta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/abrir_conta"
+                style="@style/CriCri.Button.Secondary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nivel_dados"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/chave_br_titulo"
+                    android:id="@+id/nivel_nome"
+                    style="@style/CriCri.Text.Title" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_titulo"
+                    android:id="@+id/nivel_valor"
+                    style="@style/CriCri.Text.Section" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_xp_ausente"
+                    android:id="@+id/nivel_xp"
+                    style="@style/CriCri.Text.Body" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/nivel_progresso"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="1000"
+                    android:layout_marginTop="12dp"
+                    app:trackThickness="8dp"
+                    app:trackCornerRadius="4dp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_limite_ausente"
+                    android:id="@+id/nivel_proximo"
+                    style="@style/CriCri.Text.Support" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_rankings"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/nivel_ranking" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_partidas"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/nivel_numeros" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_raros"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/nivel_raros" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_sorteio"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/nivel_sorteio" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nivel_perfil"
+                    style="@style/CriCri.Text.Section" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:id="@+id/nivel_perfil" />
+            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nivel_fila"
+                style="@style/CriCri.Text.Section" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nivel_carregando"
+                android:id="@+id/nivel_fila_status"
+                style="@style/CriCri.Text.Support" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:id="@+id/nivel_fila_dados" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nivel_fila_tentar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tentar_novamente"
+                style="@style/CriCri.Button.Secondary" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

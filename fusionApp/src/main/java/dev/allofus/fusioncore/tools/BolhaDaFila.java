@@ -41,6 +41,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 import dev.allofus.fusioncore.EntradaRapidaActivity;
+import dev.allofus.fusioncore.R;
 
 /**
  * CriCri Mods (16/11/2026, o CriCri: "dá pra deixar o mod fazer o jogo sobrepor em outros aplicativos? aí fica uma janela da sua posição na
@@ -271,7 +272,7 @@ public final class BolhaDaFila extends Service {
         double chance = f.optDouble("chance", 0);
 
         if (posicao > 0 && posicaoAntes > 0 && posicao != posicaoAntes) {
-            subiu = posicao < posicaoAntes ? "▲ subiu " + (posicaoAntes - posicao) : "▼ voltou para o fim";
+            subiu = posicao < posicaoAntes ? "Subiu " + (posicaoAntes - posicao) : "Voltou para o fim";
             subiuAte = System.currentTimeMillis() + 15000;
         }
         posicaoAntes = posicao;
@@ -279,12 +280,12 @@ public final class BolhaDaFila extends Service {
         String t1, t2, t3;
         switch (estado) {
             case "chamado":
-                t1 = "SUA VEZ na fila do " + nick + "!";
+                t1 = "Sua vez na fila de " + nick;
                 t2 = "Entrando na sala...";
                 t3 = "Toque aqui se o jogo não abrir";
                 break;
             case "embarque":
-                t1 = "VOCÊ JOGA NA PRÓXIMA!";
+                t1 = "Você joga na próxima";
                 t2 = "Partida do " + nick;
                 t3 = "O jogo abre sozinho";
                 break;
@@ -312,9 +313,9 @@ public final class BolhaDaFila extends Service {
                 linha2.setText(t2);
                 linha2.setVisibility(t2.isEmpty() ? View.GONE : View.VISIBLE);
                 linha3.setText(t3);
-                int cor = estado.equals("chamado") ? Color.rgb(77, 214, 117) : estado.equals("embarque") ? Color.rgb(250, 199, 38) : Color.WHITE;
+                int cor = getColor(estado.equals("chamado") ? R.color.cricri_ok : estado.equals("embarque") ? R.color.cricri_warning : R.color.cricri_texto);
                 linha1.setTextColor(cor);
-                linha2.setTextColor(t2.startsWith("▲") ? Color.rgb(77, 214, 117) : Color.rgb(200, 205, 215));
+                linha2.setTextColor(getColor(t2.startsWith("Subiu") ? R.color.cricri_ok : R.color.cricri_secundario));
                 bolha.setVisibility(View.VISIBLE);
             }
         } else if (bolha != null) {
@@ -333,7 +334,8 @@ public final class BolhaDaFila extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL_VEZ) : new Notification.Builder(this);
-            b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(t1).setContentText(t2).setAutoCancel(true).setContentIntent(abrirJogo());
+            b.setSmallIcon(R.drawable.ic_notificacao).setColor(getColor(R.color.cricri_accent))
+                    .setContentTitle(t1).setContentText(t2).setAutoCancel(true).setContentIntent(abrirJogo());
             nm.notify(ID_VEZ, b.build());
         }
 
@@ -356,14 +358,15 @@ public final class BolhaDaFila extends Service {
             int p = dp(10);
             bolha.setPadding(p, dp(8), p, dp(8));
             GradientDrawable fundo = new GradientDrawable();
-            fundo.setColor(Color.argb(235, 20, 23, 31));
-            fundo.setCornerRadius(dp(14));
-            fundo.setStroke(dp(2), Color.rgb(230, 41, 51));
+            fundo.setColor(getColor(R.color.cricri_barra));
+            fundo.setCornerRadius(dp(12));
+            fundo.setStroke(dp(1), getColor(R.color.cricri_linha));
             bolha.setBackground(fundo);
-            linha1 = texto(15, true);
-            linha2 = texto(12, false);
-            linha3 = texto(12, false);
-            linha3.setTextColor(Color.rgb(92, 219, 240));
+            linha1 = texto(16, true);
+            linha2 = texto(14, false);
+            linha3 = texto(14, false);
+            linha3.setTextColor(getColor(R.color.cricri_secundario));
+            bolha.setMinimumHeight(dp(48));
             bolha.addView(linha1);
             bolha.addView(linha2);
             bolha.addView(linha3);
@@ -427,7 +430,7 @@ public final class BolhaDaFila extends Service {
     private TextView texto(int sp, boolean forte) {
         TextView t = new TextView(this);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(getColor(R.color.cricri_texto));
         if (forte) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         t.setMaxWidth(dp(240));
         return t;
@@ -452,7 +455,7 @@ public final class BolhaDaFila extends Service {
 
     private Notification aviso(String titulo, String texto) {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
-        return b.setSmallIcon(android.R.drawable.ic_menu_recent_history).setContentTitle(titulo).setContentText(texto)
+        return b.setSmallIcon(R.drawable.ic_notificacao).setColor(getColor(R.color.cricri_accent)).setContentTitle(titulo).setContentText(texto)
                 .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrirJogo()).build();
     }
 

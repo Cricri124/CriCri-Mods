@@ -36,7 +36,11 @@ public final class FusionSettings {
     }
 
     public static String getActivityOverrideForGame(Context context, String targetPackage) {
-        return prefs(context).getString(targetPackage + ":" + KEY_ACTIVITY_OVERRIDE, context.getString(R.string.settings_automatic));
+        String value = prefs(context).getString(targetPackage + ":" + KEY_ACTIVITY_OVERRIDE, null);
+        // O rótulo antigo era guardado como valor. Traduzir a UI não pode torná-lo uma Activity.
+        if (value == null || value.equals("Automatic") || value.equals("自动") || value.equals("自動"))
+            return context.getString(R.string.settings_automatic);
+        return value;
     }
 
     public static void setActivityOverrideForGame(Context context, String targetPackage, String activityName) {

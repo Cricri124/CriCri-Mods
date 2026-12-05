@@ -19,7 +19,9 @@ if (( $# > 0 )); then
     exit 1
 fi
 
-bash ./gradlew --no-daemon :fusionApp:assembleDebug :fusionApp:testDebugUnitTest
+# Falhe antes de produzir o APK se um teste quebrar. Não aciona tarefa release.
+mkdir -p fusionApp/build
+bash ./gradlew --no-daemon --stacktrace :fusionApp:testDebugUnitTest :fusionApp:assembleDebug 2>&1 | tee fusionApp/build/compilacao-debug.log
 
 printf '%s\n' \
     'APK debug: fusionApp/build/outputs/apk/debug/' \

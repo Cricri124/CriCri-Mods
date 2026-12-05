@@ -1,0 +1,36 @@
+{
+  "origem": "arte-original.png",
+  "sha256": "23fcf5d5d389738e3d09ebfee6a5b3b6f090ce4f2fa18e44563aabc98c50b62f",
+  "aplicada": "01-arte-inteira",
+  "adaptive": [
+    432,
+    432
+  ],
+  "area_segura": "diagonal da arte menor que 66/108",
+  "previas": {
+    "01-arte-inteira.png": [
+      512,
+      512
+    ],
+    "02-visor-nave.png": [
+      512,
+      512
+    ],
+    "03-visor-verde.png": [
+      512,
+      512
+    ],
+    "android-13-monocromatico.png": [
+      512,
+      512
+    ],
+    "aplicado-quadrado.png": [
+      512,
+      512
+    ],
+    "aplicado-redondo.png": [
+      512,
+      512
+    ]
+  }
+}

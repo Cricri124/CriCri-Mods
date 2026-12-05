@@ -74,12 +74,12 @@ public final class Atalho {
         Paint fundo = new Paint(Paint.ANTI_ALIAS_FLAG);
         RectF pilula = new RectF(lado * 0.36f, lado * 0.66f, lado * 0.98f, lado * 0.94f);
         float raio = pilula.height() / 2f;
-        fundo.setColor(Color.parseColor("#05070F"));
+        fundo.setColor(context.getColor(R.color.cricri_fundo));
         c.drawRoundRect(new RectF(pilula.left - 5, pilula.top - 5, pilula.right + 5, pilula.bottom + 5), raio + 5, raio + 5, fundo);
-        fundo.setColor(Color.parseColor("#FF5A36"));
+        fundo.setColor(context.getColor(R.color.cricri_accent));
         c.drawRoundRect(pilula, raio, raio, fundo);
         Paint letra = new Paint(Paint.ANTI_ALIAS_FLAG);
-        letra.setColor(Color.WHITE);
+        letra.setColor(context.getColor(R.color.cricri_sobre_accent));
         letra.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         letra.setTextSize(pilula.height() * 0.62f);
         letra.setTextAlign(Paint.Align.CENTER);

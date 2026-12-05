@@ -129,15 +129,16 @@ public final class AvisoDeLive extends BroadcastReceiver {
         Intent entrar = new Intent(abrir).putExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_ENTRAR_NA_FILA, id);
         PendingIntent naFilaJa = PendingIntent.getActivity(app, 2, entrar, flags);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(app, CANAL) : new Notification.Builder(app);
-        b.setSmallIcon(app.getApplicationInfo().icon)
+        b.setSmallIcon(dev.allofus.fusioncore.R.drawable.ic_notificacao)
+                .setColor(app.getColor(dev.allofus.fusioncore.R.color.cricri_accent))
                 .setContentTitle(nick + " está ao vivo!")
                 .setContentText(naFila > 0 ? "A fila está aberta (" + naFila + " na fila)." : "A fila está aberta.")
                 .setAutoCancel(true);
         b.setContentIntent(toque);
-        b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "ENTRAR NA FILA", naFilaJa).build());
+        b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, app.getString(dev.allofus.fusioncore.R.string.live_entrar), naFilaJa).build());
         if (url != null) {
             Intent ver = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, "ASSISTIR",
+            b.addAction(new Notification.Action.Builder((android.graphics.drawable.Icon) null, app.getString(dev.allofus.fusioncore.R.string.live_assistir),
                     PendingIntent.getActivity(app, 3, ver, flags)).build());
         }
         try {

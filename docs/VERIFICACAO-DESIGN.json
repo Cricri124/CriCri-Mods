@@ -1,0 +1,101 @@
+{
+  "tipo": "verificação estática; sem compilação ou execução de testes JVM",
+  "xmls_lidos": 57,
+  "layouts": {
+    "activity_bootstrap.xml": {
+      "nos": 7,
+      "profundidade": 2,
+      "nos_antes": 6,
+      "profundidade_antes": 2
+    },
+    "activity_game_settings.xml": {
+      "nos": 17,
+      "profundidade": 5,
+      "nos_antes": 31,
+      "profundidade_antes": 9
+    },
+    "activity_nivel_conta.xml": {
+      "nos": 28,
+      "profundidade": 5
+    },
+    "activity_selector.xml": {
+      "nos": 72,
+      "profundidade": 7,
+      "nos_antes": 62,
+      "profundidade_antes": 8
+    },
+    "dialog_chave_como.xml": {
+      "nos": 9,
+      "profundidade": 3,
+      "nos_antes": 9,
+      "profundidade_antes": 3
+    },
+    "dialog_login_como.xml": {
+      "nos": 5,
+      "profundidade": 3,
+      "nos_antes": 5,
+      "profundidade_antes": 3
+    },
+    "item_dropdown.xml": {
+      "nos": 1,
+      "profundidade": 1,
+      "nos_antes": 1,
+      "profundidade_antes": 1
+    },
+    "item_mod.xml": {
+      "nos": 12,
+      "profundidade": 4,
+      "nos_antes": 12,
+      "profundidade_antes": 4
+    },
+    "item_selector_target.xml": {
+      "nos": 8,
+      "profundidade": 3,
+      "nos_antes": 9,
+      "profundidade_antes": 4
+    },
+    "loading_view.xml": {
+      "nos": 3,
+      "profundidade": 2,
+      "nos_antes": 3,
+      "profundidade_antes": 2
+    },
+    "sheet_mod.xml": {
+      "nos": 24,
+      "profundidade": 5,
+      "nos_antes": 23,
+      "profundidade_antes": 5
+    }
+  },
+  "icones": {
+    "01-arte-inteira.png": [
+      512,
+      512
+    ],
+    "02-visor-nave.png": [
+      512,
+      512
+    ],
+    "03-visor-verde.png": [
+      512,
+      512
+    ],
+    "android-13-monocromatico.png": [
+      512,
+      512
+    ],
+    "aplicado-quadrado.png": [
+      512,
+      512
+    ],
+    "aplicado-redondo.png": [
+      512,
+      512
+    ],
+    "arte-original.png": [
+      1378,
+      1378
+    ]
+  },
+  "erros": []
+}
