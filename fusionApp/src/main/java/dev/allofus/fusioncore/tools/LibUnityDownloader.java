@@ -228,6 +228,47 @@ public final class LibUnityDownloader {
         }
     }
 
+    /**
+     * CriCri Mods (05/12, Among Us 2026.12.1): the first thing BepInEx asks the Unity for when it starts. The game's own libunity had it up to
+     * 2026.11.3; in 2026.12.1 (same Unity, 2022.3.62f3, built with more stripping) it is gone, and with that libunity BepInEx stops at
+     * "ICall with signature UnityEngine.Application::SetLogCallbackDefined was not resolved": the game opens with no mod and no message.
+     */
+    public static final String ICALL_DO_BEPINEX = "UnityEngine.Application::SetLogCallbackDefined";
+
+    /** Is there a pinned libunity for this Unity and ABI? (when there is, a failure is the network's, not a version this app does not know) */
+    public static boolean temFixo(String version, String targetGameAbi) {
+        String abi = normalizeAbiForDownload(targetGameAbi);
+        return version != null && abi != null && ACEITOS.containsKey(version.trim() + "|" + abi);
+    }
+
+    /**
+     * Can BepInEx start on the game's OWN libunity? The Unity keeps the name of every internal call it has as plain text, so the file is
+     * searched for the one BepInEx needs. A file that cannot be read answers true: this only stops the game when it is sure.
+     */
+    public static boolean jogoAbreModsSemTroca(File libUnityDoJogo) {
+        if (libUnityDoJogo == null || !libUnityDoJogo.isFile()) return true;
+        byte[] alvo = ICALL_DO_BEPINEX.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        byte[] buffer = new byte[256 * 1024];
+        try (InputStream in = new FileInputStream(libUnityDoJogo)) {
+            int sobra = 0;
+            int n;
+            while ((n = in.read(buffer, sobra, buffer.length - sobra)) > 0) {
+                int total = sobra + n;
+                for (int i = 0; i + alvo.length <= total; i++) {
+                    int j = 0;
+                    while (j < alvo.length && buffer[i + j] == alvo[j]) j++;
+                    if (j == alvo.length) return true;
+                }
+                // the end of this block may hold the beginning of the name
+                sobra = Math.min(alvo.length - 1, total);
+                System.arraycopy(buffer, total - sobra, buffer, 0, sobra);
+            }
+            return false;
+        } catch (IOException e) {
+            return true;
+        }
+    }
+
     private static final String LIBUNITY_CONFERIDO_FILE = "libunity.conferido.txt";
     /** Teto de cada arquivo baixado (o maior aceito hoje tem 25 MB). */
     static final long LIMITE_DO_DOWNLOAD = 96L * 1024 * 1024;

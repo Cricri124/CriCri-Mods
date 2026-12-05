@@ -74,6 +74,7 @@ public class BootstrapActivity extends AppCompatActivity {
     private static final String FALHA_DADOS = "Não consegui copiar os dados do Among Us. Confira o espaço do celular e toque em JOGAR de novo.";
     private static final String FALHA_PECAS = "Não consegui preparar as peças dos mods. Confira o espaço do celular e toque em JOGAR de novo.";
     private static final String FALHA_REDE = "Não consegui baixar uma peça do jogo (é só na primeira vez). Se estiver no Wi-Fi, tente pelos dados móveis e toque em JOGAR de novo.";
+    private static final String FALHA_SEM_PECA = "Esta versão do Among Us só abre os mods com uma peça que este app não tem. Atualize o CriCri Mods e toque em JOGAR de novo.";
     private static final String FALHA_ESTRANHOS ="Achei arquivos estranhos na pasta dos mods e não consegui apagar. Reinicie o celular e tente de novo.";
 
     /**
@@ -754,6 +755,17 @@ public class BootstrapActivity extends AppCompatActivity {
                 Log.e(TAG, "Failed to download libunity for version " + version + " and ABI " + targetGameAbi + ", falling back to original.");
                 useOriginalLibUnity = true;
             }
+        }
+        // (05/12, Among Us 2026.12.1) Com a libunity do próprio jogo o BepInEx não liga mais (falta a chamada que ele pede ao começar): o jogo
+        // abria sem mod nenhum e sem aviso. Melhor parar aqui e dizer o que fazer do que abrir quebrado.
+        if (useOriginalLibUnity && !useIl2Cpp2Mono && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
+            esperar(pecas);
+            if (BuildConfig.ALLOW_RUNTIME_DOWNLOADS && LibUnityDownloader.temFixo(version, targetGameAbi)) {
+                throw new Falha(FALHA_REDE, "The unstripped libunity for " + version + " did not come and the game's own cannot start BepInEx", null, false);
+            }
+            throw new Falha(FALHA_SEM_PECA, "The game's own libunity cannot start BepInEx (" + LibUnityDownloader.ICALL_DO_BEPINEX
+                    + " is missing) and this build has no unstripped one for Unity " + version
+                    + (BuildConfig.ALLOW_RUNTIME_DOWNLOADS ? "" : " (built without -PcricriPermitirDownloads=true)"), null, true);
         }
 
         Abertura.etapa(Abertura.PECAS);

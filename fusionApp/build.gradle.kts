@@ -90,6 +90,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // (05/12, Among Us 2026.12.1) A test APK built without the switch opened the game with no mod at all: the game's own libunity
+            // no longer has what BepInEx needs to start. The APK for the phone on the cable downloads the pieces like the site build does;
+            // -PcricriPermitirDownloads=false still gives the build that downloads nothing.
+            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             // we don't need minify tbh
