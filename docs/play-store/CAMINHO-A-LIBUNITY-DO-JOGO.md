@@ -70,7 +70,7 @@ DLL pela ferramenta `refs` + IL: as APIs ausentes do 12.1 só são citadas dentr
 |---|---|---|---|
 | Otimização | 1.0.0 | 9b0378c (feat/otimizacao-1.0) | 7129380e…a7eb |
 | Replay | 1.9.0 | 205fd0f (feat/replay-stable-12-1, cricriqol) | ae1041cd…0afa |
-| Servidor | 0.5.1 (build PÚBLICO, AMIGOS_PUBLICO) | e9d202c (feat/verificar-no-jogo-sobre-ui) | c26f28f1…044c |
+| Servidor | 0.5.1 (build PÚBLICO, AMIGOS_PUBLICO) | 7fb3ebf (feat/verificar-no-jogo-sobre-ui; antes e9d202c/c26f28f1) | a516a7ff…4653 |
 | Among Arms | 0.3.0 | bf51a13 (feat/among-arms, cricriqol) | 8350a3e9…00fc |
 | Login | 0.2.1 | (sem mudança) | 8e922e77…2718 |
 
@@ -87,3 +87,15 @@ AAB de TESTE (chave de teste, NÃO enviar): `build/play/CriCri-Mods-0.4.0-stable
 
 Não provado: partida, abrir um replay, Freeplay, sala do CRICRI BR — o jogo fica nas telas da 1ª abertura (termos/idade do
 Among Us = decisão dele). Fica para o celular de teste quando ele destravar.
+
+## 7. Celular real (06/12, 15:21) e o conserto da região
+
+- O Stable rodou no celular dele (Xiaomi 2409BRN2CL), instalado como o app de TESTE (br.com.cricribr.mods.teste, por cima, chave debug).
+  Os 5 mods carregaram com a libunity do próprio jogo (`UnityLogListening = false`), 0 erros e o sha de cada DLL no aparelho igual ao entregue.
+- Ele achou um defeito: numa sala oficial (Ásia) apareceu o botão SENTAR do Servidor 0.5.1. A parte da fila (FilaDaLiveNoJogo.*) só
+  checava "estou num lobby" e não a região. Regra dele: fora do CRICRI BR fica só o que é local (Otimização, Replay); o que põe botão
+  na sala ou mexe na partida só liga no CRICRI BR.
+- Conserto no Servidor: 7fb3ebf (SalaDeFora() no começo do Passo/LateUpdate da fila). O DLL público a516a7ff substitui o c26f28f1
+  e o refeito do commit dá o mesmo sha; refs no 12.1: só o Blit protegido. O AAB 0ad2a193 tem o defeito e não deve ser usado.
+- A expulsão numa sala da América do Norte foi "Kicked" do anfitrião 1,3 s depois de entrar; nenhum dos 5 DLLs manda pacote do jogo.
+- Pendente: Arms v7.2, que esconde a aba BRAÇOS em sala online fora do CRICRI BR (braços, botões e rede já ficavam desligados).
