@@ -71,7 +71,7 @@ DLL pela ferramenta `refs` + IL: as APIs ausentes do 12.1 só são citadas dentr
 | Otimização | 1.0.0 | 9b0378c (feat/otimizacao-1.0) | 7129380e…a7eb |
 | Replay | 1.9.0 | 205fd0f (feat/replay-stable-12-1, cricriqol) | ae1041cd…0afa |
 | Servidor | 0.5.1 (build PÚBLICO, AMIGOS_PUBLICO) | 7fb3ebf (feat/verificar-no-jogo-sobre-ui; antes e9d202c/c26f28f1) | a516a7ff…4653 |
-| Among Arms | 0.3.0 | bf51a13 (feat/among-arms, cricriqol) | 8350a3e9…00fc |
+| Among Arms | 0.3.1 | 6a94366 (feat/among-arms, cricriqol; antes bf51a13/8350a3e9) | 831e35ba…0439 |
 | Login | 0.2.1 | (sem mudança) | 8e922e77…2718 |
 
 Prova conjunta no emulador (APK stable deste ramo, jogo 2026.12.1): `Installed` com as versões novas; `Loading` dos 5 sem
@@ -98,4 +98,8 @@ Among Us = decisão dele). Fica para o celular de teste quando ele destravar.
 - Conserto no Servidor: 7fb3ebf (SalaDeFora() no começo do Passo/LateUpdate da fila). O DLL público a516a7ff substitui o c26f28f1
   e o refeito do commit dá o mesmo sha; refs no 12.1: só o Blit protegido. O AAB 0ad2a193 tem o defeito e não deve ser usado.
 - A expulsão numa sala da América do Norte foi "Kicked" do anfitrião 1,3 s depois de entrar; nenhum dos 5 DLLs manda pacote do jogo.
-- Pendente: Arms v7.2, que esconde a aba BRAÇOS em sala online fora do CRICRI BR (braços, botões e rede já ficavam desligados).
+- Arms v7.2 (6a94366, DLL 831e35ba, 0.3.1): a aba BRAÇOS do inventário não é montada em sala online fora do CRICRI BR
+  (braços, botões e rede já ficavam desligados). refs no 12.1: as mesmas 4 de antes, dentro do Compat.
+- Prova no emulador (stable com Servidor a516a7ff + Arms 831e35ba): os 5 carregam, Chainloader startup complete, nenhum erro dos mods,
+  sha de cada DLL no aparelho = o entregue (evidencias/regiao-v3-*). Testes: stable 224/0, site 224/0.
+- Não provado no emulador: sala oficial (o jogo não sai da 1ª tela lá). Fica para o celular dele.
