@@ -22,6 +22,7 @@
     <string name="avisos_novo_leitor">Novo.</string>
     <string name="avisos_tipos_titulo">Quais avisos chegam</string>
     <string name="avisos_tipos_sub">É a mesma escolha do site: o que você desligar aqui também não chega no chat do jogo.</string>
+    <string name="avisos_no_celular">Avisar também na barra do celular (sem mostrar o que é particular)</string>
     <string name="avisos_tipo_sempre">%1$s (sempre ligado)</string>
     <string name="avisos_muitas_mudancas">Muitas mudanças seguidas. Espere um pouco e tente de novo.</string>
     <string name="avisos_nao_mudou">Não deu para mudar agora. Tente de novo.</string>

@@ -72,6 +72,12 @@ public final class AvisoDeLive extends BroadcastReceiver {
                 perguntar(app);
             } catch (Throwable t) {
                 Log.w(TAG, "aviso de live: " + t.getClass().getSimpleName());
+            }
+            try {
+                // (06/12) the notification center rides on the same ~15 min check
+                CentralDeAvisos.avisarNoAndroid(app);
+            } catch (Throwable t) {
+                Log.w(TAG, "avisos: " + t.getClass().getSimpleName());
             } finally {
                 fim.finish();
             }

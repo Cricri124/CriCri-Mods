@@ -99,6 +99,8 @@ public final class TelaDaCentral {
         acao.setVisibility(View.GONE);
         todas.setVisibility(View.GONE);
         mostrarTipos(false);
+        View celularAntes = folha.findViewById(R.id.avisos_no_celular);
+        if (celularAntes != null) celularAntes.setVisibility(View.GONE);
 
         CentralDeAvisos.Leitura l = leitura;
         if (l == null) {
@@ -169,6 +171,13 @@ public final class TelaDaCentral {
         if (!l.tipos.isEmpty() && !l.guardada) {
             mostrarTipos(true);
             for (CentralDeAvisos.Tipo t : l.tipos) tipos.addView(linhaDoTipo(t));
+            MaterialSwitch celular = folha.findViewById(R.id.avisos_no_celular);
+            if (celular != null) {
+                celular.setOnCheckedChangeListener(null);
+                celular.setChecked(CentralDeAvisos.noCelular(tela));
+                celular.setOnCheckedChangeListener((b, sim) -> CentralDeAvisos.mudarNoCelular(tela, sim));
+                celular.setVisibility(View.VISIBLE);
+            }
         }
     }
 

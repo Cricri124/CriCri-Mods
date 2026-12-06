@@ -225,24 +225,122 @@ public final class CentralDeAvisos {
     public static void buscar(Context context, Fim<Leitura> fim) {
         Context app = context.getApplicationContext();
         rede.execute(() -> {
-            Leitura l;
-            String chave = ChaveBr.ler(app);
-            if (chave == null) {
-                l = new Leitura(-1, false, null);
-            } else {
-                try {
-                    String[] r = pedir("GET", "/api/mod/avisos", chave, null);
-                    int status = Integer.parseInt(r[0]);
-                    l = ler(status, r[1]);
-                    if (l.ok()) prefs(app).edit().putString(ULTIMA, r[1]).apply();
-                } catch (Throwable t) {
-                    Log.w(TAG, "avisos: " + t.getClass().getSimpleName());
-                    l = guardada(app);
-                }
-            }
-            final Leitura pronto = l;
+            final Leitura pronto = buscarAgora(app);
             tela.post(() -> fim.pronto(pronto));
         });
+    }
+
+    /** A mesma busca, na linha de quem chamou (fora da linha da tela). */
+    static Leitura buscarAgora(Context app) {
+        String chave = ChaveBr.ler(app);
+        if (chave == null) return new Leitura(-1, false, null);
+        try {
+            String[] r = pedir("GET", "/api/mod/avisos", chave, null);
+            Leitura l = ler(Integer.parseInt(r[0]), r[1]);
+            if (l.ok()) prefs(app).edit().putString(ULTIMA, r[1]).apply();
+            return l;
+        } catch (Throwable t) {
+            Log.w(TAG, "avisos: " + t.getClass().getSimpleName());
+            return guardada(app);
+        }
+    }
+
+    // ---- o aviso do Android (a cada ~15 min, junto com a pergunta do AvisoDeLive) ----
+
+    private static final String CANAL = "cricri_avisos";
+    private static final int ID_DO_AVISO = 7202;
+    private static final String AVISADO_ATE = "avisado_ate";
+    private static final String NO_CELULAR = "no_celular";
+
+    /** A pessoa quer o aviso na barra do celular (padrão: sim). Os tipos são os mesmos que ela deixou ligados. */
+    public static boolean noCelular(Context c) {
+        return prefs(c).getBoolean(NO_CELULAR, true);
+    }
+
+    public static void mudarNoCelular(Context c, boolean sim) {
+        prefs(c).edit().putBoolean(NO_CELULAR, sim).apply();
+    }
+
+    /**
+     * O que vai para a barra: os avisos que ainda não foram avisados nem lidos, dos tipos que a pessoa deixou ligados (a mesma escolha
+     * do /notificacoes). Na primeira vez só marca até onde já chegou (nada de avisar a semana inteira de uma vez). Puro: os testes chamam.
+     */
+    static List<Aviso> paraAvisar(Context c, Leitura l) {
+        List<Aviso> novos = new ArrayList<>();
+        if (!l.ok() || l.guardada) return novos;
+        long ate = prefs(c).getLong(AVISADO_ATE, -1);
+        long maior = ate;
+        for (Aviso a : l.avisos) maior = Math.max(maior, a.n);
+        if (maior > ate) prefs(c).edit().putLong(AVISADO_ATE, maior).apply();
+        if (ate < 0 || !noCelular(c)) return novos;
+        Set<String> ligados = new java.util.HashSet<>();
+        for (Tipo t : l.tipos) if (t.ligado || t.sempre) ligados.add(t.nome);
+        Set<Long> lidas = lidas(c);
+        for (Aviso a : l.avisos) {
+            if (a.n > ate && !lidas.contains(a.n) && ligados.contains(a.tipo)) novos.add(a);
+        }
+        return novos;
+    }
+
+    /**
+     * O texto da barra. O particular (punição, suporte, denúncia) nunca aparece ali (a tela de bloqueio mostra), e com o modo gravação
+     * nenhum texto aparece: só o tipo.
+     */
+    static String[] textoDaBarra(Leitura l, List<Aviso> novos) {
+        if (novos.size() == 1) {
+            Aviso a = novos.get(0);
+            String titulo = TelaDaCentral.curto(a.rotulo);
+            titulo = titulo.isEmpty() ? "Aviso do CRICRI BR" : Character.toUpperCase(titulo.charAt(0)) + titulo.substring(1);
+            return new String[]{titulo, a.particular || l.gravando ? "Toque para ver no CriCri Mods." : a.texto};
+        }
+        LinkedHashSet<String> tipos = new LinkedHashSet<>();
+        for (Aviso a : novos) tipos.add(TelaDaCentral.curto(a.rotulo));
+        return new String[]{novos.size() + " avisos novos no CRICRI BR", String.join(", ", tipos)};
+    }
+
+    /** Chamado pelo {@link AvisoDeLive} fora da linha da tela. Sem chave, sem permissão ou nada novo: não faz nada. */
+    static void avisarNoAndroid(Context app) {
+        if (ChaveBr.ler(app) == null) return;
+        avisarNoAndroid(app, buscarAgora(app));
+    }
+
+    static void avisarNoAndroid(Context app, Leitura l) {
+        List<Aviso> novos = paraAvisar(app, l);
+        if (novos.isEmpty()) return;
+        android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (android.os.Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) {
+            nm.createNotificationChannel(new android.app.NotificationChannel(CANAL, "Avisos do CRICRI BR",
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        android.content.Intent abrir = new android.content.Intent(app, dev.allofus.fusioncore.SelectorActivity.class)
+                .putExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_AVISOS, true)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        android.app.PendingIntent toque = android.app.PendingIntent.getActivity(app, 4, abrir,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        String[] texto = textoDaBarra(l, novos);
+        android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
+                ? new android.app.Notification.Builder(app, CANAL) : new android.app.Notification.Builder(app);
+        b.setSmallIcon(dev.allofus.fusioncore.R.drawable.ic_notificacao)
+                .setColor(app.getColor(dev.allofus.fusioncore.R.color.cricri_accent))
+                .setContentTitle(texto[0])
+                .setContentText(texto[1])
+                .setStyle(new android.app.Notification.BigTextStyle().bigText(texto[1]))
+                .setVisibility(android.app.Notification.VISIBILITY_PRIVATE)
+                .setContentIntent(toque)
+                .setAutoCancel(true);
+        try {
+            nm.notify(ID_DO_AVISO, b.build());
+        } catch (SecurityException e) {
+            Log.w(TAG, "avisos: sem permissão de notificação");
+        }
+    }
+
+    /** Tira o aviso da barra (a central foi aberta). */
+    public static void fecharNoAndroid(Context c) {
+        android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancel(ID_DO_AVISO);
     }
 
     private static Leitura guardada(Context app) {

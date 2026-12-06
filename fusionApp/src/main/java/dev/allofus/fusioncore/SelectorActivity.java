@@ -344,6 +344,7 @@ public class SelectorActivity extends AppCompatActivity {
         lancandoAgora = jogarSePedido(getIntent());
         if (filaSePedida(getIntent())) lancandoAgora = true;
         if (linkSePedido(getIntent())) lancandoAgora = true;
+        if (avisosSePedidos(getIntent())) lancandoAgora = true;
     }
 
     // true while this screen was opened only to launch the game ("Jogar com mods"): no guide over it then
@@ -356,6 +357,7 @@ public class SelectorActivity extends AppCompatActivity {
         jogarSePedido(intent);
         filaSePedida(intent);
         linkSePedido(intent);
+        avisosSePedidos(intent);
         if (intent.getBooleanExtra(EXTRA_ABA_CONTA, false)) {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
             intent.removeExtra(EXTRA_ABA_CONTA);
@@ -547,6 +549,8 @@ public class SelectorActivity extends AppCompatActivity {
     // everything in place, or once the last item turns ✓ on the way back from the browser, it enters by itself and opens the game. ----
 
     public static final String EXTRA_LINK_DA_FILA = "dev.allofus.fusioncore.LINK_DA_FILA";
+    /** (06/12) The Android notice of the notification center: opens the center sheet. */
+    public static final String EXTRA_ABRIR_AVISOS = "dev.allofus.fusioncore.ABRIR_AVISOS";
     private static final String MOD_SERVIDOR = "br.com.cricribr.servidor";
     private static final long ESPERA_DO_AUTOMATICO_MS = 1200;
     private com.google.android.material.bottomsheet.BottomSheetDialog folhaDoLink;
@@ -1436,7 +1440,15 @@ public class SelectorActivity extends AppCompatActivity {
     private dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura ultimaDoSino;
 
     private void abrirCentralDeAvisos() {
+        dev.allofus.fusioncore.tools.CentralDeAvisos.fecharNoAndroid(this);
         dev.allofus.fusioncore.tools.TelaDaCentral.abrir(this, this::abrirDestinoDoAviso, () -> atualizarSino(true));
+    }
+
+    private boolean avisosSePedidos(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_ABRIR_AVISOS, false)) return false;
+        intent.removeExtra(EXTRA_ABRIR_AVISOS);
+        abrirCentralDeAvisos();
+        return true;
     }
 
     private void abrirDestinoDoAviso(String destino) {

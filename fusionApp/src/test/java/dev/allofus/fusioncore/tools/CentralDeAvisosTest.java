@@ -161,6 +161,52 @@ public class CentralDeAvisosTest {
     }
 
     @Test
+    public void naBarraDoCelularSoOQueENovoLigadoESemParticular() throws Exception {
+        CentralDeAvisos.Leitura antes = CentralDeAvisos.ler(200, RESPOSTA);
+        // a primeira vez só marca até onde já chegou
+        assertTrue(CentralDeAvisos.paraAvisar(ctx, antes).isEmpty());
+        assertTrue(CentralDeAvisos.paraAvisar(ctx, antes).isEmpty());
+
+        JSONObject j = new JSONObject(RESPOSTA);
+        JSONArray avisos = j.getJSONArray("avisos");
+        avisos.put(new JSONObject().put("n", 43).put("tipo", "suporte").put("rotulo", "suporte respondido").put("particular", true)
+                .put("texto", "Texto particular que não pode ir para a barra.").put("hora", "agora").put("onde", ""));
+        avisos.put(new JSONObject().put("n", 42).put("tipo", "amigo").put("rotulo", "amigos (pedidos)").put("particular", false)
+                .put("texto", "Leo quer ser seu amigo.").put("hora", "agora").put("onde", ""));
+        CentralDeAvisos.Leitura depois = CentralDeAvisos.ler(200, j.toString());
+        List<CentralDeAvisos.Aviso> novos = CentralDeAvisos.paraAvisar(ctx, depois);
+        // o "amigo" não está entre os tipos ligados desta resposta: só o suporte
+        assertEquals(1, novos.size());
+        assertEquals(43, novos.get(0).n);
+        String[] barra = CentralDeAvisos.textoDaBarra(depois, novos);
+        assertEquals("Suporte respondido", barra[0]);
+        assertEquals("Toque para ver no CriCri Mods.", barra[1]);
+        assertTrue(CentralDeAvisos.paraAvisar(ctx, depois).isEmpty());   // já avisado
+
+        // vários: só os tipos; nunca o texto
+        String[] varios = CentralDeAvisos.textoDaBarra(depois, depois.avisos.subList(0, 2));
+        assertEquals("2 avisos novos no CRICRI BR", varios[0]);
+        assertFalse(varios[1].contains("Bia"));
+
+        // a notificação de verdade
+        j.getJSONArray("avisos").put(new JSONObject().put("n", 44).put("tipo", "suporte").put("rotulo", "suporte respondido")
+                .put("particular", false).put("texto", "Resposta pública.").put("hora", "agora").put("onde", ""));
+        j.put("gravando", false);
+        CentralDeAvisos.avisarNoAndroid(ctx, CentralDeAvisos.ler(200, j.toString()));
+        android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        android.app.Notification n = ((org.robolectric.shadows.ShadowNotificationManager) org.robolectric.shadow.api.Shadow.extract(nm)).getAllNotifications().get(0);
+        assertEquals("Suporte respondido", n.extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals("Resposta pública.", n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString());
+        assertEquals("cricri_avisos", n.getChannelId());
+
+        // desligado na central: nada
+        CentralDeAvisos.mudarNoCelular(ctx, false);
+        j.getJSONArray("avisos").put(new JSONObject().put("n", 45).put("tipo", "suporte").put("rotulo", "suporte respondido")
+                .put("particular", false).put("texto", "Mais uma.").put("hora", "agora").put("onde", ""));
+        assertTrue(CentralDeAvisos.paraAvisar(ctx, CentralDeAvisos.ler(200, j.toString())).isEmpty());
+    }
+
+    @Test
     public void cadaTipoLevaAoLugarCerto() {
         assertEquals("/suporte", CentralDeAvisos.destino("suporte"));
         assertEquals("/conta", CentralDeAvisos.destino("punicao"));
