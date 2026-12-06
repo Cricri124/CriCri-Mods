@@ -286,6 +286,38 @@ public class PessoaUsandoTest {
         assertNull("não reabre a aba sozinha", ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity());
     }
 
+    /** (06/12) After 3 long game sessions, back on the home screen: one plain question (no stars, no reward); "Avaliar" opens the
+     *  app's Play page; the next return does not ask again. "Avaliar na Play Store" is always on the home screen. */
+    @Test
+    public void tresPartidasLongas_pedeAvaliacaoUmaVez() {
+        org.junit.Assume.assumeTrue(dev.allofus.fusioncore.tools.PedidoDeAvaliacao.daPlay());
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        ctx.getSharedPreferences("cricri_avaliacao", Context.MODE_PRIVATE).edit().putInt("sessoes_boas", 3).commit();
+        ActivityController<SelectorActivity> c = abrirApp();
+        SelectorActivity tela = c.get();
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.avaliar_link).getVisibility());
+
+        Dialog pergunta = ShadowDialog.getLatestDialog();
+        assertNotNull(pergunta);
+        assertTrue(pergunta.isShowing());
+        View d = pergunta.getWindow().getDecorView();
+        assertTrue(temTexto(d, "Avaliar o CriCri Mods?"));
+        assertFalse("sem pedir 5 estrelas", temTexto(d, "estrela"));
+        assertFalse("sem recompensa", temTexto(d, "ganhe") || temTexto(d, "grátis"));
+        foto(d, "pedido-de-avaliacao");
+        ((androidx.appcompat.app.AlertDialog) pergunta).getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        esperar(100);
+        Intent loja = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
+        assertNotNull(loja);
+        assertEquals("market://details?id=" + ctx.getPackageName(), loja.getDataString());
+
+        // back again: no second ask (30 days)
+        c.pause().resume();
+        esperar(800);
+        assertTrue("não pergunta de novo", ShadowDialog.getLatestDialog() == pergunta);
+    }
+
     /** Opens the plain game by habit: after the guide, the app offers the "Among Us mods" shortcut once; it opens the
      *  game with the mods and carries the MOD badge on the game's own icon. */
     @Test

@@ -456,6 +456,17 @@
                     android:textAllCaps="false" />
                 </LinearLayout>
                 <TextView
+                    android:id="@+id/avaliar_link"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:text="@string/avaliar_link"
+                    android:textColor="@color/cricri_link"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+                <TextView
                     android:id="@+id/about_link"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

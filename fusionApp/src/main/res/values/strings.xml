@@ -130,6 +130,12 @@
     <string name="about_view_license">Ver licença</string>
     <string name="about_third_party">Licenças</string>
     <string name="about_close">Fechar</string>
+    <!-- (06/12) rating ask: the same plain question for everyone; no stars, no reward, no "gostou?" first (Play policy) -->
+    <string name="avaliar_titulo">Avaliar o CriCri Mods?</string>
+    <string name="avaliar_texto">Uma avaliação na Play Store ajuda outras pessoas a acharem o app. Leva menos de um minuto.</string>
+    <string name="avaliar_sim">Avaliar</string>
+    <string name="avaliar_agora_nao">Agora não</string>
+    <string name="avaliar_link">Avaliar na Play Store</string>
     <string name="bootstrap_status_installing_mods">Instalando os mods…</string>
     <string name="guia_ver_de_novo">Como jogar comigo</string>
     <string name="guia_contador_format">%1$d de %2$d</string>

@@ -155,6 +155,8 @@ public final class GameRuntime {
             try {
                 activity.setIntent(target);
                 Context fusionBase = activity.getBaseContext();
+                // CriCri Mods (06/12): a game session started (when to ask for a rating counts sessions; nothing else is kept)
+                try { dev.allofus.fusioncore.tools.PedidoDeAvaliacao.jogoAbriu(fusionBase); } catch (RuntimeException ignored) { }
                 Field base = ContextWrapper.class.getDeclaredField("mBase");
                 base.setAccessible(true);
                 base.set(activity, new CustomContextWrapper(gameContext, fusionBase));
@@ -204,6 +206,12 @@ public final class GameRuntime {
                 dev.allofus.fusioncore.tools.Otimizacoes.pedirTaxaDaTela(activity);
             }
             original.callActivityOnResume(activity);
+        }
+        @Override public void callActivityOnPause(Activity activity) {
+            if (gameActivities.contains(activity)) {
+                try { dev.allofus.fusioncore.tools.PedidoDeAvaliacao.jogoPausou(); } catch (RuntimeException ignored) { }
+            }
+            original.callActivityOnPause(activity);
         }
         @Override public void callActivityOnNewIntent(Activity activity, Intent intent) {
             Intent target = InstrumentationHooks.resolveOriginalIntent(intent);

@@ -459,6 +459,7 @@ public final class ExportarVideoService extends Service {
             if (avisoDoSom == null && som != null && !ouviuAlgo) avisoDoSom = "O vídeo saiu sem som: o Android não entregou o áudio do jogo.";
             ExportarVideo.salvo(uri, avisoDoSom);
             Log.i(TAG, "salvo: " + quadros + " quadros");
+            PedidoDeAvaliacao.videoExportado(this);
         } else if (erro != null || semImagem != null) {
             ExportarVideo.falhar(erro != null ? erro : semImagem);
         } else {

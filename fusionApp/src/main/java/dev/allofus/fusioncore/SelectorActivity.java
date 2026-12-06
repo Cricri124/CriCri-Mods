@@ -338,6 +338,10 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.avisos_button).setOnClickListener(v -> abrirCentralDeAvisos());
         findViewById(R.id.about_link).setOnClickListener(v -> showAbout());
         findViewById(R.id.tutorial_link).setOnClickListener(v -> mostrarGuia());
+        // (06/12) "Avaliar na Play Store": always there in the Play builds, no condition
+        View avaliar = findViewById(R.id.avaliar_link);
+        avaliar.setVisibility(dev.allofus.fusioncore.tools.PedidoDeAvaliacao.daPlay() ? View.VISIBLE : View.GONE);
+        avaliar.setOnClickListener(v -> abrirPaginaNaLoja());
         findViewById(R.id.conta_entrar).setOnClickListener(v -> entrar());
         findViewById(R.id.conta_mais).setOnClickListener(this::menuDaConta);
         findViewById(R.id.atalho_button).setOnClickListener(v -> pedirAtalho());
@@ -891,6 +895,11 @@ public class SelectorActivity extends AppCompatActivity {
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();
         });
+        // (06/12) the game session that just ended counts towards the rating ask (only a long one, without the game closing by itself)
+        if (!GameRuntime.jogoAberto()) {
+            dev.allofus.fusioncore.tools.PedidoDeAvaliacao.fecharSessao(this,
+                    dev.allofus.fusioncore.tools.RelatorioDeErro.novo(this) != null);
+        }
         java.io.File erro = lancandoAgora ? null : dev.allofus.fusioncore.tools.RelatorioDeErro.novo(this);
         if (erro != null) {
             findViewById(R.id.selector_root).postDelayed(() -> {
@@ -905,8 +914,31 @@ public class SelectorActivity extends AppCompatActivity {
             findViewById(R.id.selector_root).postDelayed(() -> {
                 if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) oferecerAtalho();
             }, 600);
+        } else if (!lancandoAgora && !GameRuntime.jogoAberto() && dev.allofus.fusioncore.tools.PedidoDeAvaliacao.horaDePedir(this, false)) {
+            // (06/12) a good moment (3 long sessions or a replay exported), at most once every 30 days, only in the Play builds
+            findViewById(R.id.selector_root).postDelayed(() -> {
+                if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) pedirAvaliacao();
+            }, 600);
         }
         lancandoAgora = false;
+    }
+
+    // (06/12, ele: "faça uma tela pra pedir avaliaçao nas regras da playstore") A plain question, the same for everyone: no stars, no
+    // reward, no "gostou?" first. "Avaliar" opens the app's Play page; either answer waits 30 days.
+    private void pedirAvaliacao() {
+        dev.allofus.fusioncore.tools.PedidoDeAvaliacao.marcarPedido(this);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.avaliar_titulo)
+                .setMessage(R.string.avaliar_texto)
+                .setPositiveButton(R.string.avaliar_sim, (d, w) -> abrirPaginaNaLoja())
+                .setNegativeButton(R.string.avaliar_agora_nao, null)
+                .show();
+    }
+
+    private void abrirPaginaNaLoja() {
+        if (!dev.allofus.fusioncore.tools.PedidoDeAvaliacao.abrirPagina(this)) {
+            Toast.makeText(this, R.string.conta_sem_navegador, Toast.LENGTH_LONG).show();
+        }
     }
 
     // CriCri Mods (11/11): the app or the game closed by itself last time. The player chooses to share or copy the report; nothing is sent by us.
