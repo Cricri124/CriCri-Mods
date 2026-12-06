@@ -342,6 +342,7 @@ public class SelectorActivity extends AppCompatActivity {
         CrashDetector.init(this);
         lancandoAgora = jogarSePedido(getIntent());
         if (filaSePedida(getIntent())) lancandoAgora = true;
+        if (linkSePedido(getIntent())) lancandoAgora = true;
     }
 
     // true while this screen was opened only to launch the game ("Jogar com mods"): no guide over it then
@@ -353,6 +354,7 @@ public class SelectorActivity extends AppCompatActivity {
         setIntent(intent);
         jogarSePedido(intent);
         filaSePedida(intent);
+        linkSePedido(intent);
         if (intent.getBooleanExtra(EXTRA_ABA_CONTA, false)) {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
             intent.removeExtra(EXTRA_ABA_CONTA);
@@ -538,6 +540,294 @@ public class SelectorActivity extends AppCompatActivity {
         });
     }
 
+    // ---- (06/12, ele: "um sistema de criar link pra entrar na fila, que abre o cricrimods automaticamente pra quem tem, mostra o passo a
+    // passo se precisar, com botões rápidos pra resolver, e se já tiver tudo, já abre o jogo entrando na fila") The live queue link
+    // (LinkDaFilaActivity): a sheet with what is missing (tools/PassosDaFila), one quick button per item, and ENTRAR NA FILA. With
+    // everything in place, or once the last item turns ✓ on the way back from the browser, it enters by itself and opens the game. ----
+
+    public static final String EXTRA_LINK_DA_FILA = "dev.allofus.fusioncore.LINK_DA_FILA";
+    private static final String MOD_SERVIDOR = "br.com.cricribr.servidor";
+    private static final long ESPERA_DO_AUTOMATICO_MS = 1200;
+    private com.google.android.material.bottomsheet.BottomSheetDialog folhaDoLink;
+    private String codigoDoLink;
+    private dev.allofus.fusioncore.tools.LinkDaFila.Info infoDoLink;
+    private boolean consultandoLink;
+    // enters by itself once, while the sheet is open (not after "Agora não")
+    private boolean automaticoDoLink;
+    private boolean entrandoPeloLink;
+
+    private boolean linkSePedido(Intent intent) {
+        String codigo = intent == null ? null
+                : dev.allofus.fusioncore.tools.LinkDaFila.codigoValido(intent.getStringExtra(EXTRA_LINK_DA_FILA));
+        if (codigo == null) return false;
+        intent.removeExtra(EXTRA_LINK_DA_FILA);
+        abrirPassoAPasso(codigo);
+        return true;
+    }
+
+    private void abrirPassoAPasso(String codigo) {
+        boolean outro = !codigo.equals(codigoDoLink);
+        codigoDoLink = codigo;
+        if (outro) infoDoLink = null;
+        automaticoDoLink = true;
+        entrandoPeloLink = false;
+        dev.allofus.fusioncore.tools.LinkDaFila.guardar(this, codigo);
+        if (folhaDoLink == null || !folhaDoLink.isShowing()) {
+            com.google.android.material.bottomsheet.BottomSheetDialog folha = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+            folha.setContentView(R.layout.sheet_link_da_fila);
+            folha.getBehavior().setSkipCollapsed(true);
+            folha.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+            View fechar = folha.findViewById(R.id.link_fila_fechar);
+            if (fechar != null) fechar.setOnClickListener(v -> folha.dismiss());
+            folha.setOnDismissListener(d -> {
+                if (folhaDoLink != folha) return;
+                folhaDoLink = null;
+                automaticoDoLink = false;
+                // "Agora não" (or back): the link is not reopened on the next return; entering forgets it as well
+                if (!entrandoPeloLink) dev.allofus.fusioncore.tools.LinkDaFila.esquecer(this);
+            });
+            folhaDoLink = folha;
+            folha.show();
+        }
+        desenharPassoAPasso();
+        consultarLink();
+    }
+
+    // Back on this screen: a sheet that is open asks again (the Twitch linked in the browser, the game installed); a link kept from
+    // before (the app was closed by Android while the person was in the browser) opens the sheet again.
+    private void retomarLink() {
+        if (folhaDoLink != null && folhaDoLink.isShowing()) {
+            lancandoAgora = true;   // no guide or shortcut offer over the sheet
+            consultarLink();
+            desenharPassoAPasso();
+            return;
+        }
+        String guardado = dev.allofus.fusioncore.tools.LinkDaFila.guardado(this);
+        if (guardado != null) {
+            lancandoAgora = true;
+            abrirPassoAPasso(guardado);
+        }
+    }
+
+    private void consultarLink() {
+        if (codigoDoLink == null || consultandoLink) return;
+        consultandoLink = true;
+        String codigo = codigoDoLink;
+        dev.allofus.fusioncore.tools.LinkDaFila.consultar(this, codigo, info -> {
+            consultandoLink = false;
+            if (isDestroyed() || isFinishing() || !codigo.equals(codigoDoLink)) return;
+            infoDoLink = info;
+            desenharPassoAPasso();
+        });
+    }
+
+    private dev.allofus.fusioncore.tools.PassosDaFila.Estado estadoDoLink() {
+        dev.allofus.fusioncore.tools.PassosDaFila.Estado e = new dev.allofus.fusioncore.tools.PassosDaFila.Estado();
+        PackageInfo jogo = findGame();
+        e.temJogo = jogo != null;
+        e.modsConferidos = jogo == null || modsConferidos(jogo.versionName);
+        e.appComVersaoNova = atualizacao != null && atualizacao.oferta != null;
+        e.temChave = ChaveBr.temChave(this);
+        Conta.Login login = Conta.carregar(this);
+        e.loginVencido = Conta.nomeLembrado(this) != null && (login == null || !login.valido());
+        e.twitchLigada = infoDoLink == null ? null : infoDoLink.twitchLigada;
+        ModsManager.Mod servidor = modDoServidor();
+        e.modServidorLigado = servidor == null || ModsManager.isEnabled(this, servidor);
+        e.janelinhaPermitida = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this);
+        e.fila = infoDoLink;
+        return e;
+    }
+
+    private ModsManager.Mod modDoServidor() {
+        for (ModsManager.Mod m : ModsManager.catalog(this)) {
+            if (MOD_SERVIDOR.equals(m.id)) return m;
+        }
+        return null;
+    }
+
+    private void desenharPassoAPasso() {
+        com.google.android.material.bottomsheet.BottomSheetDialog folha = folhaDoLink;
+        if (folha == null || !folha.isShowing()) return;
+        dev.allofus.fusioncore.tools.LinkDaFila.Info info = infoDoLink;
+        dev.allofus.fusioncore.tools.PassosDaFila.Estado estado = estadoDoLink();
+        java.util.List<dev.allofus.fusioncore.tools.PassosDaFila.Passo> passos = dev.allofus.fusioncore.tools.PassosDaFila.calcular(estado);
+        boolean pronto = dev.allofus.fusioncore.tools.PassosDaFila.pronto(estado);
+
+        TextView titulo = folha.findViewById(R.id.link_fila_titulo);
+        TextView sub = folha.findViewById(R.id.link_fila_sub);
+        TextView selo = folha.findViewById(R.id.link_fila_selo);
+        TextView aviso = folha.findViewById(R.id.link_fila_aviso);
+        MaterialButton entrarBotao = folha.findViewById(R.id.link_fila_entrar);
+        LinearLayout lista = folha.findViewById(R.id.link_fila_passos);
+        if (titulo == null || sub == null || selo == null || aviso == null || entrarBotao == null || lista == null) return;
+
+        String nick = info == null || info.nick.isEmpty() ? null : info.nick;
+        titulo.setText(nick == null ? getString(R.string.link_fila_titulo_sem_nick) : getString(R.string.link_fila_titulo, nick));
+        selo.setVisibility(info != null && info.existe && info.aoVivo ? View.VISIBLE : View.GONE);
+        selo.setText(R.string.link_fila_selo_ao_vivo);
+        sub.setText(info == null ? R.string.link_fila_sub_conferindo
+                : info.naoVale() ? R.string.link_fila_sub_nao_vale
+                : info.euDono ? R.string.link_fila_sub_dono
+                : info.euNaFila && pronto ? R.string.link_fila_sub_ja_esta
+                : pronto ? R.string.link_fila_sub_pronto
+                : R.string.link_fila_sub_falta);
+
+        lista.removeAllViews();
+        LayoutInflater inflater = getLayoutInflater();
+        int numero = 0;
+        for (dev.allofus.fusioncore.tools.PassosDaFila.Passo passo : passos) {
+            numero++;
+            View linha = inflater.inflate(R.layout.item_passo_da_fila, lista, false);
+            desenharPasso(linha, passo, numero, info);
+            lista.addView(linha);
+        }
+
+        entrarBotao.setVisibility(info != null && info.naoVale() ? View.GONE : View.VISIBLE);
+        if (info != null && info.euDono) {
+            entrarBotao.setText(R.string.link_fila_copiar);
+            entrarBotao.setEnabled(true);
+            entrarBotao.setOnClickListener(v -> copiarLinkDaFila());
+        } else if (info != null && info.euNaFila) {
+            entrarBotao.setText(R.string.link_fila_abrir_jogo);
+            entrarBotao.setEnabled(estado.temJogo);
+            entrarBotao.setOnClickListener(v -> entrarPeloLink());
+        } else {
+            entrarBotao.setText(R.string.link_fila_entrar);
+            entrarBotao.setEnabled(pronto && !entrandoNaFila);
+            entrarBotao.setOnClickListener(v -> entrarPeloLink());
+        }
+
+        // Everything in place (on arrival, or on the way back from the last item): enter by itself, once, with a moment to read it.
+        aviso.setVisibility(View.GONE);
+        if (pronto && automaticoDoLink && !entrandoPeloLink) {
+            automaticoDoLink = false;
+            aviso.setText(info.euNaFila ? R.string.link_fila_ja_esta : R.string.link_fila_entrando_sozinho);
+            aviso.setVisibility(View.VISIBLE);
+            lista.postDelayed(() -> {
+                if (folhaDoLink == folha && folha.isShowing() && !isFinishing()) entrarPeloLink();
+            }, ESPERA_DO_AUTOMATICO_MS);
+        }
+    }
+
+    private void desenharPasso(View linha, dev.allofus.fusioncore.tools.PassosDaFila.Passo passo, int numero,
+                               dev.allofus.fusioncore.tools.LinkDaFila.Info info) {
+        TextView marca = linha.findViewById(R.id.passo_marca);
+        TextView titulo = linha.findViewById(R.id.passo_titulo);
+        TextView detalhe = linha.findViewById(R.id.passo_detalhe);
+        MaterialButton botao = linha.findViewById(R.id.passo_botao);
+        dev.allofus.fusioncore.tools.PassosDaFila.Situacao s = passo.situacao;
+        boolean ok = s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.OK;
+        boolean aviso = s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.AVISO;
+        boolean conferindo = s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.CONFERINDO;
+        boolean depois = s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.DEPOIS;
+        marca.setText(ok ? "✓" : aviso ? "!" : conferindo ? "…" : String.valueOf(numero));
+        marca.setTextColor(ContextCompat.getColor(this, ok ? R.color.cricri_ok : aviso ? R.color.cricri_warning
+                : depois || conferindo ? R.color.cricri_secundario : R.color.cricri_accent));
+        linha.setAlpha(depois ? 0.55f : 1f);
+        int tituloRes, faltaRes, botaoRes;
+        Runnable acao;
+        switch (passo.id) {
+            case JOGO:
+                tituloRes = R.string.link_fila_passo_jogo; faltaRes = R.string.link_fila_passo_jogo_falta;
+                botaoRes = R.string.link_fila_passo_jogo_botao; acao = this::openGameStorePage;
+                break;
+            case CONTA:
+                tituloRes = R.string.link_fila_passo_conta; faltaRes = R.string.link_fila_passo_conta_falta;
+                botaoRes = R.string.link_fila_passo_conta_botao; acao = this::conectarOuAbrirSite;
+                break;
+            case LOGIN:
+                tituloRes = R.string.link_fila_passo_login; faltaRes = R.string.link_fila_passo_login_falta;
+                botaoRes = R.string.link_fila_passo_login_botao; acao = this::abrirLoginDoGoogle;
+                break;
+            case TWITCH:
+                tituloRes = R.string.link_fila_passo_twitch;
+                faltaRes = depois ? R.string.link_fila_passo_twitch_depois : R.string.link_fila_passo_twitch_falta;
+                botaoRes = R.string.link_fila_passo_twitch_botao; acao = this::ligarTwitch;
+                break;
+            case MOD:
+                tituloRes = R.string.link_fila_passo_mod; faltaRes = R.string.link_fila_passo_mod_falta;
+                botaoRes = R.string.link_fila_passo_mod_botao; acao = this::ligarModDoServidor;
+                break;
+            case APP:
+                tituloRes = R.string.link_fila_passo_app; faltaRes = R.string.link_fila_passo_app_falta;
+                botaoRes = R.string.link_fila_passo_app_botao; acao = this::atualizarApp;
+                break;
+            case MODS_VERSAO:
+                tituloRes = R.string.link_fila_passo_mods; faltaRes = R.string.link_fila_passo_mods_falta;
+                botaoRes = R.string.link_fila_passo_mods_botao; acao = this::procurarModsNovos;
+                break;
+            case JANELINHA:
+                tituloRes = R.string.link_fila_passo_janelinha; faltaRes = R.string.link_fila_passo_janelinha_falta;
+                botaoRes = R.string.link_fila_passo_janelinha_botao; acao = this::permitirJanelinha;
+                break;
+            default:   // FILA
+                tituloRes = R.string.link_fila_passo_fila; faltaRes = 0;
+                botaoRes = R.string.link_fila_passo_fila_botao; acao = this::consultarLink;
+                break;
+        }
+        titulo.setText(tituloRes);
+        String texto;
+        if (passo.id == dev.allofus.fusioncore.tools.PassosDaFila.Id.FILA) {
+            texto = conferindo ? getString(R.string.link_fila_conferindo)
+                    : info == null || info.status == 0 ? getString(R.string.link_fila_passo_fila_sem_resposta)
+                    : info.naoVale() ? getString(R.string.link_fila_passo_fila_nao_vale)
+                    : !info.aberta ? getString(R.string.link_fila_passo_fila_fechada)
+                    : info.naFila > 0 ? getString(R.string.link_fila_passo_fila_na_fila, info.naFila)
+                    : getString(R.string.link_fila_passo_fila_vazia);
+        } else {
+            texto = ok ? "" : conferindo ? getString(R.string.link_fila_conferindo) : getString(faltaRes);
+        }
+        detalhe.setText(texto);
+        detalhe.setVisibility(texto.isEmpty() ? View.GONE : View.VISIBLE);
+        boolean comBotao = s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.FALTA || aviso
+                || (passo.id == dev.allofus.fusioncore.tools.PassosDaFila.Id.FILA && s == dev.allofus.fusioncore.tools.PassosDaFila.Situacao.ESPERA
+                    && info != null && !info.naoVale());
+        botao.setVisibility(comBotao ? View.VISIBLE : View.GONE);
+        botao.setText(botaoRes);
+        botao.setOnClickListener(v -> acao.run());
+    }
+
+    private void entrarPeloLink() {
+        dev.allofus.fusioncore.tools.LinkDaFila.Info info = infoDoLink;
+        if (info == null || entrandoNaFila) return;
+        entrandoPeloLink = true;
+        dev.allofus.fusioncore.tools.LinkDaFila.esquecer(this);
+        if (folhaDoLink != null) folhaDoLink.dismiss();
+        if (info.euNaFila) jogar();
+        else entrarNaFila(info.id, false);
+    }
+
+    private void ligarModDoServidor() {
+        ModsManager.Mod servidor = modDoServidor();
+        if (servidor != null) ModsManager.setEnabled(this, servidor, true);
+        refresh();
+        desenharPassoAPasso();
+    }
+
+    private void procurarModsNovos() {
+        Toast.makeText(this, R.string.link_fila_procurando_mods, Toast.LENGTH_SHORT).show();
+        ModsRemotos.verificar(this, true, () -> {
+            if (isFinishing()) return;
+            refresh();
+            desenharPassoAPasso();
+        });
+    }
+
+    private void permitirJanelinha() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.live_erro, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void copiarLinkDaFila() {
+        if (codigoDoLink == null) return;
+        ClipboardManager area = getSystemService(ClipboardManager.class);
+        if (area != null) area.setPrimaryClip(ClipData.newPlainText("Fila da live", dev.allofus.fusioncore.tools.LinkDaFila.urlDaPagina(codigoDoLink)));
+        Toast.makeText(this, R.string.link_fila_copiado, Toast.LENGTH_SHORT).show();
+    }
+
     // Back on this screen with an entry waiting (the key connected, the Twitch linked in the browser): go on with it.
     private void retomarFilaPendente() {
         String id = filaPendente();
@@ -574,6 +864,8 @@ public class SelectorActivity extends AppCompatActivity {
         refresh();
         // (22/11) an entry in the queue waiting for the key or the Twitch goes on by itself on the way back
         retomarFilaPendente();
+        // (06/12) the live queue link: the step-by-step asks again, or opens again if it was waiting
+        retomarLink();
         // Mods from the site (signed catalog), in the background; the list redraws if something new arrived.
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();
@@ -1048,6 +1340,7 @@ public class SelectorActivity extends AppCompatActivity {
                     populateChaveBr();
                     populateLive();
                     retomarFilaPendente();
+                    if (folhaDoLink != null && folhaDoLink.isShowing()) consultarLink();
                     break;
                 case dev.allofus.fusioncore.tools.ConectarBr.RECUSADA:
                     Toast.makeText(this, R.string.chave_br_recusada, Toast.LENGTH_LONG).show();

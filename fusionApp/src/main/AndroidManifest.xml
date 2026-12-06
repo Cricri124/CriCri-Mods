@@ -79,6 +79,29 @@
         <data android:scheme="cricrimods" android:host="jogar" />
       </intent-filter>
     </activity>
+    <!-- (06/12) The live queue link: cricrimods://fila/<code> (the site's /f/<code> page opens it through intent://, with the package)
+         and https://cricribr.com.br/f/<code> itself (App Link: the site serves /.well-known/assetlinks.json with the CriCri Mods
+         certificate, so Android opens the app straight from the Twitch chat). Only the code is read from the link; the home screen
+         shows the step-by-step. -->
+    <activity
+        android:name="dev.allofus.fusioncore.LinkDaFilaActivity"
+        android:theme="@style/Theme.CriCriMods.Transparente"
+        android:excludeFromRecents="true"
+        android:noHistory="true"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="cricrimods" android:host="fila" />
+      </intent-filter>
+      <intent-filter android:autoVerify="true">
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="cricribr.com.br" android:pathPrefix="/f/" />
+      </intent-filter>
+    </activity>
     <!-- "Entrar com o Google": receives the page of Innersloth's account site shared from the browser. Own task
          (empty affinity) so it never lands on top of a running game. -->
     <activity
