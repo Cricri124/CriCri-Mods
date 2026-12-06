@@ -119,6 +119,11 @@ public class BoasVindasTelaTest {
     @Test
     public void voltarNoPrimeiroPassoSaiSemConcordar() {
         BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
+        assertEquals("no 1º passo o botão sai do app", "Sair", ((TextView) a.findViewById(R.id.bv_voltar)).getText().toString());
+        a.findViewById(R.id.bv_proximo).performClick();
+        assertEquals("Voltar", ((TextView) a.findViewById(R.id.bv_voltar)).getText().toString());
+        a.findViewById(R.id.bv_voltar).performClick();
+        assertEquals("Sair", ((TextView) a.findViewById(R.id.bv_voltar)).getText().toString());
         a.findViewById(R.id.bv_voltar).performClick();
         assertTrue(a.isFinishing());
         assertTrue("saiu sem concordar: tem de mostrar de novo", BoasVindasActivity.precisa(ctx));

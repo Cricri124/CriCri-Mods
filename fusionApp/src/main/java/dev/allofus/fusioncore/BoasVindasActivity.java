@@ -143,6 +143,8 @@ public class BoasVindasActivity extends AppCompatActivity {
         boolean ultimo = passo == PASSOS.length - 1;
         findViewById(R.id.bv_politica).setVisibility(ultimo ? View.VISIBLE : View.GONE);
         findViewById(R.id.bv_aviso).setVisibility(ultimo || passo == 0 ? View.VISIBLE : View.GONE);
+        // no 1º passo o botão fecha o app: diz isso
+        ((MaterialButton) findViewById(R.id.bv_voltar)).setText(passo == 0 ? R.string.bv_sair : R.string.bv_voltar);
         MaterialButton proximo = findViewById(R.id.bv_proximo);
         proximo.setText(ultimo ? R.string.bv_comecar : R.string.bv_proximo);
         pontos();

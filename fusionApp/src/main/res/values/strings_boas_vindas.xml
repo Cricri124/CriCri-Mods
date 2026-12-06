@@ -3,6 +3,7 @@
      Os textos que mudam por canal (stable = loja, beta = site) ficam aqui no padrão (stable) e são trocados em src/beta e src/dev. -->
 <resources>
     <string name="bv_voltar">Voltar</string>
+    <string name="bv_sair">Sair</string>
     <string name="bv_proximo">Próximo</string>
     <string name="bv_comecar">Concordo, começar</string>
     <string name="bv_passo">Passo %1$d de %2$d</string>
