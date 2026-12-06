@@ -551,6 +551,7 @@ public class SelectorActivity extends AppCompatActivity {
     public static final String EXTRA_LINK_DA_FILA = "dev.allofus.fusioncore.LINK_DA_FILA";
     /** (06/12) The Android notice of the notification center: opens the center sheet. */
     public static final String EXTRA_ABRIR_AVISOS = "dev.allofus.fusioncore.ABRIR_AVISOS";
+    public static final String EXTRA_ABRIR_SABADO = "dev.allofus.fusioncore.ABRIR_SABADO";
     private static final String MOD_SERVIDOR = "br.com.cricribr.servidor";
     private static final long ESPERA_DO_AUTOMATICO_MS = 1200;
     private com.google.android.material.bottomsheet.BottomSheetDialog folhaDoLink;
@@ -1445,6 +1446,12 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private boolean avisosSePedidos(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_ABRIR_SABADO, false)) {
+            // (06/12) the Sábado CriCri notice: straight to its sheet
+            intent.removeExtra(EXTRA_ABRIR_SABADO);
+            dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
+            return true;
+        }
         if (intent == null || !intent.getBooleanExtra(EXTRA_ABRIR_AVISOS, false)) return false;
         intent.removeExtra(EXTRA_ABRIR_AVISOS);
         abrirCentralDeAvisos();
@@ -1454,6 +1461,10 @@ public class SelectorActivity extends AppCompatActivity {
     private void abrirDestinoDoAviso(String destino) {
         if (dev.allofus.fusioncore.tools.CentralDeAvisos.NO_APP_CONTA.equals(destino)) {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
+        } else if (dev.allofus.fusioncore.tools.TelaDaCentral.SABADO.equals(destino)) {
+            dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
+        } else if (dev.allofus.fusioncore.tools.TelaDoSabado.ABRIR_O_JOGO.equals(destino)) {
+            if (findGame() != null) jogar();
         } else if (destino.startsWith("/") && !destino.startsWith("//")) {
             abrirNoNavegador(BuildConfig.SITE_URL + destino);
         }

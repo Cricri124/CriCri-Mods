@@ -35,12 +35,16 @@ public final class TelaDaCentral {
         void abrir(String destino);
     }
 
+    /** O destino do cartão do Sábado CriCri: a tela abre a {@link TelaDoSabado}. */
+    public static final String SABADO = "app:sabado";
+
     private final Activity tela;
     private final Destino destino;
     private final Runnable mudou;
     private final BottomSheetDialog folha;
     private final Set<Long> mostrados = new HashSet<>();
     private CentralDeAvisos.Leitura leitura;
+    @Nullable private SabadoDoApp.Leitura sabado;
     @Nullable private String filtro;
     private boolean buscando = true;
 
@@ -77,6 +81,49 @@ public final class TelaDaCentral {
             if (folha.isShowing()) desenhar();
             mudou.run();
         });
+        SabadoDoApp.buscar(tela, s -> {
+            sabado = s;
+            if (folha.isShowing()) desenhar();
+        });
+    }
+
+    void mostrarSabado(@Nullable SabadoDoApp.Leitura s) {
+        sabado = s;
+        desenhar();
+    }
+
+    /** O cartão do Sábado: ao vivo, o próximo, ou o resumo do último (com o que a conta ganhou). Sem nada para mostrar, some. */
+    private void desenharSabado() {
+        View cartao = folha.findViewById(R.id.avisos_sabado);
+        TextView titulo = folha.findViewById(R.id.avisos_sabado_titulo);
+        TextView linha = folha.findViewById(R.id.avisos_sabado_linha);
+        if (cartao == null || titulo == null || linha == null) return;
+        SabadoDoApp.Leitura s = sabado;
+        if (s == null || !s.temAlgo()) {
+            cartao.setVisibility(View.GONE);
+            return;
+        }
+        SabadoDoApp.Evento e = s.evento;
+        if (e != null) {
+            titulo.setText(e.nome);
+            if (e.aoVivo()) {
+                linha.setText(R.string.sabado_cartao_ao_vivo);
+            } else {
+                long falta = s.faltaPara(e.inicio);
+                linha.setText(falta > 0 ? tela.getString(R.string.sabado_comeca_em, SabadoDoApp.duracao(falta)) + " · " + e.quando : e.quando);
+            }
+        } else {
+            SabadoDoApp.Resumo r = s.resumo;
+            titulo.setText(r.nome);
+            linha.setText(r.euGanhei.isEmpty() ? tela.getString(R.string.sabado_cartao_resumo)
+                    : tela.getString(R.string.sabado_cartao_ganhou, String.join(", ", r.euGanhei)));
+        }
+        cartao.setContentDescription(tela.getString(R.string.sabado_titulo) + ". " + titulo.getText() + ". " + linha.getText());
+        cartao.setOnClickListener(v -> {
+            folha.dismiss();
+            destino.abrir(SABADO);
+        });
+        cartao.setVisibility(View.VISIBLE);
     }
 
     void mostrar(CentralDeAvisos.Leitura l) {
@@ -101,6 +148,7 @@ public final class TelaDaCentral {
         mostrarTipos(false);
         View celularAntes = folha.findViewById(R.id.avisos_no_celular);
         if (celularAntes != null) celularAntes.setVisibility(View.GONE);
+        desenharSabado();
 
         CentralDeAvisos.Leitura l = leitura;
         if (l == null) {

@@ -307,19 +307,23 @@ public final class CentralDeAvisos {
     static void avisarNoAndroid(Context app, Leitura l) {
         List<Aviso> novos = paraAvisar(app, l);
         if (novos.isEmpty()) return;
+        android.content.Intent abrir = new android.content.Intent(app, dev.allofus.fusioncore.SelectorActivity.class)
+                .putExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_AVISOS, true)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        mostrarNaBarra(app, ID_DO_AVISO, 4, abrir, textoDaBarra(l, novos));
+    }
+
+    /** Põe um aviso no canal "Avisos do CRICRI BR" (a central e o Sábado usam o mesmo canal). */
+    static void mostrarNaBarra(Context app, int id, int pedido, android.content.Intent abrir, String[] texto) {
         android.app.NotificationManager nm = (android.app.NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         if (android.os.Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CANAL) == null) {
             nm.createNotificationChannel(new android.app.NotificationChannel(CANAL, "Avisos do CRICRI BR",
                     android.app.NotificationManager.IMPORTANCE_DEFAULT));
         }
-        android.content.Intent abrir = new android.content.Intent(app, dev.allofus.fusioncore.SelectorActivity.class)
-                .putExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_AVISOS, true)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        android.app.PendingIntent toque = android.app.PendingIntent.getActivity(app, 4, abrir,
+        android.app.PendingIntent toque = android.app.PendingIntent.getActivity(app, pedido, abrir,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
-        String[] texto = textoDaBarra(l, novos);
         android.app.Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26
                 ? new android.app.Notification.Builder(app, CANAL) : new android.app.Notification.Builder(app);
         b.setSmallIcon(dev.allofus.fusioncore.R.drawable.ic_notificacao)
@@ -331,7 +335,7 @@ public final class CentralDeAvisos {
                 .setContentIntent(toque)
                 .setAutoCancel(true);
         try {
-            nm.notify(ID_DO_AVISO, b.build());
+            nm.notify(id, b.build());
         } catch (SecurityException e) {
             Log.w(TAG, "avisos: sem permissão de notificação");
         }
@@ -377,7 +381,7 @@ public final class CentralDeAvisos {
         });
     }
 
-    private static String[] pedir(String metodo, String caminho, String chave, String corpo) throws IOException {
+    static String[] pedir(String metodo, String caminho, String chave, String corpo) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(BuildConfig.SITE_URL + caminho).openConnection();
         try {
             c.setConnectTimeout(8000);

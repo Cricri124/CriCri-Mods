@@ -78,6 +78,12 @@ public final class AvisoDeLive extends BroadcastReceiver {
                 CentralDeAvisos.avisarNoAndroid(app);
             } catch (Throwable t) {
                 Log.w(TAG, "avisos: " + t.getClass().getSimpleName());
+            }
+            try {
+                // (06/12) the Sábado CriCri: once when it goes live, once when a summary brings a reward for the account
+                SabadoDoApp.avisarNoAndroid(app);
+            } catch (Throwable t) {
+                Log.w(TAG, "sabado: " + t.getClass().getSimpleName());
             } finally {
                 fim.finish();
             }
