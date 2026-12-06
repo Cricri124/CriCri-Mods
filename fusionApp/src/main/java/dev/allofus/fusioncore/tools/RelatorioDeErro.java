@@ -55,6 +55,10 @@ public final class RelatorioDeErro {
             am.getMemoryInfo(mi);
             sb.append(String.format(Locale.ROOT, "Memória: %.1f GB no total, %.1f GB livre agora\n", mi.totalMem / 1073741824.0, mi.availMem / 1073741824.0));
         } catch (Exception ignored) {}
+        String queda = ler(arquivo);
+        // (06/12) how much the game was using when it fell, at the top: 2 of the first 3 reports were phones with 3.6 GB
+        String memoria = linhaQueComeca(queda, CrashDetector.LINHA_DA_MEMORIA);
+        if (memoria != null) sb.append(memoria).append('\n');
         try {
             PackageInfo jogo = context.getPackageManager().getPackageInfo(BuildConfig.TARGET_PACKAGE, 0);
             sb.append("Among Us: ").append(jogo.versionName).append('\n');
@@ -73,12 +77,22 @@ public final class RelatorioDeErro {
             if (!aberturas.isEmpty()) sb.append("Aberturas (ms):\n").append(aberturas).append('\n');
         } catch (Exception ignored) {}
         sb.append("==========\n");
-        sb.append(ler(arquivo));
+        // a report written by an older version still has the memory maps: they go away here too
+        sb.append(ResumoDaQueda.semMapas(queda));
         // (12/11) O erro de Java da mesma queda, quando existe (ver javaDaMesmaQueda): é ele que diz ONDE quebrou.
         if (arquivo.getName().startsWith("exit_info_")) {
             File java = javaDaMesmaQueda(arquivo.getParentFile(), arquivo);
             if (java != null) sb.append("\n==========\nO erro de Java gravado na hora da queda:\n").append(ler(java));
         }
+        // (06/12) the end of the BepInEx log of the last time the game opened: the .NET error and the mod that was loading
+        try {
+            File log = new File(Utilities.getExternalFusionCoreDirectory(BuildConfig.TARGET_PACKAGE, null), "BepInEx/LogOutput.log");
+            java.util.List<String> fim = ResumoDaQueda.ultimasDoArquivo(log, ResumoDaQueda.LINHAS_DE_LOG);
+            if (!fim.isEmpty()) {
+                sb.append("\n==========\nFim do log dos mods (última abertura do jogo):\n");
+                for (String l : fim) sb.append(l).append('\n');
+            }
+        } catch (Exception ignored) {}
         String texto = semSegredos(sb.toString());
         return texto.length() > MAX_TEXTO ? texto.substring(0, MAX_TEXTO) + "\n[cortado]" : texto;
     }
@@ -136,6 +150,12 @@ public final class RelatorioDeErro {
     static String semSegredos(String texto) {
         String limpo = JWT.matcher(texto).replaceAll("[login removido]");
         return PARAMETRO.matcher(limpo).replaceAll("$1$2[removido]");
+    }
+
+    static String linhaQueComeca(String texto, String inicio) {
+        if (texto == null) return null;
+        for (String l : texto.split("\n")) if (l.startsWith(inicio)) return l.trim();
+        return null;
     }
 
     private static String ler(File arquivo) {

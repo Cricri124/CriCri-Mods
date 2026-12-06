@@ -25,7 +25,12 @@
   <uses-permission android:name="android.permission.VIBRATE" />
   <uses-feature android:glEsVersion="0x00030000" />
   <uses-feature android:name="android.hardware.vulkan.version" android:required="false" />
-  <uses-feature android:name="android.software.home_screen" android:required="true" />
+  <!-- (06/12, Play) nothing here is required: RECORD_AUDIO and CHANGE_WIFI_MULTICAST_STATE would imply microphone and wifi as
+       required and hide the app from tablets/Chromebooks without them. The export captures the game sound (no microphone), the voice
+       chat of the mod just stays quiet without one, and the game also plays on mobile data. -->
+  <uses-feature android:name="android.software.home_screen" android:required="false" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-feature android:name="android.hardware.wifi" android:required="false" />
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <!-- Package visibility for the one game we launch, instead of QUERY_ALL_PACKAGES. -->
   <queries>

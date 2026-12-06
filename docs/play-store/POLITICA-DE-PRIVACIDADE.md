@@ -38,7 +38,7 @@ Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nen
 Quem joga nas salas do CRICRI BR manda o chat para o servidor do CRICRI BR. A equipe de moderação (voluntários do CriCri), pelo app da
 equipe, pode ler o chat das salas, inclusive ao vivo, as denúncias (com o que a pessoa fez na partida) e a ficha de cada nick (histórico
 de punições e denúncias). A equipe não vê o seu IP, a sua idade nem quem denunciou. Ela pode dar aviso, tirar o chat ou suspender por
-alguns dias. Cada ação da equipe fica registrada, e a IA da moderação aprende com as decisões da equipe.
+alguns dias. O chat das salas fica guardado 30 dias e depois é apagado. O que virar denúncia ou punição fica guardado enquanto a punição durar. Cada ação da equipe fica registrada, e a IA da moderação aprende com as decisões da equipe.
 
 **5. Pedido de avaliação**
 De vez em quando, depois de algumas partidas, o app pergunta se você quer avaliar na Play Store. Avaliar ou não, nada muda no app. Ele

@@ -21,6 +21,7 @@ import java.util.List;
 
 public class CrashDetector {
     public static final String TAG = "CrashDetector";
+    static final String LINHA_DA_MEMORIA = "Memória do jogo na queda: ";
 
     public static void init(Context context) {
         Utilities.init(context);
@@ -139,6 +140,8 @@ public class CrashDetector {
             writer.write("FusionCore Exit Log:\n");
             writer.write(buildDeviceData(context));
             writer.write("=".repeat(50) + "\n");
+            // (06/12) the memory of the game when it fell, on its own line: RelatorioDeErro puts it at the top
+            writer.write(LINHA_DA_MEMORIA + exitInfo.getPss() / 1024 + " MB (pss), " + exitInfo.getRss() / 1024 + " MB (rss)\n");
             writer.write(exitInfo.toString() + "\n");
 
             // ApplicationExitInfo does NOT provide trace streams for REASON_CRASH (Java exceptions)
@@ -182,12 +185,14 @@ public class CrashDetector {
             writer.write("=".repeat(50) + "\n");
             writer.write("Tombstone / Trace Data:\n");
 
+            // (06/12) the summary (signal, abort, the stack that fell, libraries with build_id, the last log lines), not the whole dump:
+            // thousands of lines of memory maps cut the e-mail before the part that matters
             var decoded = tryDecodeAsUtf8(rawBytes);
             if (decoded != null) {
-                writer.write(decoded);
+                writer.write(ResumoDaQueda.semMapas(decoded));
             } else {
                 var tombstoneDecoded = dev.allofus.fusioncore.proto.TombstoneProtos.Tombstone.parseFrom(rawBytes);
-                writer.write(tombstoneDecoded.toString());
+                writer.write(ResumoDaQueda.doTombstone(tombstoneDecoded));
             }
 
         } catch (Exception e) {
