@@ -219,21 +219,22 @@ public class PessoaUsandoTest {
         assertFalse(Conta.linkLogin(ctx).contains("prompt=select_account"));
     }
 
-    /** Login expired, JOGAR: asks, opens the login tab with the ✓ button; one tap on it and the game starts. */
+    /** Login expired, JOGAR: no question, the login tab with the ✓ button opens by itself; one tap on it and the game starts. */
     @Test
     public void loginVencido_jogar_renovaComUmToqueEEntraNoJogo() throws Exception {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
+        Conta.esquecerPedidoDeLogin(ctx);
         Conta.arquivo(ctx).delete();   // expired: the account is remembered, the token is gone
         SelectorActivity tela = abrirApp().get();
+        Dialog antes = ShadowDialog.getLatestDialog();
 
         tela.findViewById(R.id.play_button).performClick();
         esperar(100);
-        Dialog pergunta = ShadowDialog.getLatestDialog();
-        assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Fulano"));
-        ((androidx.appcompat.app.AlertDialog) pergunta).getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
-        esperar(100);
+        Dialog depoisDoJogar = ShadowDialog.getLatestDialog();
+        assertTrue("sem pergunta: vai direto pra aba",
+                depoisDoJogar == antes || depoisDoJogar == null || !depoisDoJogar.isShowing());
 
         // the login tab: the same account, with the ✓ button that comes back to ContaActivity
         Intent aba = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
@@ -257,6 +258,32 @@ public class PessoaUsandoTest {
         assertEquals(SelectorActivity.class.getName(), depois.getComponent().getClassName());
         assertTrue("fecha a aba (tarefa limpa)", (depois.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK) != 0);
         assertTrue("e já entra no jogo", depois.getBooleanExtra(SelectorActivity.EXTRA_JOGAR_AGORA, false));
+    }
+
+    /** He closed the login tab without the ✓: the next JOGAR asks (with "Jogar como convidado") instead of reopening it. */
+    @Test
+    public void loginVencido_abaLargada_jogarPerguntaEDeixaJogarComoConvidado() throws Exception {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
+        Conta.arquivo(ctx).delete();
+        SelectorActivity tela = abrirApp().get();
+
+        tela.findViewById(R.id.play_button).performClick();   // 1st: the tab opens by itself
+        esperar(100);
+        Intent aba = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
+        assertNotNull(aba);
+        assertEquals(Intent.ACTION_VIEW, aba.getAction());
+        while (((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity() != null) { /* forget what started before */ }
+
+        tela.findViewById(R.id.play_button).performClick();   // back without the ✓: now it asks
+        esperar(100);
+        Dialog pergunta = ShadowDialog.getLatestDialog();
+        assertNotNull(pergunta);
+        assertTrue(pergunta.isShowing());
+        assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Fulano"));
+        assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Jogar como convidado"));
+        assertNull("não reabre a aba sozinha", ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity());
     }
 
     /** Opens the plain game by habit: after the guide, the app offers the "Among Us mods" shortcut once; it opens the
@@ -441,13 +468,22 @@ public class PessoaUsandoTest {
         assertTrue(proxima.getBooleanExtra(SelectorActivity.EXTRA_JOGAR_AGORA, false));
     }
 
-    /** "Jogar com mods" icon with an expired login of an account the person uses: asks first. */
+    /** "Jogar com mods" icon with an expired login of an account the person uses: the login tab opens by itself;
+     *  after a tab left without the ✓, it asks first (with "Jogar como convidado"). */
     @Test
-    public void iconeRapido_loginVencido_perguntaAntes() throws Exception {
+    public void iconeRapido_loginVencido_abreALoginSozinhoEDepoisPergunta() throws Exception {
         instalarJogo("2026.11.3");
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         Conta.arquivo(ctx).delete();   // the token is gone (expired), the account is remembered
-        Robolectric.buildActivity(EntradaRapidaActivity.class).setup();
+        Activity primeira = Robolectric.buildActivity(EntradaRapidaActivity.class).setup().get();
+        esperar(100);
+        Intent aba = ((ShadowActivity) Shadow.extract(primeira)).getNextStartedActivity();
+        assertNotNull("abre a aba do login sozinho", aba);
+        assertEquals(Intent.ACTION_VIEW, aba.getAction());
+        assertTrue(aba.getDataString().contains("login_hint=123"));
+        assertTrue(primeira.isFinishing());
+
+        Robolectric.buildActivity(EntradaRapidaActivity.class).setup();   // came back without the ✓
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);

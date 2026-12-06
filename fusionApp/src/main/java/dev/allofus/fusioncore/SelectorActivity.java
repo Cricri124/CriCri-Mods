@@ -1587,6 +1587,8 @@ public class SelectorActivity extends AppCompatActivity {
             maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
             return;
         }
+        // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the question only after a tab left open
+        if (EntradaRapidaActivity.abrirLoginDireto(this)) return;
         String nome = lembrado.isEmpty() ? getString(R.string.conta_sem_nome) : lembrado;
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.entrada_login_title)

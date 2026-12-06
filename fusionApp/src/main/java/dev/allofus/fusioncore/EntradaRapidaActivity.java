@@ -45,6 +45,10 @@ public class EntradaRapidaActivity extends AppCompatActivity {
             abrirInicio(true);
             return;
         }
+        if (abrirLoginDireto(this)) {
+            finish();
+            return;
+        }
         String nome = lembrado.isEmpty() ? getString(R.string.conta_sem_nome) : lembrado;
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.entrada_login_title)
@@ -88,6 +92,24 @@ public class EntradaRapidaActivity extends AppCompatActivity {
         } catch (PackageManager.NameNotFoundException e) {
             return false;
         }
+    }
+
+    /**
+     * (06/12, ele: "pq nao fazer um sistema automatico que ja da esse comando do V") Login expired: go straight to the
+     * login tab on the remembered account, without asking first. He only taps the ✓ and the game starts. The ✓ itself
+     * cannot be skipped: the Google token (1 hour) only exists in the browser, on Innersloth's page.
+     * A tab opened in the last 15 minutes and left without the ✓ falls back to the question (with "Jogar como
+     * convidado"), so closing the tab never loops back into it.
+     */
+    static boolean abrirLoginDireto(android.app.Activity tela) {
+        if (Conta.loginFoiPedido(tela)) return false;
+        marcarJogarDepoisDoLogin(tela, true);
+        if (Conta.abrirLogin(tela)) {
+            Toast.makeText(tela, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+            return true;
+        }
+        marcarJogarDepoisDoLogin(tela, false);
+        return false;
     }
 
     static void marcarJogarDepoisDoLogin(Context context, boolean valor) {

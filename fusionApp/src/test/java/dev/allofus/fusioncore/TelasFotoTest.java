@@ -116,7 +116,7 @@ public class TelasFotoTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
     }
 
-    /** Login expired: one line in amber and "Entrar de novo"; JOGAR is still the main action (it asks first). */
+    /** Login expired: one line in amber and "Entrar de novo"; JOGAR is still the main action (it opens the login; it asks after a tab left open). */
     @Test
     public void loginVencido_umaLinhaEUmBotao() throws Exception {
         instalarJogo("2026.11.3");
@@ -133,6 +133,9 @@ public class TelasFotoTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.conta_entrar).getVisibility());
         assertEquals("Entrar de novo", ((Button) tela.findViewById(R.id.conta_entrar)).getText().toString());
 
+        // (06/12) JOGAR goes straight to the login tab; the question only shows after a tab left without the ✓
+        ctx.getSharedPreferences("cricri_login_pedido", Context.MODE_PRIVATE).edit()
+                .putLong("em", System.currentTimeMillis()).commit();
         tela.findViewById(R.id.play_button).performClick();
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
