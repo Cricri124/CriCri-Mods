@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026, Play Store) Canal BETA = o app br.com.cricribr.mods.beta (APK do site): sempre no catálogo beta (/mods/beta/), sem
+     trocar. Quem quer o Estável usa o app da Play. A oferta de APK deste pacote vem no campo "app_beta" do catálogo
+     (BuildConfig.CAMPO_APP_NO_CATALOGO), nunca no "app" (esse é o do pacote principal). -->
+<resources>
+    <string name="cricri_canal_padrao" translatable="false">beta</string>
+    <bool name="cricri_canal_trocavel">false</bool>
+</resources>

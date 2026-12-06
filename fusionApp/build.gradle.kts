@@ -76,8 +76,9 @@ android {
         targetSdk = 36
         // CriCri Mods: the Play Store package id is permanent once published.
         applicationId = "br.com.cricribr.mods"
-        versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
-        versionName = versaoDoApp
+        // (06/12) a linha do site no pacote principal (sabor site) continua 0.3.x; stable/beta/dev usam -PcricriVersao (abaixo)
+        versionCode = 11
+        versionName = "0.3.7"
         // Google Play forbids downloading executable code at run time (Device and Network Abuse policy), so a Play
         // build never fetches the unstripped libunity and the Unity base libraries. The CriCri chose (08/11/2026) the
         // site only, no Play Store: gerar-apk-final.ps1 builds with -PcricriPermitirDownloads=true (the CriCri
@@ -124,8 +125,19 @@ android {
 
     flavorDimensions += "canal"
     productFlavors {
+        // (06/12) site = o APK do site no pacote principal, como era antes dos sabores (linha 0.3.x, catálogo "app", canal trocável,
+        // baixa as peças da Unity). É o que gerar-apk-final.ps1, compilar-debug.sh e testar-no-celular.ps1 montam. Some quando a Play
+        // assumir o pacote (CANAIS-E-MIGRACAO.md, passo 4).
+        create("site") {
+            dimension = "canal"
+            buildConfigField("String", "CANAL", "\"site\"")
+            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
+            buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"app\"")
+        }
         create("stable") {
             dimension = "canal"
+            versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
+            versionName = versaoDoApp
             buildConfigField("String", "CANAL", "\"stable\"")
             // Play: nunca baixa código. Nenhuma propriedade liga isto no stable (cricriPermitirDownloads é ignorada aqui).
             buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", "false")
@@ -135,6 +147,8 @@ android {
         create("beta") {
             dimension = "canal"
             applicationIdSuffix = ".beta"
+            versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
+            versionName = versaoDoApp
             versionNameSuffix = "-beta"
             buildConfigField("String", "CANAL", "\"beta\"")
             buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
@@ -144,6 +158,8 @@ android {
             dimension = "canal"
             // (06/12) o mesmo pacote do app de TESTE que já existe no celular dele (ao lado do oficial; nunca vai para o site)
             applicationIdSuffix = ".teste"
+            versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
+            versionName = versaoDoApp
             versionNameSuffix = "-dev"
             buildConfigField("String", "CANAL", "\"dev\"")
             // (05/12, Among Us 2026.12.1) sem as peças baixadas o BepInEx não liga mais no jogo novo: o teste baixa como o site.

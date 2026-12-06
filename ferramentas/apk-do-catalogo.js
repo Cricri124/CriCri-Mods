@@ -4,12 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const LIMITE_APK = 400 * 1024 * 1024; // AtualizacaoDoApp.LIMITE_APK
-const OPCOES = ['--apk', '--apk-versao', '--apk-codigo', '--apk-campo'];
-// (06/12/2026, canais) cada canal lê o seu campo do catálogo: "app" = APKs do site até 0.3.x (pacote br.com.cricribr.mods),
-// "app_beta" = CriCri Mods Beta (br.com.cricribr.mods.beta), "app_teste" = app de teste. O Stable (Play) não lê nenhum.
-const CAMPOS_APP = ['app', 'app_beta', 'app_teste'];
+const OPCOES = ['--apk', '--apk-versao', '--apk-codigo'];
 
-function lerOpcoesApk(args) {
+// (06/12) canal 'beta': a versão pode ter o sufixo -betaN (0.3.8-beta1) e o APK fica em /mods/beta/.
+function lerOpcoesApk(args, canal) {
   const valores = {};
   for (let i = 0; i < args.length; i++) {
     if (!OPCOES.includes(args[i])) continue;
@@ -20,21 +18,18 @@ function lerOpcoesApk(args) {
     i++;
   }
   if (Object.keys(valores).length === 0) return null;
-  if (OPCOES.filter(nome => nome !== '--apk-campo').some(nome => valores[nome] === undefined))
-    throw new Error('use --apk <arquivo> --apk-versao X.Y.Z --apk-codigo N juntos (e, se quiser, --apk-campo)');
-  const campo = valores['--apk-campo'] || 'app';
-  if (!CAMPOS_APP.includes(campo)) throw new Error('--apk-campo deve ser um de: ' + CAMPOS_APP.join(', '));
+  if (OPCOES.some(nome => valores[nome] === undefined))
+    throw new Error('use --apk <arquivo> --apk-versao 0.3.x --apk-codigo N juntos');
   const versao = valores['--apk-versao'];
-  // "app" (pacote antigo do site) segue só 0.3.x; os canais novos aceitam X.Y.Z com o sufixo do canal
-  const formato = campo === 'app' ? /^0\.3\.\d+$/ : /^\d{1,2}\.\d{1,2}\.\d{1,2}(-(beta|dev))?$/;
+  const formato = canal === 'beta' ? /^0\.3\.\d+-beta\d+$/ : /^0\.3\.\d+$/;
   if (!formato.test(versao) || versao.length > 20)
-    throw new Error(campo === 'app' ? '--apk-versao deve ser 0.3.x' : '--apk-versao deve ser X.Y.Z, X.Y.Z-beta ou X.Y.Z-dev');
+    throw new Error(canal === 'beta' ? '--apk-versao do beta deve ser 0.3.x-betaN' : '--apk-versao deve ser 0.3.x');
   const codigo = valores['--apk-codigo'];
   if (!/^[1-9]\d*$/.test(codigo) || !Number.isSafeInteger(Number(codigo)) || Number(codigo) > 2147483647)
     throw new Error('--apk-codigo deve ser um inteiro positivo de até 2147483647');
   const arquivo = path.resolve(valores['--apk']);
   if (!/\.apk$/i.test(arquivo)) throw new Error('--apk deve apontar para um arquivo .apk');
-  return { arquivo, versao, versionCode: Number(codigo), campo };
+  return { arquivo, versao, versionCode: Number(codigo) };
 }
 
 function hashArquivo(arquivo) {
@@ -48,9 +43,8 @@ function hashArquivo(arquivo) {
   } finally { fs.closeSync(fd); }
 }
 
-function prepararApk(opcoes, catalogoAnterior, saida, campo) {
-  campo = campo || (opcoes && opcoes.campo) || 'app';
-  const anterior = catalogoAnterior ? catalogoAnterior[campo] : undefined;
+function prepararApk(opcoes, catalogoAnterior, saida, canal) {
+  const anterior = catalogoAnterior ? catalogoAnterior.app : undefined;
   if (!opcoes) return anterior;
   const stat = fs.statSync(opcoes.arquivo);
   if (!stat.isFile() || stat.size <= 0 || stat.size > LIMITE_APK)
@@ -59,7 +53,7 @@ function prepararApk(opcoes, catalogoAnterior, saida, campo) {
   const app = {
     versionCode: opcoes.versionCode,
     versao: opcoes.versao,
-    url: 'https://cricribr.com.br/mods/' + nome,
+    url: 'https://cricribr.com.br/mods/' + (canal === 'beta' ? 'beta/' : '') + nome,
     sha256: hashArquivo(opcoes.arquivo),
     tamanho: stat.size
   };
@@ -80,4 +74,4 @@ function prepararApk(opcoes, catalogoAnterior, saida, campo) {
   return app;
 }
 
-module.exports = { lerOpcoesApk, prepararApk, CAMPOS_APP };
+module.exports = { lerOpcoesApk, prepararApk };

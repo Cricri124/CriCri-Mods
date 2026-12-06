@@ -8,8 +8,10 @@
 //   node ferramentas/publicar-mods.js --retirar <id>        emergency: takes that mod out of every phone
 //   node ferramentas/publicar-mods.js --apk <arquivo> --apk-versao 0.3.x --apk-codigo N
 //     Copia o APK para a saída e inclui app no catálogo. Sem essas opções, mantém o app anterior.
-//     + --apk-campo app_beta|app_teste (06/12): APK do canal Beta / de teste (cada canal lê o seu campo; "app" = 0.3.x do site).
 //   node ferramentas/publicar-mods.js --nova-chave          new signing key (then the app needs a new APK)
+//   node ferramentas/publicar-mods.js --canal beta [...]    (06/12) o canal BETA: outro catálogo, assinado com a MESMA chave, em
+//     <saída>/beta (servido em /mods/beta/), com "canal":"beta" dentro da parte assinada e número próprio. Só quem escolhe Beta no
+//     app lê. --apk aceita 0.3.x-betaN. Sem --canal, nada muda (estável).
 //
 // Rules the app enforces (ModsRemotos.java): signature with the key fixed in the APK, "numero" never goes down,
 // sha256 of every DLL, plain file names. Rules for the mods themselves (the CRICRI BR rule for public mods):
@@ -30,14 +32,16 @@ const crypto = require('crypto');
 
 const REPO = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
-const { lerOpcoesApk, prepararApk, CAMPOS_APP } = require('./apk-do-catalogo');
-let opcoesApk;
-try { opcoesApk = lerOpcoesApk(args); }
-catch (e) { falhar(e.message); }
+const { lerOpcoesApk, prepararApk } = require('./apk-do-catalogo');
 function opcao(nome, padrao) {
   const i = args.indexOf(nome);
   return i >= 0 && i + 1 < args.length ? args[i + 1] : padrao;
 }
+const CANAL = opcao('--canal', 'estavel');
+if (CANAL !== 'estavel' && CANAL !== 'beta') falhar('--canal e "estavel" ou "beta"');
+let opcoesApk;
+try { opcoesApk = lerOpcoesApk(args, CANAL); }
+catch (e) { falhar(e.message); }
 function varias(nome) {
   const r = [];
   args.forEach((a, i) => { if (a === nome && i + 1 < args.length) r.push(args[i + 1]); });
@@ -48,7 +52,8 @@ const PASTA_CHAVES = path.join(require('os').homedir(), 'CriCri-Mods-chaves');  
 const CHAVE = opcao('--chave', path.join(PASTA_CHAVES, 'catalogo-mods-privada.pem'));
 const PUBLICA = path.join(path.dirname(CHAVE), 'catalogo-mods-publica.txt');
 const ORIGEM = opcao('--origem', path.join(REPO, 'fusionApp/src/main/assets/mods'));
-const SAIDA = opcao('--saida', path.join(require('os').homedir(), 'CriCri-Mods-publicar', 'mods'));
+const SAIDA_ESTAVEL = path.join(require('os').homedir(), 'CriCri-Mods-publicar', 'mods');
+const SAIDA = opcao('--saida', CANAL === 'beta' ? path.join(SAIDA_ESTAVEL, 'beta') : SAIDA_ESTAVEL);
 // a test build (fake friends, test server, test news) must never be signed: mods-de-teste.js leaves this mark while one is in the assets
 const MARCA_TESTE = path.join(REPO, 'fusionApp/build/mods-de-teste.txt');
 const PROIBIDO_NAS_DLLS = ['CriarMentira', '22034', 'Notícia de teste'];
@@ -109,12 +114,11 @@ let numero = 1;
 const anterior = path.join(SAIDA, 'catalogo.json');
 const catalogoAnterior = fs.existsSync(anterior) ? JSON.parse(fs.readFileSync(anterior, 'utf8')) : null;
 if (catalogoAnterior) numero = (catalogoAnterior.numero || 0) + 1;
-// (06/12) um campo por canal; os que não mudam agora ficam como estavam no catálogo anterior
-const apps = {};
-try {
-  for (const campo of CAMPOS_APP)
-    apps[campo] = prepararApk(opcoesApk && opcoesApk.campo === campo ? opcoesApk : null, catalogoAnterior, SAIDA, campo);
-}
+// (06/12) a pasta de um canal nunca recebe o catálogo do outro (o app recusaria, e o número de um passaria para o outro)
+if (catalogoAnterior && (catalogoAnterior.canal || 'estavel') !== CANAL)
+  falhar(SAIDA + ' tem o catalogo do canal ' + (catalogoAnterior.canal || 'estavel') + ', nao do ' + CANAL + ': confira --saida/--canal');
+let app;
+try { app = prepararApk(opcoesApk, catalogoAnterior, SAIDA, CANAL); }
 catch (e) { falhar(e.message); }
 
 // ---- "novidades" and "atualizado" (see the top of this file) ----
@@ -181,7 +185,8 @@ for (const id of retirar) mods.push({ id, retirado: true });
 
 // News for everyone using the launcher: signed together with the catalog, so nobody else can post them.
 // File next to the output folder: [{ "numero": 1, "titulo": "...", "subtitulo": "...", "data": "2026-11-09", "texto": "..." }]
-const ARQUIVO_NOTICIAS = path.join(path.dirname(SAIDA), 'noticias.json');
+// (06/12) o beta usa as mesmas notícias do estável (o arquivo fica ao lado da pasta mods/, nunca dentro dela)
+const ARQUIVO_NOTICIAS = opcao('--noticias', path.join(CANAL === 'beta' ? path.dirname(path.dirname(SAIDA)) : path.dirname(SAIDA), 'noticias.json'));
 let noticias = [];
 if (fs.existsSync(ARQUIVO_NOTICIAS)) {
   noticias = JSON.parse(fs.readFileSync(ARQUIVO_NOTICIAS, 'utf8'));
@@ -195,8 +200,10 @@ if (fs.existsSync(ARQUIVO_NOTICIAS)) {
   }
 }
 
-const catalogo = { formato: 1, numero, emitido: new Date().toISOString(), mods, noticias };
-for (const campo of CAMPOS_APP) if (apps[campo] !== undefined) catalogo[campo] = apps[campo];
+const catalogo = CANAL === 'beta'
+  ? { formato: 1, numero, canal: 'beta', emitido: new Date().toISOString(), mods, noticias }
+  : { formato: 1, numero, emitido: new Date().toISOString(), mods, noticias };
+if (app !== undefined) catalogo.app = app;
 const json = Buffer.from(JSON.stringify(catalogo, null, 2) + '\n', 'utf8');
 const privada = chavePrivada();
 const assinatura = crypto.sign('sha256', json, privada);   // DER, what Java's SHA256withECDSA reads
@@ -213,7 +220,7 @@ fs.writeFileSync(path.join(SAIDA, 'catalogo.json.sig'), assinatura.toString('bas
 const arquivos = fs.readdirSync(SAIDA);
 let total = 0;
 for (const f of arquivos) total += fs.statSync(path.join(SAIDA, f)).size;
-console.log('Catalogo n ' + numero + ' em ' + SAIDA);
+console.log('Catalogo ' + (CANAL === 'beta' ? 'BETA ' : '') + 'n ' + numero + ' em ' + SAIDA);
 for (const m of mods) console.log('  ' + (m.retirado ? 'RETIRADO ' + m.id : m.name + ' ' + m.version + ' -> ' + m.url
     + ' (atualizado ' + m.atualizado + (m.novidades ? ', ' + m.novidades.length + (m.novidades.length === 1 ? ' novidade' : ' novidades') : ', sem novidades') + ')'));
 console.log(arquivos.length + ' arquivos, ' + (total / 1024 / 1024).toFixed(2) + ' MB na pasta (' + (bytes / 1024 / 1024).toFixed(2) + ' MB de DLLs neste catalogo)');

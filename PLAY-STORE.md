@@ -26,6 +26,8 @@ Decisão dele (06/12): *"Por mim é play store, mesmo demorando pra instalar, da
 - `fusionApp/build.gradle.kts`: dimensão `canal` com os sabores **stable** (`br.com.cricribr.mods`, Play, nada baixado), **beta**
   (`.beta`, site, catálogo) e **dev** (`.teste`, o app de teste); `versionCode` calculado do `versionName` (0.4.0 → 40000); assinatura por
   `-PcricriAssinatura=<.properties>`; `BuildConfig.CANAL` e `CAMPO_APP_NO_CATALOGO`.
+- Sabor **site** (06/12, depois do merge do canal BETA do link `04aa41e`): o APK do site de hoje, sem mudança; os scripts de build do
+  site apontam para ele. `src/stable|beta/res/values/canal.xml`: o stable fica no Estável sem trocar, o `.beta` sempre no catálogo beta.
 - `src/stable/AndroidManifest.xml`: tira `REQUEST_INSTALL_PACKAGES`.
 - `src/beta`, `src/dev`: nome do app, ícone com etiqueta BETA/TESTE (`ferramentas/gerar-icones-canal.ps1`, só a arte dele + texto) e
   os textos das boas-vindas que mudam por canal.
@@ -47,8 +49,8 @@ Decisão dele (06/12): *"Por mim é play store, mesmo demorando pra instalar, da
 ## Como compilar
 
 ```bash
-# os três sabores (debug)
-bash ./gradlew :fusionApp:assembleStableDebug :fusionApp:assembleBetaDebug :fusionApp:assembleDevDebug
+# os sabores (debug): site = APK do site de hoje (0.3.x); stable = Play; beta = .beta; dev = .teste
+bash ./gradlew :fusionApp:assembleSiteDebug :fusionApp:assembleStableDebug :fusionApp:assembleBetaDebug :fusionApp:assembleDevDebug
 # AAB do stable com a chave de TESTE (só prova que monta; NÃO enviar)
 bash gerar-aab-stable.sh C:/Users/chris/CriCri-PlayStore-teste/assinatura-TESTE.properties 0.4.0
 # testes

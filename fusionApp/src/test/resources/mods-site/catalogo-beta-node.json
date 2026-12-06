@@ -1,0 +1,19 @@
+{
+  "formato": 1,
+  "numero": 1,
+  "canal": "beta",
+  "emitido": "2026-12-06T07:35:42.523Z",
+  "mods": [
+    {
+      "id": "com.cricri.replay",
+      "name": "CriCri Replay",
+      "version": "1.10.0-beta1",
+      "file": "CriCriReplay.dll",
+      "description": "teste",
+      "sha256": "4b287622d83163a63238b7bd72a3d4e13cd173291f256a0d24bcb8900f3b118c",
+      "url": "CriCriReplay-1.10.0-beta1.dll",
+      "atualizado": "2026-12-06"
+    }
+  ],
+  "noticias": []
+}

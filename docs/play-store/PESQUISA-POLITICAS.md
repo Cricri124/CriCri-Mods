@@ -100,3 +100,45 @@ Feita para a Operação CRICRI BR 2.0, frente 8 (Play Store). Análise da arquit
     libunity sem stripping**; procura jogos IL2CPP instalados; nenhuma menção à Play. **FusionCore.UnityDependencies**: fork do
     MelonLoader.UnityDependencies, **sem licença declarada**; o README herdado diz que as bibliotecas seguem os Termos da Unity → não
     redistribuir dentro do AAB sem checar a licença.
+
+## A libunity do stable: licença, o que os outros fazem, caminhos (06/12/2026, ~06:30)
+
+Leitura minha dos textos oficiais, **não é parecer jurídico**. A decisão é dele.
+
+**1. Licença da Unity (o que diz o texto).** Unity Editor Software Terms, "Last updated: November 16, 2026"
+(https://unity.com/legal/editor-terms-of-service/software):
+- §2.2 Unity Runtime: pode distribuir o Runtime *"as an integrated part of your Projects, solely as embedded or incorporated into your
+  Projects, and solely to third parties to whom you license or sell your Projects"*. "Unity Runtime" = *"the runtime portion of the Unity
+  Software intended for distribution"*.
+- §2 (abertura): as licenças 2.1/2.2 são *"primarily for creators creating first-party content"*; prestador de serviço, plataforma etc.
+  *"may need a separate grant of rights from Unity"*.
+- "Platform" inclui *"a runtime context … (i.e. a Project running inside another process / application / service …)"*, e distribuir
+  "User Modifications" que habilitem uma plataforma não suportada exige *"a separate grant of rights from Unity"*.
+- O que isso quer dizer para nós: uma `libunity.so` tirada de um projeto vazio compilado pelo CriCri (o caminho do guia
+  https://allofus.dev/guides/custom-libunity/, que gera um APK no Unity Editor e extrai a `lib/arm64-v8a/libunity.so`) **não estaria
+  embutida num Project dele**: ela serviria para rodar o Among Us, que é o Project da Innersloth, dentro de outro app. O texto não cobre
+  esse uso; o caminho limpo é **autorização escrita da Unity** (ou da Innersloth, dona do projeto). Embutir sem isso = risco de
+  violação de licença, e a Play pede direitos sobre tudo que vai no AAB (política de PI). O repositório FusionCore.UnityDependencies
+  continua sem licença declarada (item 19).
+
+**2. O que o Starlight faz hoje (visto em 06/12/2026).** Na Play como `dev.allofus.starlight`, "Atualizado em 5 de dez. de 2026"
+(https://play.google.com/store/apps/details?id=dev.allofus.starlight). A página deles (https://allofus.dev/starlight/) oferece a Play
+*e* um APK direto ("Prefer sideloading? Use the APK. Prefer auto-updates? Use Google Play") e fala em instalar/atualizar mods "em
+poucos toques" (ou seja: mods baixados). **Não achei fonte pública** dizendo se a versão da Play baixa ou embute a libunity, nem se já
+funciona com o Among Us 2026.12.x. A documentação do Nebula (mesmo grupo, https://mintlify.wiki/Nebula-Modmakers/Nebula-Launcher/dev/fusioncore)
+descreve o FusionCore "baixando uma cópia da libunity ou voltando para a original do jogo" e diz suportar só a 2026.6.5. Estar na Play
+**não prova** que está dentro da política (a revisão pode pegar depois); não copiar sem fonte. Para saber, o caminho honesto é
+perguntar à All Of Us (já está na lista dele, item 10), não descompilar o app deles.
+
+**3. Caminhos legítimos (sem contornar a revisão).**
+| # | Caminho | Resolve a política da Play? | Resolve a licença? | Custo |
+|---|---|---|---|---|
+| a | BepInEx/FusionCore funcionar com a **libunity do próprio jogo** (a que vem no Among Us instalado) — é o que falhou no 2026.12.1 | sim (nada baixado, nada embutido) | sim (o app não distribui Unity) | técnico: achar o que quebrou e corrigir no FusionCore; acompanhar o upstream da All Of Us |
+| b | Embutir uma libunity com **autorização escrita** da Unity (ou da Innersloth) | sim (vai revisada no AAB) | sim, com o papel | pedir e esperar; o app já sabe usar (`PecasDaUnityEmbutidas`) |
+| c | Play Feature Delivery (módulo dinâmico com a .so) | sim (código vindo da Play é permitido) | **não** — continua sendo redistribuir a Unity | igual ao (b) sem papel |
+| d | Stable na Play só com o que roda sem libunity especial; mods completos só no Beta do site | sim | sim | o stable fica quase sem mods até o (a) ou (b) |
+| e | Baixar a libunity em tempo de execução, como o APK do site faz | **não** (Device and Network Abuse) | não | — fora de questão no stable |
+
+Recomendação: tentar **(a)** primeiro (é o único que não depende de terceiros e não tem risco de licença) e, em paralelo, **(b)**:
+perguntar à All Of Us como o Starlight resolve e, se for embutir, pedir a autorização por escrito. Enquanto isso, (d): o stable pode ir
+para o teste fechado, e a ficha diz a verdade sobre o que funciona.

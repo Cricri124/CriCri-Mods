@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026, Play Store) Canal STABLE (Google Play): sempre o Estável e sem a escolha de canal na aba Mods.
+     cricri_mods_do_site / cricri_atualizacao_pelo_site: combinados com a sessão do link (dona do ModsRemotos e da tela), que liga os
+     dois no ModsRemotos.ligado() e no aviso de atualização. Hoje o stable já fica desligado por MODS_URL="" e pela falta da permissão
+     de instalar; estes dois deixam isso explícito no recurso. -->
+<resources>
+    <string name="cricri_canal_padrao" translatable="false">estavel</string>
+    <bool name="cricri_canal_trocavel">false</bool>
+    <bool name="cricri_mods_do_site">false</bool>
+    <bool name="cricri_atualizacao_pelo_site">false</bool>
+</resources>

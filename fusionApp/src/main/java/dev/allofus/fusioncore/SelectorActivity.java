@@ -943,6 +943,8 @@ public class SelectorActivity extends AppCompatActivity {
             atualizacao.oferta = oferta;
         }
         mostrarAtualizacao();
+        // (06/12) canal de atualização (Estável / Beta) no fim da aba Mods
+        dev.allofus.fusioncore.tools.TelaDoCanal.desenhar(this, this::refresh);
         PackageInfo game = findGame();
         String gameVersion = game != null ? game.versionName : null;
         versaoDoJogo = gameVersion;

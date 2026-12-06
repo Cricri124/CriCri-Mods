@@ -48,6 +48,8 @@ public class CanalDoAppNaLojaTest {
                 assertFalse("stable não pede REQUEST_INSTALL_PACKAGES", pedeParaInstalarApps(ctx));
                 assertFalse(AtualizacaoDoApp.podeInstalar(ctx));
                 assertEquals("", ctx.getString(R.string.bv_canal_selo));
+                assertEquals("stable fica no Estável", dev.allofus.fusioncore.tools.CanalDoApp.ESTAVEL, dev.allofus.fusioncore.tools.CanalDoApp.atual(ctx));
+                assertFalse("stable não mostra a escolha de canal", dev.allofus.fusioncore.tools.CanalDoApp.podeTrocar(ctx));
                 // quem vem do APK antigo (mesmo pacote) tem um catálogo do site guardado: o stable não o lê
                 dev.allofus.fusioncore.tools.CatalogoDeTeste site = new dev.allofus.fusioncore.tools.CatalogoDeTeste();
                 try {
@@ -62,6 +64,8 @@ public class CanalDoAppNaLojaTest {
                 assertEquals("app_beta", ModsRemotos.CAMPO_APP);
                 assertTrue(pedeParaInstalarApps(ctx));
                 assertEquals("BETA", ctx.getString(R.string.bv_canal_selo));
+                assertEquals("o app beta lê o catálogo beta", dev.allofus.fusioncore.tools.CanalDoApp.BETA, dev.allofus.fusioncore.tools.CanalDoApp.atual(ctx));
+                assertFalse(dev.allofus.fusioncore.tools.CanalDoApp.podeTrocar(ctx));
                 assertTrue(BuildConfig.VERSION_NAME.endsWith("-beta"));
                 break;
             case "dev":
@@ -70,6 +74,14 @@ public class CanalDoAppNaLojaTest {
                 assertEquals("TESTE", ctx.getString(R.string.bv_canal_selo));
                 assertTrue(BuildConfig.VERSION_NAME.endsWith("-dev"));
                 break;
+            case "site":
+                // o APK do site no pacote principal, como antes dos sabores (linha 0.3.x)
+                assertEquals("app", ModsRemotos.CAMPO_APP);
+                assertEquals("br.com.cricribr.mods", ctx.getPackageName());
+                assertTrue(BuildConfig.VERSION_CODE < 40000);
+                assertTrue(pedeParaInstalarApps(ctx));
+                assertTrue(dev.allofus.fusioncore.tools.CanalDoApp.podeTrocar(ctx));
+                return;
             default:
                 fail("canal desconhecido: " + BuildConfig.CANAL);
         }

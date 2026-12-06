@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12) Sabor site = o APK do site no pacote principal (linha 0.3.x): mesmo nome e ícone do app de sempre, sem selo. Só os textos
+     das boas-vindas que mudam de verdade: aqui os mods vêm do site, não da Play. -->
+<resources>
+    <string name="bv2_item1">Os mods vêm do site do CRICRI BR: a lista é conferida por assinatura e mod novo chega sem precisar atualizar o app.</string>
+    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. O app também baixa a lista de mods e os mods do site (sem dados seus).</string>
+</resources>

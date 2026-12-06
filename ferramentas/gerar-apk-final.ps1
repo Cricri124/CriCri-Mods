@@ -50,8 +50,8 @@ $env:KEYSTORE_PASSWORD = $senha
 $env:KEY_PASSWORD = $senha
 Push-Location $raiz
 try {
-  $tarefas = @(":fusionApp:assembleRelease")
-  if ($ComAab) { $tarefas += ":fusionApp:bundleRelease" }
+  $tarefas = @(":fusionApp:assembleSiteRelease")
+  if ($ComAab) { $tarefas += ":fusionApp:bundleSiteRelease" }
   & .\gradlew.bat @tarefas "-PcricriSourceUrl=$Codigo" "-PcricriPermitirDownloads=true" --console=plain
   if ($LASTEXITCODE -ne 0) { throw "o build falhou (codigo $LASTEXITCODE)" }
 } finally {
@@ -66,11 +66,11 @@ $versao = [regex]::Match($gradle, 'versionName\s*=\s*"([^"]+)"').Groups[1].Value
 $destino = Join-Path $Saida "CriCri-Mods-$versao"
 New-Item -ItemType Directory -Force $destino | Out-Null
 
-$apk = Get-ChildItem (Join-Path $raiz "fusionApp\build\outputs\apk\release\*.apk") | Select-Object -First 1
+$apk = Get-ChildItem (Join-Path $raiz "fusionApp\build\outputs\apk\site\release\*.apk") | Select-Object -First 1
 if (-not $apk) { throw "o build terminou mas nao achei o .apk de release" }
 Copy-Item $apk.FullName (Join-Path $destino "CriCri-Mods-$versao.apk") -Force
 if ($ComAab) {
-  $aab = Get-ChildItem (Join-Path $raiz "fusionApp\build\outputs\bundle\release\*.aab") | Select-Object -First 1
+  $aab = Get-ChildItem (Join-Path $raiz "fusionApp\build\outputs\bundle\siteRelease\*.aab") | Select-Object -First 1
   if (-not $aab) { throw "nao achei o .aab de release" }
   Copy-Item $aab.FullName (Join-Path $destino "CriCri-Mods-$versao.aab") -Force
 }

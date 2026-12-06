@@ -16,7 +16,7 @@ $raiz = Split-Path -Parent $PSScriptRoot
 $pacote = "br.com.cricribr.mods"
 $adb = Join-Path $Sdk "platform-tools\adb.exe"
 if (-not (Test-Path -LiteralPath $adb)) { throw "nao achei o adb em $adb" }
-if (-not $Apk) { $Apk = Join-Path $raiz "fusionApp\build\outputs\apk\debug\fusionApp-debug.apk" }
+if (-not $Apk) { $Apk = Join-Path $raiz "fusionApp\build\outputs\apk\site\debug\fusionApp-site-debug.apk" }
 if (-not (Test-Path -LiteralPath $Apk)) { throw "nao achei o APK $Apk" }
 
 $aparelhos = @(& $adb devices | Select-String "\tdevice$")

@@ -21,9 +21,9 @@ fi
 
 # Falhe antes de produzir o APK se um teste quebrar. Não aciona tarefa release.
 mkdir -p fusionApp/build
-bash ./gradlew --no-daemon --stacktrace :fusionApp:testDebugUnitTest :fusionApp:assembleDebug 2>&1 | tee fusionApp/build/compilacao-debug.log
+bash ./gradlew --no-daemon --stacktrace :fusionApp:testSiteDebugUnitTest :fusionApp:assembleSiteDebug 2>&1 | tee fusionApp/build/compilacao-debug.log
 
 printf '%s\n' \
-    'APK debug: fusionApp/build/outputs/apk/debug/' \
-    'Relatório dos testes: fusionApp/build/reports/tests/testDebugUnitTest/index.html' \
+    'APK debug: fusionApp/build/outputs/apk/site/debug/' \
+    'Relatório dos testes: fusionApp/build/reports/tests/testSiteDebugUnitTest/index.html' \
     'Imagens dos testes de tela: fusionApp/build/telas/'

@@ -77,3 +77,36 @@ Saídas esperadas após uma execução bem-sucedida:
 Os testes do preparo do APK podem ser executados separadamente com `node --test ferramentas/apk-do-catalogo.test.js`. Usam arquivos falsos em `build/testes-apk-catalogo/`, sem acessar chaves, assinar ou publicar. Os testes Android usam o `CatalogoDeTeste` existente, com material descartável criado em memória durante o teste.
 
 Nesta entrega, só as verificações estáticas e os testes isolados em Node foram executados. Compilação Android, testes Gradle/Robolectric, inspeção das capturas, medição contra a 0.3.5 e instalação em celular continuam para a pessoa responsável por rodar a build.
+
+## Canal BETA (06/12/2026)
+
+Decisão do CriCri: Play Store com o estável e um APK beta no site para mods rápidos. O beta é um **segundo catálogo assinado**, com a
+mesma chave (só o PC dele tem), em `https://cricribr.com.br/mods/beta/` (`catalogo.json` + `.sig` + DLLs + o APK beta). Nada de chave,
+rota ou servidor novo: o site serve a pasta como serve a `/mods/`.
+
+- **Quem não mexe fica no estável.** O canal padrão e se dá para trocar vêm de `res/values/canal.xml` (`cricri_canal_padrao`,
+  `cricri_canal_trocavel`). Cada sabor do build pode sobrescrever (o da Play Store, por exemplo, com `cricri_canal_trocavel=false`).
+- **Onde troca:** fim da aba Mods, bloco "Canal de atualização" (`tools/TelaDoCanal`), sempre com uma confirmação que explica o que
+  muda. Fotos: `fusionApp/build/telas/canal-*.png` (gera o `TelaDoCanalTest`).
+- **Proteção:** o catálogo beta tem `"canal":"beta"` dentro da parte assinada. O app recusa um catálogo de outro canal (o estável sem o
+  campo é o estável): ninguém serve o beta no endereço do estável, nem o contrário. Valem as regras de sempre (número que só sobe, sha256
+  de cada DLL, nomes simples, só https).
+- **Pasta e número próprios:** `files/mods-remotos-beta` e as preferências `cricri_mods_remotos_beta`. O estável continua em
+  `files/mods-remotos` (nada a migrar). O número do beta não barra o do estável quando a pessoa volta.
+- **Até o catálogo beta descer, valem os mods do estável.** Os DLLs são procurados primeiro na pasta do beta e depois na do estável, e
+  o sha256 assinado decide.
+- **APK beta:** o campo `app` do catálogo beta (`url` em `/mods/beta/…apk`, versão `0.3.x-betaN`). Só aparece para quem está no beta.
+  Voltar para o estável devolve os mods na hora. O app beta fica até sair um estável com `versionCode` maior (o Android não volta versão).
+
+Montar o beta (local; subir a pasta é com a sessão do servidor e o "pode" dele):
+
+```bash
+node ferramentas/publicar-mods.js --canal beta --origem <pasta com mods.json + DLLs beta>
+node ferramentas/publicar-mods.js --canal beta --apk <app-beta.apk> --apk-versao 0.3.8-beta1 --apk-codigo 12
+```
+
+A saída padrão do beta é `~/CriCri-Mods-publicar/mods/beta`, dentro da pasta do estável, então sobe junto com ela. As notícias são as
+mesmas do estável. A pasta de um canal recusa o catálogo do outro.
+
+Testes: `CanalDoAppTest` (6), `TelaDoCanalTest` (1, com fotos) e `node --test ferramentas/*.test.js` (11, sendo 3 do beta). O
+`CanalDoAppTest` confere um catálogo beta assinado pela ferramenta Node (com uma chave de teste) no Java do app.

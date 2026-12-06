@@ -72,3 +72,11 @@ APK 0.3.7 (SHA-256 DF:22:56:E7:…:19:F1), sem tocar no keystore.
 - **Chave de TESTE** (gerada por esta sessão, não é a dele): `C:\Users\chris\CriCri-PlayStore-teste\` (`upload-TESTE.jks` +
   `assinatura-TESTE.properties`, senha pública de propósito). Só prova que o AAB/APK de release monta e assina.
 - Na Play: a chave de UPLOAD é uma chave nova dele (keytool), separada da chave de assinatura do app (a do site, via PEPK, opção A).
+
+## 4º sabor: `site` (06/12, depois do merge do canal BETA da sessão do link)
+
+O APK do site no pacote principal (`br.com.cricribr.mods`, linha 0.3.x) continua existindo até a Play assumir o pacote (passo 4 acima),
+e é nele que a sessão do link trabalha. Por isso há o sabor **site**: igual ao app de antes dos sabores (versionCode/versionName do
+`defaultConfig`, hoje 11 / 0.3.7; catálogo `app`; canal Estável/Beta trocável; baixa as peças da Unity). `gerar-apk-final.ps1`
+(`assembleSiteRelease`), `compilar-debug.sh` (`testSiteDebugUnitTest assembleSiteDebug`) e `testar-no-celular.ps1`
+(`apk\site\debug\fusionApp-site-debug.apk`) montam esse sabor. Stable/beta/dev usam `-PcricriVersao` (0.4.0 → 40000).

@@ -32,3 +32,14 @@ mais rápido".
 ## Ciclo de um mod
 
 `desenvolve → Dev (.teste, cabo) → Beta (site, catálogo) → 3–7 dias estável → embutido no Stable → teste interno da Play → produção`
+
+## Junção com o canal BETA da sessão do link (06/12, merge de 04aa41e)
+
+- A sessão do link criou o canal BETA dentro do app: catálogo assinado separado em `<MODS_URL>beta/` com `"canal":"beta"` dentro da
+  parte assinada (o app recusa catálogo de outro canal), escolha de canal na aba Mods (`res/values/canal.xml`).
+- Os sabores usam isso por recurso: **stable** fica no Estável sem poder trocar (`src/stable/res/values/canal.xml`, mais
+  `cricri_mods_do_site=false` e `cricri_atualizacao_pelo_site=false`, que a sessão do link liga no código dela); **beta**
+  (`br.com.cricribr.mods.beta`) fica sempre no catálogo beta sem trocar; **dev** (`.teste`) usa o padrão do app.
+- Oferta de APK no catálogo beta: o campo `app` é o do pacote principal (0.3.x-betaN, desenho do link); o pacote `.beta` lê `app_beta`.
+- **Pendente:** a ferramenta de publicar (`ferramentas/publicar-mods.js`, versão do link) ainda não escreve `app_beta`/`app_teste`.
+  O meu `--apk-campo` saiu no merge para não brigar com a versão deles; combinar com a sessão do link quem acrescenta.

@@ -578,6 +578,32 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:id="@+id/mods_list" />
+                <!-- (06/12) canal de atualização: Estável / Beta (tools/TelaDoCanal) -->
+                <LinearLayout
+                    android:id="@+id/mods_canal_bloco"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/canal_titulo"
+                        style="@style/CriCri.Text.Section" />
+                    <TextView
+                        android:id="@+id/mods_canal_texto"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/canal_estavel_texto"
+                        style="@style/CriCri.Text.Support" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/mods_canal_botao"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/canal_ir_beta"
+                        style="@style/CriCri.Button.Secondary"
+                        android:textAllCaps="false" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

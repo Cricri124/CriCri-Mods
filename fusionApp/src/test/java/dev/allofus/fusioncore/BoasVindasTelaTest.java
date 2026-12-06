@@ -61,8 +61,8 @@ public class BoasVindasTelaTest {
         assertEquals(0, a.passoAtual());
         assertEquals(a.getString(R.string.bv1_titulo), texto(a, R.id.bv_titulo));
         assertEquals(View.VISIBLE, a.findViewById(R.id.bv_aviso).getVisibility());
-        // o selo do canal: nenhum na loja; BETA / TESTE fora dela
-        assertEquals("stable".equals(canal) ? View.GONE : View.VISIBLE, a.findViewById(R.id.bv_canal).getVisibility());
+        // o selo do canal: nenhum na loja nem no APK do site de sempre; BETA / TESTE nos outros
+        assertEquals("stable".equals(canal) || "site".equals(canal) ? View.GONE : View.VISIBLE, a.findViewById(R.id.bv_canal).getVisibility());
         foto(a, "boas-vindas-" + canal + "-1");
 
         a.findViewById(R.id.bv_proximo).performClick();
