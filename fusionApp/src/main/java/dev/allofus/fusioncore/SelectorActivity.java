@@ -335,6 +335,7 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.play_button).setOnClickListener(v -> jogar());
         findViewById(R.id.install_game_button).setOnClickListener(v -> openGameStorePage());
         findViewById(R.id.about_button).setOnClickListener(v -> showAbout());
+        findViewById(R.id.avisos_button).setOnClickListener(v -> abrirCentralDeAvisos());
         findViewById(R.id.about_link).setOnClickListener(v -> showAbout());
         findViewById(R.id.tutorial_link).setOnClickListener(v -> mostrarGuia());
         findViewById(R.id.conta_entrar).setOnClickListener(v -> entrar());
@@ -345,6 +346,7 @@ public class SelectorActivity extends AppCompatActivity {
         lancandoAgora = jogarSePedido(getIntent());
         if (filaSePedida(getIntent())) lancandoAgora = true;
         if (linkSePedido(getIntent())) lancandoAgora = true;
+        if (avisosSePedidos(getIntent())) lancandoAgora = true;
     }
 
     // true while this screen was opened only to launch the game ("Jogar com mods"): no guide over it then
@@ -357,6 +359,7 @@ public class SelectorActivity extends AppCompatActivity {
         jogarSePedido(intent);
         filaSePedida(intent);
         linkSePedido(intent);
+        avisosSePedidos(intent);
         if (intent.getBooleanExtra(EXTRA_ABA_CONTA, false)) {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
             intent.removeExtra(EXTRA_ABA_CONTA);
@@ -548,6 +551,9 @@ public class SelectorActivity extends AppCompatActivity {
     // everything in place, or once the last item turns ✓ on the way back from the browser, it enters by itself and opens the game. ----
 
     public static final String EXTRA_LINK_DA_FILA = "dev.allofus.fusioncore.LINK_DA_FILA";
+    /** (06/12) The Android notice of the notification center: opens the center sheet. */
+    public static final String EXTRA_ABRIR_AVISOS = "dev.allofus.fusioncore.ABRIR_AVISOS";
+    public static final String EXTRA_ABRIR_SABADO = "dev.allofus.fusioncore.ABRIR_SABADO";
     private static final String MOD_SERVIDOR = "br.com.cricribr.servidor";
     private static final long ESPERA_DO_AUTOMATICO_MS = 1200;
     private com.google.android.material.bottomsheet.BottomSheetDialog folhaDoLink;
@@ -567,13 +573,21 @@ public class SelectorActivity extends AppCompatActivity {
         return true;
     }
 
+    // A tap on a step of the sheet is the person's own choice for this link: from then on it enters by itself once everything is ✓.
+    private void permitirAutomaticoPeloToque() {
+        if (codigoDoLink == null) return;
+        dev.allofus.fusioncore.tools.LinkDaFila.permitirAutomatico(this, codigoDoLink);
+        automaticoDoLink = true;
+    }
+
     private void abrirPassoAPasso(String codigo) {
         boolean outro = !codigo.equals(codigoDoLink);
         codigoDoLink = codigo;
         if (outro) infoDoLink = null;
-        automaticoDoLink = true;
         entrandoPeloLink = false;
         dev.allofus.fusioncore.tools.LinkDaFila.guardar(this, codigo);
+        // (06/12, security) only a verified App Link, or a tap on a step of this sheet, enters by itself; the rest waits for ENTRAR
+        automaticoDoLink = dev.allofus.fusioncore.tools.LinkDaFila.automaticoPermitido(this, codigo);
         if (folhaDoLink == null || !folhaDoLink.isShowing()) {
             com.google.android.material.bottomsheet.BottomSheetDialog folha = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
             folha.setContentView(R.layout.sheet_link_da_fila);
@@ -671,7 +685,8 @@ public class SelectorActivity extends AppCompatActivity {
                 : info.naoVale() ? R.string.link_fila_sub_nao_vale
                 : info.euDono ? R.string.link_fila_sub_dono
                 : info.euNaFila && pronto ? R.string.link_fila_sub_ja_esta
-                : pronto ? R.string.link_fila_sub_pronto
+                : pronto && dev.allofus.fusioncore.tools.LinkDaFila.automaticoPermitido(this, codigoDoLink) ? R.string.link_fila_sub_pronto
+                : pronto ? R.string.link_fila_sub_pronto_toque
                 : R.string.link_fila_sub_falta);
 
         lista.removeAllViews();
@@ -786,7 +801,10 @@ public class SelectorActivity extends AppCompatActivity {
                     && info != null && !info.naoVale());
         botao.setVisibility(comBotao ? View.VISIBLE : View.GONE);
         botao.setText(botaoRes);
-        botao.setOnClickListener(v -> acao.run());
+        botao.setOnClickListener(v -> {
+            permitirAutomaticoPeloToque();
+            acao.run();
+        });
     }
 
     private void entrarPeloLink() {
@@ -854,6 +872,7 @@ public class SelectorActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        atualizarSino(false);
         // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
         dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
         if (android.os.Build.VERSION.SDK_INT >= 33 && ChaveBr.temChave(this)
@@ -1414,6 +1433,68 @@ public class SelectorActivity extends AppCompatActivity {
         if (telaLigando == null) return;
         ((android.view.ViewGroup) telaLigando.getParent()).removeView(telaLigando);
         telaLigando = null;
+    }
+
+    // ---- (06/12, ele: "tbm tava precisando de uma central de notificaçoes do cricrimods") The notification center: the bell in the
+    // header with the count of new notices, and the sheet (tools/TelaDaCentral) that reads the server's /api/mod/avisos. ----
+
+    private static final long SINO_INTERVALO_MS = 60_000L;
+    private long sinoOlhadoEm;
+    private dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura ultimaDoSino;
+
+    private void abrirCentralDeAvisos() {
+        dev.allofus.fusioncore.tools.CentralDeAvisos.fecharNoAndroid(this);
+        dev.allofus.fusioncore.tools.TelaDaCentral.abrir(this, this::abrirDestinoDoAviso, () -> atualizarSino(true));
+    }
+
+    private boolean avisosSePedidos(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_ABRIR_SABADO, false)) {
+            // (06/12) the Sábado CriCri notice: straight to its sheet
+            intent.removeExtra(EXTRA_ABRIR_SABADO);
+            dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
+            return true;
+        }
+        if (intent == null || !intent.getBooleanExtra(EXTRA_ABRIR_AVISOS, false)) return false;
+        intent.removeExtra(EXTRA_ABRIR_AVISOS);
+        abrirCentralDeAvisos();
+        return true;
+    }
+
+    private void abrirDestinoDoAviso(String destino) {
+        if (dev.allofus.fusioncore.tools.CentralDeAvisos.NO_APP_CONTA.equals(destino)) {
+            ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
+        } else if (dev.allofus.fusioncore.tools.TelaDaCentral.SABADO.equals(destino)) {
+            dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
+        } else if (dev.allofus.fusioncore.tools.TelaDoSabado.ABRIR_O_JOGO.equals(destino)) {
+            if (findGame() != null) jogar();
+        } else if (destino.startsWith("/") && !destino.startsWith("//")) {
+            abrirNoNavegador(BuildConfig.SITE_URL + destino);
+        }
+    }
+
+    /** The bell's count: asks the server at most once a minute (or right away after the sheet changed what was read). */
+    private void atualizarSino(boolean soContar) {
+        if (soContar || System.currentTimeMillis() - sinoOlhadoEm < SINO_INTERVALO_MS || !ChaveBr.temChave(this)) {
+            desenharSino();
+            return;
+        }
+        sinoOlhadoEm = System.currentTimeMillis();
+        dev.allofus.fusioncore.tools.CentralDeAvisos.buscar(this, l -> {
+            if (l.ok() || l.semConta()) ultimaDoSino = l;
+            if (!isFinishing()) desenharSino();
+        });
+    }
+
+    private void desenharSino() {
+        TextView contagem = findViewById(R.id.avisos_contagem);
+        View sino = findViewById(R.id.avisos_button);
+        if (contagem == null || sino == null) return;
+        dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura l = ultimaDoSino;
+        int novos = l == null || !l.ok() || !ChaveBr.temChave(this) ? 0
+                : dev.allofus.fusioncore.tools.CentralDeAvisos.naoLidas(this, l.avisos);
+        contagem.setText(novos > 9 ? "9+" : String.valueOf(novos));
+        contagem.setVisibility(novos > 0 ? View.VISIBLE : View.GONE);
+        sino.setContentDescription(novos > 0 ? getString(R.string.avisos_sino_novos, novos) : getString(R.string.avisos_sino));
     }
 
     private void abrirNoNavegador(String url) {

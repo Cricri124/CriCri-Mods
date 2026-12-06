@@ -5,13 +5,18 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
+
+import androidx.test.core.app.ApplicationProvider;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
 
 import java.util.List;
@@ -134,6 +139,56 @@ public class LinkDaFilaTest {
         assertEquals(PassosDaFila.Situacao.FALTA, achar(passos, PassosDaFila.Id.FILA).situacao);
         assertEquals(PassosDaFila.Situacao.CONFERINDO, achar(passos, PassosDaFila.Id.TWITCH).situacao);
         assertFalse(PassosDaFila.pronto(e));
+    }
+
+    // ---- (06/12, achado da segurança) só o App Link verificado ou um toque na folha entra sozinho ----
+
+    @Test
+    public void oEsquemaProprioEOLinkSemVerificarNuncaSaoConfiaveis() {
+        Context c = ApplicationProvider.getApplicationContext();
+        assertFalse(LinkDaFila.linkVerificado(c, Uri.parse("cricrimods://fila/" + CODIGO)));
+        assertFalse(LinkDaFila.linkVerificado(c, Uri.parse("https://" + LinkDaFila.hostDoSite() + ":22034/f/" + CODIGO)));
+        assertFalse(LinkDaFila.linkVerificado(c, Uri.parse("https://outro.site/f/" + CODIGO)));
+        assertFalse(LinkDaFila.linkVerificado(c, Uri.parse("http://" + LinkDaFila.hostDoSite() + "/f/" + CODIGO)));
+        assertFalse(LinkDaFila.linkVerificado(c, null));
+        // o https certo, mas o Android não verificou o site para este app (aqui, no teste): também pede o toque
+        assertFalse(LinkDaFila.linkVerificado(c, Uri.parse("https://" + LinkDaFila.hostDoSite() + "/f/" + CODIGO)));
+    }
+
+    @Test
+    public void aPermissaoDeEntrarSozinhoEDoLinkGuardadoESoDele() {
+        Context c = ApplicationProvider.getApplicationContext();
+        LinkDaFila.esquecer(c);
+        LinkDaFila.guardar(c, CODIGO);
+        assertFalse(LinkDaFila.automaticoPermitido(c, CODIGO));
+        LinkDaFila.permitirAutomatico(c, CODIGO);
+        assertTrue(LinkDaFila.automaticoPermitido(c, CODIGO));
+        LinkDaFila.guardar(c, CODIGO);   // voltar do navegador com o mesmo link mantém
+        assertTrue(LinkDaFila.automaticoPermitido(c, CODIGO));
+        assertFalse(LinkDaFila.automaticoPermitido(c, "zz9yy8xx"));
+        LinkDaFila.guardar(c, "zz9yy8xx");   // outro link não herda
+        assertFalse(LinkDaFila.automaticoPermitido(c, "zz9yy8xx"));
+        LinkDaFila.guardar(c, CODIGO);
+        assertFalse(LinkDaFila.automaticoPermitido(c, CODIGO));
+        LinkDaFila.permitirAutomatico(c, CODIGO);
+        LinkDaFila.esquecer(c);              // "Agora não"
+        assertFalse(LinkDaFila.automaticoPermitido(c, CODIGO));
+        LinkDaFila.permitirAutomatico(c, "não é código");
+        assertFalse(LinkDaFila.automaticoPermitido(c, "não é código"));
+    }
+
+    @Test
+    public void oLinkDoEsquemaProprioAbreAFolhaSemPermitirEntrarSozinho() {
+        Context c = ApplicationProvider.getApplicationContext();
+        LinkDaFila.esquecer(c);
+        Intent link = new Intent(Intent.ACTION_VIEW, Uri.parse("cricrimods://fila/" + CODIGO));
+        dev.allofus.fusioncore.LinkDaFilaActivity a =
+                Robolectric.buildActivity(dev.allofus.fusioncore.LinkDaFilaActivity.class, link).create().get();
+        Intent proxima = ((org.robolectric.shadows.ShadowActivity) org.robolectric.shadow.api.Shadow.extract(a)).getNextStartedActivity();
+        assertEquals(dev.allofus.fusioncore.SelectorActivity.class.getName(), proxima.getComponent().getClassName());
+        assertEquals(CODIGO, proxima.getStringExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_LINK_DA_FILA));
+        assertEquals(CODIGO, LinkDaFila.guardado(c));
+        assertFalse(LinkDaFila.automaticoPermitido(c, CODIGO));
     }
 
     private static PassosDaFila.Passo achar(List<PassosDaFila.Passo> passos, PassosDaFila.Id id) {

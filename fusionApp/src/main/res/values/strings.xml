@@ -341,6 +341,11 @@
     <string name="link_fila_titulo_sem_nick">Fila da live</string>
     <string name="link_fila_sub_conferindo">Conferindo o que falta…</string>
     <string name="link_fila_sub_falta">Falta pouco. Toque no botão de cada passo: quando tudo ficar ✓, você entra na fila e o jogo abre sozinho.</string>
+    <string name="link_fila_sub_pronto_toque">Tudo certo! Toque em Entrar na fila e jogar. Quando chegar a sua vez, o jogo leva você para a sala.</string>
+    <string name="link_fila_confirmar_titulo">Entrar na fila da live de %1$s?</string>
+    <string name="link_fila_confirmar_texto">Você entra com a sua conta do CRICRI BR, e quem é dono da fila vê o seu nick.</string>
+    <string name="link_fila_confirmar_entrar">Entrar na fila</string>
+    <string name="link_fila_confirmar_nao">Agora não</string>
     <string name="link_fila_sub_pronto">Tudo certo! Você entra na fila e o jogo abre. Quando chegar a sua vez, o jogo leva você para a sala.</string>
     <string name="link_fila_sub_ja_esta">Você já está nessa fila. Abra o jogo e espere a sua vez.</string>
     <string name="link_fila_sub_dono">Esse é o link da SUA fila. Mande no chat da live: quem abrir entra na fila por ele.</string>

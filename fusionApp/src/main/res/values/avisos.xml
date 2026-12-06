@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12) A central de notificações do CriCri Mods (tools/CentralDeAvisos, tools/TelaDaCentral). -->
+<resources>
+    <string name="avisos_sino">Avisos</string>
+    <string name="avisos_sino_novos">Avisos: %1$d novos</string>
+    <string name="avisos_titulo">Avisos</string>
+    <string name="avisos_marcar_todas">Marcar como lidas</string>
+    <string name="avisos_buscando">Procurando os seus avisos…</string>
+    <string name="avisos_sem_conta">Ligue a sua conta do CRICRI BR para ver aqui os avisos dela: suporte, denúncias, amigos e o que a equipe mandar.</string>
+    <string name="avisos_ligar_conta">Ligar a conta</string>
+    <string name="avisos_sem_rede">Sem resposta do CRICRI BR agora.</string>
+    <string name="avisos_tentar_de_novo">Tentar de novo</string>
+    <string name="avisos_guardados">Sem internet: estes são os avisos da última vez.</string>
+    <string name="avisos_nenhum">Nenhum aviso nos últimos 7 dias.</string>
+    <string name="avisos_tudo_lido">Tudo lido. Aqui ficam os avisos dos últimos 7 dias.</string>
+    <plurals name="avisos_novos">
+        <item quantity="one">1 aviso novo</item>
+        <item quantity="other">%d avisos novos</item>
+    </plurals>
+    <string name="avisos_filtro_todos">Todos</string>
+    <string name="avisos_particular_escondido">Aviso particular escondido (modo gravação). Toque para mostrar.</string>
+    <string name="avisos_novo_leitor">Novo.</string>
+    <string name="avisos_tipos_titulo">Quais avisos chegam</string>
+    <string name="avisos_tipos_sub">É a mesma escolha do site: o que você desligar aqui também não chega no chat do jogo.</string>
+    <string name="avisos_no_celular">Avisar também na barra do celular (sem mostrar o que é particular)</string>
+    <string name="avisos_tipo_sempre">%1$s (sempre ligado)</string>
+    <string name="avisos_muitas_mudancas">Muitas mudanças seguidas. Espere um pouco e tente de novo.</string>
+    <string name="avisos_nao_mudou">Não deu para mudar agora. Tente de novo.</string>
+</resources>

@@ -65,7 +65,7 @@ public class BoasVindasActivity extends AppCompatActivity {
         return true;
     }
 
-    static void marcarAceito(Context context) {
+    public static void marcarAceito(Context context) {
         context.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(CHAVE, VERSAO).apply();
     }
 

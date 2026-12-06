@@ -107,6 +107,9 @@ public final class ChaveBr {
     public static void apagar(Context context) {
         //noinspection ResultOfMethodCallIgnored
         arquivo(context).delete();
+        // (06/12) the notification center keeps the account's last notices (private texts included): they leave with the key
+        CentralDeAvisos.esquecer(context);
+        SabadoDoApp.esquecer(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);

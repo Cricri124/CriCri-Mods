@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12) O Sábado CriCri no app (tools/SabadoDoApp + tools/TelaDoSabado). -->
+<resources>
+    <string name="sabado_titulo">Sábado CriCri</string>
+    <string name="sabado_buscando">Buscando o Sábado CriCri…</string>
+    <string name="sabado_sem_rede">Não deu para falar com o CRICRI BR agora.</string>
+    <string name="sabado_sem_conta">Ligue a conta do CRICRI BR para ver o Sábado CriCri e a sua parte.</string>
+    <string name="sabado_nada">Nenhum Sábado CriCri marcado agora. O próximo aparece aqui uns dias antes.</string>
+    <string name="sabado_ao_vivo">AO VIVO</string>
+    <string name="sabado_ensaio">ENSAIO DA EQUIPE</string>
+    <string name="sabado_proximo">PRÓXIMO SÁBADO</string>
+    <string name="sabado_terminado">ÚLTIMO SÁBADO</string>
+    <string name="sabado_comeca_em">Começa em %1$s</string>
+    <string name="sabado_acaba_em">Acaba em %1$s</string>
+    <string name="sabado_meta">%1$s de %2$s (%3$d%%) · %4$d jogando</string>
+    <string name="sabado_objetivo">Meta da comunidade: %1$s</string>
+    <string name="sabado_sua_parte">A sua parte</string>
+    <string name="sabado_sua_parte_texto">%1$d de %2$d partidas válidas</string>
+    <string name="sabado_cumpriu">Você já cumpriu: a recompensa sai depois do fim.</string>
+    <string name="sabado_recompensas">Recompensas</string>
+    <string name="sabado_so_com_meta">%1$s (se a meta for batida)</string>
+    <string name="sabado_como_participar">Como participar</string>
+    <string name="sabado_precisa_mod">Esse precisa do CriCri Mods no jogo.</string>
+    <string name="sabado_regras">Regras</string>
+    <string name="sabado_participar">PARTICIPAR</string>
+    <string name="sabado_participando">Procurando uma sala do evento…</string>
+    <string name="sabado_ja_esta">A sala em que você está já conta para o Sábado. É só jogar até o fim.</string>
+    <string name="sabado_gravacao">Com o modo gravação ligado o código da sala não aparece, para não vazar na gravação.</string>
+    <string name="sabado_sem_evento">O Sábado CriCri não está ao vivo agora.</string>
+    <string name="sabado_sem_sala">Nenhuma sala do evento com vaga agora.</string>
+    <string name="sabado_participar_sem_rede">Não deu para pedir a sala agora. Tente de novo.</string>
+    <string name="sabado_sala_titulo">Sala do Sábado: %1$s</string>
+    <string name="sabado_sala_texto">No jogo, vá em Online e cole o código no campo do código da sala.</string>
+    <string name="sabado_copiar_e_jogar">Copiar e abrir o jogo</string>
+    <string name="sabado_copiar">Copiar o código</string>
+    <string name="sabado_copiado">Código copiado. Volte ao jogo e cole.</string>
+    <string name="sabado_fechar">Fechar</string>
+    <string name="sabado_resumo_meta_batida">A comunidade bateu a meta: %1$s de %2$s.</string>
+    <string name="sabado_resumo_meta_nao">A comunidade chegou a %1$s de %2$s.</string>
+    <string name="sabado_resumo_numeros">%1$d pessoas jogaram %2$d partidas.</string>
+    <string name="sabado_voce_ganhou">Você ganhou</string>
+    <string name="sabado_nao_ganhou">Dessa vez você não ganhou recompensa.</string>
+    <string name="sabado_cartao_ao_vivo">Ao vivo agora · toque para participar</string>
+    <string name="sabado_cartao_ganhou">Você ganhou: %1$s</string>
+    <string name="sabado_cartao_resumo">Terminou · veja como foi</string>
+</resources>
