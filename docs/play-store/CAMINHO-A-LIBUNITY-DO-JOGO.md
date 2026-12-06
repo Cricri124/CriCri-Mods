@@ -69,9 +69,9 @@ DLL pela ferramenta `refs` + IL: as APIs ausentes do 12.1 só são citadas dentr
 | Mod | Versão | Commit (ramo) | sha256 do DLL |
 |---|---|---|---|
 | Otimização | 1.0.0 | 9b0378c (feat/otimizacao-1.0) | 7129380e…a7eb |
-| Replay | 1.9.0 | 205fd0f (feat/replay-stable-12-1, cricriqol) | ae1041cd…0afa |
+| Replay | 1.9.0 | 78e393a (feat/replay-mods-gravados: 205fd0f + sinal cricri.replay.tocando em todos os builds) | af8985c1…ba98 |
 | Servidor | 0.5.1 (build PÚBLICO, AMIGOS_PUBLICO) | 7fb3ebf (feat/verificar-no-jogo-sobre-ui; antes e9d202c/c26f28f1) | a516a7ff…4653 |
-| Among Arms | 0.3.1 | 6a94366 (feat/among-arms, cricriqol; antes bf51a13/8350a3e9) | 831e35ba…0439 |
+| Among Arms | 0.3.2 | c8e17c4 (feat/among-arms, cricriqol; v7.3: aba só no CRICRI BR + nenhum braço com o Replay tocando) | 9efee021…bf44 |
 | Login | 0.2.1 | (sem mudança) | 8e922e77…2718 |
 
 Prova conjunta no emulador (APK stable deste ramo, jogo 2026.12.1): `Installed` com as versões novas; `Loading` dos 5 sem
@@ -103,3 +103,6 @@ Among Us = decisão dele). Fica para o celular de teste quando ele destravar.
 - Prova no emulador (stable com Servidor a516a7ff + Arms 831e35ba): os 5 carregam, Chainloader startup complete, nenhum erro dos mods,
   sha de cada DLL no aparelho = o entregue (evidencias/regiao-v3-*). Testes: stable 224/0, site 224/0.
 - Não provado no emulador: sala oficial (o jogo não sai da 1ª tela lá). Fica para o celular dele.
+- v4 (Arms v7.3 c8e17c4 / 9efee021 0.3.2 + Replay 78e393a / af8985c1): o Arms tira os braços enquanto o Replay publica
+  cricri.replay.tocando, e só o 78e393a publica isso no build do celular. refs no 12.1: Arms as mesmas 4, Replay os mesmos 14,
+  todas no Compat. Testes: stable 224/0, site 224/0.
