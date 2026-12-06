@@ -383,7 +383,7 @@ public class PessoaUsandoTest {
         assertTrue(lista.getChildCount() >= 4);
         View replay = lista.getChildAt(0);
         assertEquals("CriCri Replay", ((TextView) replay.findViewById(R.id.mod_name)).getText().toString());
-        assertEquals("CriCri · v1.8.2", ((TextView) replay.findViewById(R.id.mod_autor)).getText().toString());
+        assertEquals("CriCri · v1.9.0", ((TextView) replay.findViewById(R.id.mod_autor)).getText().toString());
         linha(lista, "Servidor CRICRI BR");
         // the ones that are part of the app: no switch, "Sempre ligado"
         View otimizacao = linha(lista, "Otimização");
@@ -396,10 +396,10 @@ public class PessoaUsandoTest {
         Dialog folha = tela.ultimaFolha;
         assertNotNull(folha);
         assertTrue(folha.isShowing());
-        assertEquals("por CriCri · versão 1.8.2", ((TextView) folha.findViewById(R.id.sheet_autor)).getText().toString());
+        assertEquals("por CriCri · versão 1.9.0", ((TextView) folha.findViewById(R.id.sheet_autor)).getText().toString());
         assertTrue(((LinearLayout) folha.findViewById(R.id.sheet_itens)).getChildCount() >= 3);
         assertTrue(temTexto(folha.getWindow().getDecorView(), "Replays"));
-        assertTrue(temTexto(folha.getWindow().getDecorView(), "Conferido no Among Us 2026.11.3"));
+        assertTrue(temTexto(folha.getWindow().getDecorView(), "Conferido no Among Us 2026.12.1"));
         foto(folha.findViewById(R.id.sheet_nome).getRootView(), "detalhes-replay");
 
         // the sheet's switch is the row's: off here = off in the list and in the line above JOGAR

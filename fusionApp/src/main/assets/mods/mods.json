@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.8.2",
+      "version": "1.9.0",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -19,16 +19,17 @@
       "where": "Menu principal do jogo → Replays",
       "enabledByDefault": true,
       "gameVersions": [
-        "2026.11.3"
+        "2026.11.3",
+        "2026.12.1"
       ],
-      "sha256": "cd7994ae3f47b7d715946429aacb760016bb3d91294c33d1dd704ea2c617afbe"
+      "sha256": "ae1041cd18331ce6338a182f56ed7bf1de936fdd095e85bf124e2376e4400afa"
     },
     {
       "id": "br.com.cricribr.servidor",
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.4.9",
+      "version": "0.5.1",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -43,14 +44,14 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "39e3fec0d8c1eb20284298eb2503c507d80440ddd29483d475c9570c9be8c167"
+      "sha256": "c26f28f12c17d8e3503021af00625d6adef7bc5db45d2f8793331c4bbd04044c"
     },
     {
       "id": "br.com.cricribr.otimizacao",
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "0.6.2",
+      "version": "1.0.0",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
@@ -67,7 +68,7 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "3497651446e95466dd7e895be796f5cfeb44ade3f72502911f7943dc4ee169bb"
+      "sha256": "7129380e9495a9d4353667b25dfc0d40a01b34796ae20bafbe10446ab69fa7eb"
     },
     {
       "id": "br.com.cricribr.conta",
@@ -93,7 +94,7 @@
       "id": "com.cricri.arms",
       "name": "Among Arms",
       "author": "CriCri",
-      "version": "0.2.3",
+      "version": "0.3.0",
       "file": "CriCriArms.dll",
       "description": "Braços com física nas salas do CriCri.",
       "details": [
@@ -105,9 +106,10 @@
       "where": "Na partida, nas salas do CriCri com Braços ligado",
       "enabledByDefault": true,
       "gameVersions": [
-        "2026.11.3"
+        "2026.11.3",
+        "2026.12.1"
       ],
-      "sha256": "750813c1a1690b0cd543a238f63b62c20598384147fb1a8d2093c9425a3bbb0c"
+      "sha256": "8350a3e941b1708bfd324e028f7c51454386daf2ea6ba54f73c9883dcc5a00fc"
     }
   ],
   "removidos": [

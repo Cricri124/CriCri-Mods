@@ -60,3 +60,30 @@ Ferramenta `refs` (scratchpad): 1.074 referências a `UnityEngine.*` nos 5 mods;
   da versão nova (erro de compilação = API que sumiu) e rodar a ferramenta `refs` antes de cada publicação.
 - **Próximo passo:** (1) consertar Otimização e Replay (os donos desses mods/ramos); (2) gerar o interop cru do jogo atual no PC e
   pôr a checagem `refs` no fluxo de publicar mods; (3) provar no celular de teste quando a coordenadora liberar o turno.
+
+## 6. Resultado: os 5 mods no stable (06/12 ~10:10)
+
+Cada dona consertou o seu mod no próprio ramo (APIs ausentes isoladas em métodos `Compat.*Cru` com NoInlining). Eu conferi cada
+DLL pela ferramenta `refs` + IL: as APIs ausentes do 12.1 só são citadas dentro desses métodos.
+
+| Mod | Versão | Commit (ramo) | sha256 do DLL |
+|---|---|---|---|
+| Otimização | 1.0.0 | 9b0378c (feat/otimizacao-1.0) | 7129380e…a7eb |
+| Replay | 1.9.0 | 205fd0f (feat/replay-stable-12-1, cricriqol) | ae1041cd…0afa |
+| Servidor | 0.5.1 (build PÚBLICO, AMIGOS_PUBLICO) | e9d202c (feat/verificar-no-jogo-sobre-ui) | c26f28f1…044c |
+| Among Arms | 0.3.0 | bf51a13 (feat/among-arms, cricriqol) | 8350a3e9…00fc |
+| Login | 0.2.1 | (sem mudança) | 8e922e77…2718 |
+
+Prova conjunta no emulador (APK stable deste ramo, jogo 2026.12.1): `Installed` com as versões novas; `Loading` dos 5 sem
+`Error loading`; `Chainloader startup complete`; nenhum erro/falha fatal dos mods; o sha256 de cada DLL **no aparelho** é igual
+ao da tabela (`evidencias/cinco-mods-sha-no-aparelho.txt`, log em `evidencias/cinco-mods-stable-12.1-emulador.log`).
+As linhas `[compat] ... essa parte fica desligada` são a Otimização desligando, de propósito, o que o jogo não tem.
+
+Testes de unidade: stable 224 / 0 falhas (47 pulados de propósito), site 224 / 0 falhas. Dois testes fixavam o Replay 1.8.2 e a
+versão conferida 2026.11.3: atualizados para 1.9.0 / 2026.12.1 (e o catálogo simulado do site passou a 1.9.1).
+
+AAB de TESTE (chave de teste, NÃO enviar): `build/play/CriCri-Mods-0.4.0-stable-TESTE-sem-codigo.aab`, sha256
+0ad2a1935f2fc9c6b48078f9f83864253d7d659d96ed8ccbeb9fa2260e401e76, jar verified, 16 KB ok, os 5 DLLs da tabela dentro.
+
+Não provado: partida, abrir um replay, Freeplay, sala do CRICRI BR — o jogo fica nas telas da 1ª abertura (termos/idade do
+Among Us = decisão dele). Fica para o celular de teste quando ele destravar.

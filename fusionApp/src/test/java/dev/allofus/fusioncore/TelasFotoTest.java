@@ -281,10 +281,10 @@ public class TelasFotoTest {
             site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(7), null, null);
             assertEquals("nada aceso antes de chegar versão nova", 0, selosAcesos(abrirApp()));
 
-            // catalog 8: Replay 1.9.0 with what came in it (sample sentences), Servidor 0.9.0 with only the day
-            byte[] dllReplay = "replay 1.9.0".getBytes(StandardCharsets.UTF_8);
+            // catalog 8: Replay 1.9.1 with what came in it (sample sentences), Servidor 0.9.0 with only the day
+            byte[] dllReplay = "replay 1.9.1".getBytes(StandardCharsets.UTF_8);
             byte[] dllServidor = "servidor 0.9.0".getBytes(StandardCharsets.UTF_8);
-            JSONObject replay = doApk("com.cricri.replay").put("version", "1.9.0").put("url", "CriCriReplay-1.9.0.dll")
+            JSONObject replay = doApk("com.cricri.replay").put("version", "1.9.1").put("url", "CriCriReplay-1.9.1.dll")
                     .put("sha256", sha256(dllReplay)).put("atualizado", String.format(java.util.Locale.ROOT, "%tF", java.util.Calendar.getInstance()))
                     .put("novidades", new org.json.JSONArray()
                             .put("Botão de pular a reunião enquanto assiste.")
@@ -292,7 +292,7 @@ public class TelasFotoTest {
                             .put("Partidas longas abrem mais rápido."));
             JSONObject servidor = doApk("br.com.cricribr.servidor").put("version", "0.9.0").put("url", "CriCriServidor-0.9.0.dll")
                     .put("sha256", sha256(dllServidor)).put("atualizado", "2026-11-08");
-            site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(8, replay, servidor), "CriCriReplay-1.9.0.dll", dllReplay);
+            site.guardar(ctx, dev.allofus.fusioncore.tools.CatalogoDeTeste.catalogo(8, replay, servidor), "CriCriReplay-1.9.1.dll", dllReplay);
             site.guardarDll(ctx, "CriCriServidor-0.9.0.dll", dllServidor);
 
             SelectorActivity tela = (SelectorActivity) abrirApp();
@@ -321,8 +321,8 @@ public class TelasFotoTest {
             assertTrue(folha.isShowing());
             assertEquals(View.VISIBLE, folha.findViewById(R.id.sheet_novidades).getVisibility());
             assertEquals("Atualizado hoje", texto(folha.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_quando));
-            assertEquals("O que chegou na versão 1.9.0", texto(folha.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
-            assertEquals("o dia já está no bloco: sem o \"atualizado pelo site\"", "por CriCri · versão 1.9.0",
+            assertEquals("O que chegou na versão 1.9.1", texto(folha.findViewById(R.id.sheet_novidades), R.id.sheet_novidades_versao));
+            assertEquals("o dia já está no bloco: sem o \"atualizado pelo site\"", "por CriCri · versão 1.9.1",
                     texto(folha.findViewById(R.id.sheet_nome).getRootView(), R.id.sheet_autor));
             android.widget.LinearLayout frases = folha.findViewById(R.id.sheet_novidades_itens);
             assertEquals(3, frases.getChildCount());
