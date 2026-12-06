@@ -565,13 +565,21 @@ public class SelectorActivity extends AppCompatActivity {
         return true;
     }
 
+    // A tap on a step of the sheet is the person's own choice for this link: from then on it enters by itself once everything is ✓.
+    private void permitirAutomaticoPeloToque() {
+        if (codigoDoLink == null) return;
+        dev.allofus.fusioncore.tools.LinkDaFila.permitirAutomatico(this, codigoDoLink);
+        automaticoDoLink = true;
+    }
+
     private void abrirPassoAPasso(String codigo) {
         boolean outro = !codigo.equals(codigoDoLink);
         codigoDoLink = codigo;
         if (outro) infoDoLink = null;
-        automaticoDoLink = true;
         entrandoPeloLink = false;
         dev.allofus.fusioncore.tools.LinkDaFila.guardar(this, codigo);
+        // (06/12, security) only a verified App Link, or a tap on a step of this sheet, enters by itself; the rest waits for ENTRAR
+        automaticoDoLink = dev.allofus.fusioncore.tools.LinkDaFila.automaticoPermitido(this, codigo);
         if (folhaDoLink == null || !folhaDoLink.isShowing()) {
             com.google.android.material.bottomsheet.BottomSheetDialog folha = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
             folha.setContentView(R.layout.sheet_link_da_fila);
@@ -669,7 +677,8 @@ public class SelectorActivity extends AppCompatActivity {
                 : info.naoVale() ? R.string.link_fila_sub_nao_vale
                 : info.euDono ? R.string.link_fila_sub_dono
                 : info.euNaFila && pronto ? R.string.link_fila_sub_ja_esta
-                : pronto ? R.string.link_fila_sub_pronto
+                : pronto && dev.allofus.fusioncore.tools.LinkDaFila.automaticoPermitido(this, codigoDoLink) ? R.string.link_fila_sub_pronto
+                : pronto ? R.string.link_fila_sub_pronto_toque
                 : R.string.link_fila_sub_falta);
 
         lista.removeAllViews();
@@ -784,7 +793,10 @@ public class SelectorActivity extends AppCompatActivity {
                     && info != null && !info.naoVale());
         botao.setVisibility(comBotao ? View.VISIBLE : View.GONE);
         botao.setText(botaoRes);
-        botao.setOnClickListener(v -> acao.run());
+        botao.setOnClickListener(v -> {
+            permitirAutomaticoPeloToque();
+            acao.run();
+        });
     }
 
     private void entrarPeloLink() {

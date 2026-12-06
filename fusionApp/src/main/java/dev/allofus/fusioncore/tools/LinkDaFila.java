@@ -94,7 +94,11 @@ public final class LinkDaFila {
     // ---- o link guardado enquanto o passo a passo passa pelo navegador, pela Play Store ou pelo login ----
 
     public static void guardar(Context c, String codigo) {
-        prefs(c).edit().putString("codigo", codigo).putLong("em", System.currentTimeMillis()).apply();
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit().putString("codigo", codigo).putLong("em", System.currentTimeMillis());
+        // another link never inherits the permission to enter by itself
+        if (codigo == null || !codigo.equals(p.getString(AUTOMATICO, null))) e.remove(AUTOMATICO);
+        e.apply();
     }
 
     /** O link guardado nos últimos 30 min, ou null. */
@@ -107,6 +111,41 @@ public final class LinkDaFila {
 
     public static void esquecer(Context c) {
         prefs(c).edit().clear().apply();
+    }
+
+    // ---- (06/12, achado da segurança) quem pode entrar na fila sozinho ----
+    // cricrimods://fila e o extra do SelectorActivity podem vir de qualquer app ou página (o esquema próprio não é verificado): com
+    // eles a folha mostra o que falta e só entra depois de um toque da pessoa. Entra sozinho só o App Link https que o Android
+    // verificou para este app (assetlinks.json do site), ou depois que a pessoa tocou num passo da folha deste mesmo link.
+
+    private static final String AUTOMATICO = "automatico";
+
+    /** O App Link https do site, verificado pelo Android para este app. Antes do Android 12 não dá para saber: false (pede o toque). */
+    public static boolean linkVerificado(Context c, Uri uri) {
+        if (uri == null || !"https".equals(uri.getScheme()) || uri.getPort() != -1 || !hostDoSite().equals(uri.getHost())
+                || codigoDoLink(uri) == null) return false;
+        if (android.os.Build.VERSION.SDK_INT < 31) return false;
+        try {
+            android.content.pm.verify.domain.DomainVerificationManager m =
+                    c.getSystemService(android.content.pm.verify.domain.DomainVerificationManager.class);
+            android.content.pm.verify.domain.DomainVerificationUserState s =
+                    m == null ? null : m.getDomainVerificationUserState(c.getPackageName());
+            Integer estado = s == null ? null : s.getHostToStateMap().get(uri.getHost());
+            return estado != null && estado == android.content.pm.verify.domain.DomainVerificationUserState.DOMAIN_STATE_VERIFIED;
+        } catch (RuntimeException | android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** Este link (o guardado agora) pode entrar sozinho: veio pelo App Link verificado ou a pessoa tocou num passo da folha. */
+    public static void permitirAutomatico(Context c, String codigo) {
+        if (codigoValido(codigo) == null) return;
+        prefs(c).edit().putString(AUTOMATICO, codigo).apply();
+    }
+
+    /** Pode entrar sozinho? Só o link guardado (30 min) que foi permitido em {@link #permitirAutomatico}. */
+    public static boolean automaticoPermitido(Context c, String codigo) {
+        return codigo != null && codigo.equals(guardado(c)) && codigo.equals(prefs(c).getString(AUTOMATICO, null));
     }
 
     private static SharedPreferences prefs(Context c) {
