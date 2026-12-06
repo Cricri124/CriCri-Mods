@@ -138,6 +138,14 @@
     <!-- (06/12/2026, Play Store) boas-vindas da 1ª abertura + "Seus dados" (aviso claro antes de qualquer dado sair do aparelho) -->
     <activity android:name="dev.allofus.fusioncore.BoasVindasActivity"
         android:theme="@style/Theme.CriCriMods" android:exported="false" />
+    <!-- (06/12) Reopens the game after BepInEx generated the interop (tools/Reabrir): its own short process waits for the game process
+         to exit and opens EntradaRapidaActivity. No screen, not exported. -->
+    <activity android:name="dev.allofus.fusioncore.ReabrirActivity"
+        android:process=":reabrir"
+        android:theme="@style/Theme.CriCriMods.Transparente"
+        android:excludeFromRecents="true"
+        android:noHistory="true"
+        android:exported="false" />
     <activity android:name="dev.allofus.fusioncore.NivelContaActivity"
         android:theme="@style/Theme.CriCriMods" android:exported="false" />
     <!-- StubActivity for dynamic loading of unregistered activities -->

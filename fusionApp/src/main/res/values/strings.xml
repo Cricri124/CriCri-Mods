@@ -216,7 +216,7 @@
     <string name="selector_action_folder">Abrir pasta dos mods</string>
     <string name="loading">Carregando…</string>
     <string name="espera_mods">Carregando os mods…</string>
-    <string name="espera_so_desta_vez">Preparando os mods. Não feche: leva alguns minutos…</string>
+    <string name="espera_so_desta_vez">Preparando a versão nova do jogo… vai reabrir sozinho</string>
     <string name="mods_do_site_incompletos">Não consegui baixar a atualização de todos os mods. Continuam os de antes. Confira a internet e abra o app de novo.</string>
     <string name="settings_activity_override">Tela que abre o jogo</string>
     <string name="settings_activity_override_desc">Deixe em Automático se não precisar trocar.</string>

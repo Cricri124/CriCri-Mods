@@ -189,6 +189,14 @@ android {
         }
     }
 
+    // (06/12) o interop da versão atual do Among Us DENTRO do APK (InteropPronto.DoApp): a 1ª abertura não gera nada no celular (gerar
+    // chegava a 2,2–3 GB). Só nos builds sem download: o Stable (Play) e o dev de teste. O site e o beta baixam o mesmo pacote assinado.
+    // Trocar ao sair versão nova do jogo: node ferramentas/pacote-interop.js montar --do-celular, e os 2 arquivos vão para cá.
+    sourceSets {
+        getByName("stable").assets.srcDir("src/interopEmbutido/assets")
+        getByName("dev").assets.srcDir("src/interopEmbutido/assets")
+    }
+
     lint {
         abortOnError = false
     }

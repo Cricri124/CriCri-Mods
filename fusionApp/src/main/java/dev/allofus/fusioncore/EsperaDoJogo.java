@@ -43,6 +43,27 @@ public final class EsperaDoJogo {
         return frase;
     }
 
+    /** Nesta abertura o BepInEx passou pela geração do interop (frase "só desta vez"). */
+    private static boolean gerando;
+
+    /**
+     * (06/12) Para o tools/JniBridge: true quando o BepInEx acabou de sair da geração do interop e foi para o Chainloader (o interop já
+     * está inteiro no disco). É a hora de o tools/Reabrir reabrir o jogo, antes de os mods carregarem com a memória da geração.
+     */
+    public static boolean terminouDeGerar(String original) {
+        int r = recurso(original);
+        if (r == R.string.espera_so_desta_vez) {
+            gerando = true;
+            return false;
+        }
+        String t = original == null ? "" : original.toLowerCase(Locale.ROOT);
+        if (gerando && t.contains("chainloader")) {
+            gerando = false;
+            return true;
+        }
+        return false;
+    }
+
     /**
      * Para o tools/JniBridge: o aviso saiu da tela e o relógio dele foi parado. Se ele voltar, a próxima frase entra como nova (com um
      * relógio novo), mesmo sendo a mesma de antes.

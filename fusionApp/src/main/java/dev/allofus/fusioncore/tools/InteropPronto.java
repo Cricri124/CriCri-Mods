@@ -45,6 +45,12 @@ import dev.allofus.fusioncore.BuildConfig;
  * volta a true e o BepInEx gera como antes, até sair um pacote novo.
  *
  * Sem pacote no site, sem internet, ou qualquer coisa que não confira: nada muda (o BepInEx gera, como antes desta classe).
+ *
+ * (06/12, Play Store) O Stable não baixa código: o pacote da versão atual do jogo vem DENTRO do APK (assets/interop/, o mesmo par
+ * manifesto + zip do site, montado com ferramentas/pacote-interop.js). Medido no emulador de 2,5 GB: gerar no celular foi a 2,18 GB e
+ * deixou o jogo com 1,66 GB; com o interop pronto a abertura fica em ~800 MB. O APK já é assinado, então o manifesto de dentro dele não
+ * leva assinatura; o resto (jogo, versão, BepInEx, sha256, tamanhos, nomes) é conferido igual. Se o jogo atualizar antes do app, não há
+ * pacote para ele: o BepInEx gera e o Reabrir reabre o jogo logo depois, para ele não seguir com a memória da geração.
  */
 public final class InteropPronto {
     private static final String TAG = "InteropPronto";
@@ -81,6 +87,8 @@ public final class InteropPronto {
         byte[] ler(String nome, int limite) throws IOException;
         /** Grava em destino; devolve quantos bytes. */
         long baixar(String nome, File destino, long limite, Andamento andamento) throws IOException;
+        /** Os arquivos vêm do próprio APK (já assinado): o manifesto não precisa de assinatura. */
+        default boolean doApp() { return false; }
     }
 
     static final class Manifesto {
@@ -111,9 +119,8 @@ public final class InteropPronto {
      */
     public static boolean preparar(Context context, File bepInExDir, String pacoteDoJogo, Andamento andamento) {
         if (!BuildConfig.ALLOW_RUNTIME_DOWNLOADS || !BuildConfig.MODS_URL.startsWith("https://")) {
-            // a versão sem downloads: o interop é sempre o gerado aqui
-            opcao(bepInExDir, true);
-            return false;
+            // a versão sem downloads (Play): só o pacote que veio dentro do APK; sem ele para este jogo, o gerado aqui
+            return preparar(context, bepInExDir, pacoteDoJogo, fonteParaTeste != null ? fonteParaTeste : new DoApp(context), null);
         }
         return preparar(context, bepInExDir, pacoteDoJogo, fonteParaTeste != null ? fonteParaTeste : new Site(BuildConfig.MODS_URL), andamento);
     }
@@ -151,11 +158,12 @@ public final class InteropPronto {
                 return false;
             }
             if (m == null) {
-                Log.i(TAG, "Sem interop pronto no site para o jogo " + codigo + ": o BepInEx gera");
+                Log.i(TAG, "Sem interop pronto " + (fonte.doApp() ? "dentro do app" : "no site") + " para o jogo " + codigo + ": o BepInEx gera");
                 return false;
             }
 
             if (andamento != null) andamento.comecou(m.tamanho);
+            if (fonte.doApp()) Log.i(TAG, "Interop do jogo " + codigo + " de dentro do app: nada a gerar");
             long baixados = baixarComTentativas(fonte, m, zip, andamento);
             if (baixados != m.tamanho || !m.sha256.equals(sha256(new FileInputStream(zip)))) {
                 Log.w(TAG, "O zip do interop nao confere (" + baixados + " bytes)");
@@ -199,6 +207,7 @@ public final class InteropPronto {
         String nome = nomeDoManifesto(codigo, bepinex);
         byte[] json = fonte.ler(nome, LIMITE_MANIFESTO);
         if (json == null) return null;
+        if (fonte.doApp()) return campos(json, pacoteDoJogo, codigo, bepinex);
         byte[] sig = fonte.ler(nome + ".sig", 1024);
         if (sig == null) throw new Recusado("manifesto sem assinatura");
         return conferir(json, sig, pacoteDoJogo, codigo, bepinex);
@@ -218,6 +227,12 @@ public final class InteropPronto {
             throw new Recusado("assinatura ilegivel");
         }
         if (!ModsRemotos.assinaturaValida(json, assinatura)) throw new Recusado("assinatura nao confere com a chave do app");
+        return campos(json, pacoteDoJogo, codigo, bepinex);
+    }
+
+    /** Puro: cada campo do manifesto (assinado, do site, ou de dentro do APK). */
+    static Manifesto campos(byte[] json, String pacoteDoJogo, long codigo, String bepinex) throws Recusado {
+        if (json == null || json.length == 0 || json.length > LIMITE_MANIFESTO) throw new Recusado("manifesto vazio ou grande demais");
         try {
             JSONObject o = new JSONObject(new String(json, StandardCharsets.UTF_8));
             if (o.optInt("formato", 0) != 1) throw new Recusado("formato desconhecido");
@@ -336,6 +351,59 @@ public final class InteropPronto {
     private static void escreverTexto(File f, String texto) throws IOException {
         try (OutputStream out = new FileOutputStream(f, false)) {
             out.write(texto.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /** (06/12) O pacote que veio dentro do APK: assets/interop/ (só existe nos builds sem download). */
+    static final class DoApp implements Fonte {
+        static final String PASTA = "interop/";
+        private final android.content.res.AssetManager assets;
+
+        DoApp(Context context) {
+            this.assets = context.getAssets();
+        }
+
+        @Override
+        public boolean doApp() { return true; }
+
+        private InputStream abrir(String nome) throws IOException {
+            if (!NOME_SEGURO.matcher(nome).matches()) throw new IOException("nome invalido: " + nome);
+            return assets.open(PASTA + nome);
+        }
+
+        @Override
+        public byte[] ler(String nome, int limite) throws IOException {
+            InputStream entrada;
+            try {
+                entrada = abrir(nome);
+            } catch (java.io.FileNotFoundException e) {
+                return null;   // o APK não traz pacote para esta versão do jogo
+            }
+            try (InputStream in = entrada) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) != -1) {
+                    if (out.size() + n > limite) throw new IOException(nome + " grande demais");
+                    out.write(b, 0, n);
+                }
+                return out.toByteArray();
+            }
+        }
+
+        @Override
+        public long baixar(String nome, File destino, long limite, Andamento andamento) throws IOException {
+            long feito = 0;
+            try (InputStream in = abrir(nome); OutputStream out = new FileOutputStream(destino, false)) {
+                byte[] b = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(b)) != -1) {
+                    feito += n;
+                    if (feito > limite) throw new IOException(nome + " maior que o manifesto");
+                    out.write(b, 0, n);
+                }
+            }
+            return feito;
         }
     }
 

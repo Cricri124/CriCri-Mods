@@ -51,6 +51,8 @@ public class JniBridge {
 
             // CriCri Mods (11/11, app-telas): o BepInEx manda o texto em inglês de programador ("Running Chainloader..."), e era isso que a
             // pessoa lia na espera mais longa. EsperaDoJogo dá a frase em português; null = a mesma frase já está na tela (o relógio segue).
+            // (06/12) gerou o interop agora: o jogo reabre sozinho em vez de seguir com 1,6 GB da geração (ver Reabrir)
+            if (dev.allofus.fusioncore.EsperaDoJogo.terminouDeGerar(original) && Reabrir.depoisDeGerar(activity)) return;
             final String text = dev.allofus.fusioncore.EsperaDoJogo.frase(view, original);
             if (text == null) return;
 
