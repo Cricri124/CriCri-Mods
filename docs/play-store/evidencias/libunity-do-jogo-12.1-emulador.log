@@ -1,0 +1,224 @@
+12-06 07:34:32.060  3538  3538 I FusionCore: Storage directory: /storage/emulated/0/Android/data/br.com.cricribr.mods/files
+12-06 07:34:32.458  3538  3538 I FusionCore: Among Us installed: 2026.12.1
+12-06 07:35:10.229  3538  3658 I FusionCore: Unpacked BepInEx-arm64.zip (47 files) in 429 ms
+12-06 07:35:10.251  3538  3656 I FusionCore: Successfully copied 16 Unity Data assets (18 MB) to: /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/Assets
+12-06 07:35:10.268  3538  3656 I FusionCore: Skipping libunity download
+12-06 07:35:10.940  3538  3656 I FusionCore: The game's own libunity lacks UnityEngine.Application::SetLogCallbackDefined: BepInEx starts with UnityLogListening = false
+12-06 07:35:11.779  3538  3658 I FusionCore: Unpacked dotnet-arm64.zip (174 files) in 1550 ms
+12-06 07:35:11.781  3538  3656 I FusionCore: ScanMethodRefs = 'false' in /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/config/BepInEx.cfg
+12-06 07:35:11.783  3538  3656 I FusionCore: DumpDummyAssemblies = 'false' in /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/config/BepInEx.cfg
+12-06 07:35:11.784  3538  3656 I FusionCore: UnityLogListening = 'false' in /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/config/BepInEx.cfg
+12-06 07:35:11.790  3538  3656 I FusionCore: UnityBaseLibrariesSource = '' in /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/config/BepInEx.cfg
+12-06 07:35:11.825  3538  3656 I CriCriMods: Installed CriCri Replay 1.8.2 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriReplay.dll
+12-06 07:35:11.837  3538  3656 I CriCriMods: Installed Servidor CRICRI BR 0.4.9 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriServidor.dll
+12-06 07:35:11.841  3538  3656 I CriCriMods: Installed Otimização 0.6.2 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriOtimizacao.dll
+12-06 07:35:11.843  3538  3656 I CriCriMods: Installed Login 0.2.1 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriConta.dll
+12-06 07:35:11.853  3538  3656 I CriCriMods: Installed Among Arms 0.2.3 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriArms.dll
+12-06 07:35:12.151  3538  3656 I FusionCore: Initializing Fusion for com.innersloth.spacemafia via com.innersloth.spacemafia/com.innersloth.spacemafia.EosUnityPlayerActivity
+12-06 07:35:12.441  3538  3538 I FusionCore: FusionCore bootstrap starting...
+12-06 07:35:12.449  3538  3538 I FusionCore: Executing Fusion bootstrap from libmain namespace...
+12-06 07:35:12.988  3538  3538 I FusionCore: FusionCore bootstrap finished successfully.
+12-06 07:35:12.993  3538  3538 I FusionCore: Installing il2cpp hooks...
+12-06 07:35:12.996  3538  3538 I FusionCore: il2cpp hooks installed successfully!
+12-06 07:35:12.996  3538  3538 I FusionCore: FusionCore bootstrap finished successfully.
+12-06 07:35:13.831  3538  3671 D FusionCore: Skipping component enablement: ComponentInfo{com.innersloth.spacemafia/com.google.android.play.core.assetpacks.AssetPackExtractionService}
+12-06 07:35:13.832  3538  3671 D FusionCore: Skipping component enablement: ComponentInfo{com.innersloth.spacemafia/com.google.android.play.core.assetpacks.ExtractionForegroundService}
+12-06 07:35:14.076  3538  3671 I FusionCore: il2cpp_init called with domain: IL2CPP Root Domain
+12-06 07:35:14.811  3538  3671 I FusionCore: Using /apex/com.android.conscrypt/cacerts for SSL certificates
+12-06 07:35:14.814  3538  3671 I Fusion.NET: Preparing CLR properties
+12-06 07:35:15.876  3538  3671 I Fusion.NET: coreclr_initialize attempt 1 -> hr=0 (0x00000000), hostHandle=0x7825e26803e0, domainId=1
+12-06 07:35:15.876  3538  3671 I Fusion.NET: CoreCLR started; AppDomain 1 created
+12-06 07:35:15.877  3538  3671 I Fusion.NET: Creating delegate for BepInEx.Unity.IL2CPP.FusionCoreEntrypoint.Start in BepInEx.Unity.IL2CPP
+12-06 07:35:16.080  3538  3671 I Fusion.NET: Managed delegate created
+12-06 07:35:19.211  3538  3538 I EsperaDoJogo: BepInEx: Running Preloader...
+12-06 07:35:22.385  3538  3671 V Fusion.NET: [Message: Preloader] BepInEx 6.0.0-fusion.621 - libil2cpp (12/06/2026 07:35:12)
+12-06 07:35:22.388  3538  3671 V Fusion.NET: [Message: Preloader] Built from commit e8eb1db36ab89fea799e429e49226ae5750ecca6
+12-06 07:35:22.399  3538  3671 I Fusion.NET: [Info   :   BepInEx] System platform: Linux 64-bit Android ARM64
+12-06 07:35:22.400  3538  3671 I Fusion.NET: [Info   :   BepInEx] Process bitness: 64-bit (x64)
+12-06 07:35:22.420  3538  3671 I Fusion.NET: [Info   :   BepInEx] Running under Unity 2022.3.62f3
+12-06 07:35:22.433  3538  3671 I Fusion.NET: [Info   :   BepInEx] Runtime version: 10.0.5
+12-06 07:35:22.434  3538  3671 I Fusion.NET: [Info   :   BepInEx] Runtime information: .NET 10.0.5-dev
+12-06 07:35:24.035  3538  3671 I Fusion.NET: [Info   :InteropManager] Low Memory Mode: True
+12-06 07:35:24.069  3538  3538 I EsperaDoJogo: BepInEx: Downloading Unity assemblies...
+12-06 07:35:24.083  3538  3671 V Fusion.NET: [Message:InteropManager] Running Cpp2IL to generate dummy assemblies from /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/Assets/bin/Data/Managed/Metadata/global-metadata.dat
+12-06 07:35:24.120  3538  3538 I EsperaDoJogo: BepInEx: Running Cpp2IL...
+12-06 07:35:24.798  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Initializing Metadata...
+12-06 07:35:24.889  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Using actual IL2CPP Metadata version 31.1
+12-06 07:35:27.638  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Initialized Metadata in 2810ms
+12-06 07:35:27.650  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Using binary type ELF (from LibCpp2IL)
+12-06 07:35:27.652  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Searching Binary for Required Data...
+12-06 07:35:34.721  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Got Binary codereg: 0x3E74A20, metareg: 0x3FB1148 in 7068ms.
+12-06 07:35:34.721  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Initializing Binary...
+12-06 07:35:35.812  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Initialized Binary in 1089ms
+12-06 07:35:35.814  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Mapping pointers to Il2CppMethodDefinitions...
+12-06 07:35:36.859  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Library] Processed 116749 OK (1044ms)
+12-06 07:35:37.051  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Program] Creating application model...
+12-06 07:35:56.618  3538  3671 I Fusion.NET: [Info   :    Cpp2IL] [Program] Application model created in 19562.8517ms
+12-06 07:36:46.192  3538  3671 I Fusion.NET: [Info   :InteropManager] Cpp2IL finished in 00:01:22.0804166
+12-06 07:36:46.209  3538  3538 I EsperaDoJogo: BepInEx: Generating IL2CPP Interop files...
+12-06 07:36:46.224  3538  3671 I Fusion.NET: [Info   :InteropManager] Generating interop assemblies
+12-06 07:36:46.589  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Reading assemblies...
+12-06 07:36:46.954  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.3613474
+12-06 07:36:46.958  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating rewrite assemblies...
+12-06 07:36:47.269  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.3110530
+12-06 07:36:47.270  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Computing renames...
+12-06 07:36:48.055  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.7841050
+12-06 07:36:48.055  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating typedefs...
+12-06 07:36:48.779  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.7218950
+12-06 07:36:48.779  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Computing struct blittability...
+12-06 07:36:48.943  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.1632641
+12-06 07:36:48.943  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Filling typedefs...
+12-06 07:36:49.847  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.9018233
+12-06 07:36:49.847  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Filling generic constraints...
+12-06 07:36:49.963  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.1153675
+12-06 07:36:49.963  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating members...
+12-06 07:36:58.387  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:08.4216084
+12-06 07:36:58.387  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Scanning method cross-references...
+12-06 07:36:58.416  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.0273661
+12-06 07:36:58.417  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Finalizing method declarations...
+12-06 07:37:08.864  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:10.4454742
+12-06 07:37:08.865  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] 0 total potentially dead methods
+12-06 07:37:08.865  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Filling method parameters...
+12-06 07:37:13.371  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:04.5051531
+12-06 07:37:13.371  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating static constructors...
+12-06 07:37:14.707  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:01.3346576
+12-06 07:37:14.707  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating value type fields...
+12-06 07:37:15.036  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.3275420
+12-06 07:37:15.036  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating enums...
+12-06 07:37:15.580  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.5420539
+12-06 07:37:15.581  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating IntPtr constructors...
+12-06 07:37:16.011  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.4271461
+12-06 07:37:16.012  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating non-blittable struct constructors...
+12-06 07:37:16.197  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.1835850
+12-06 07:37:16.197  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating generic method static constructors...
+12-06 07:37:16.570  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.3721658
+12-06 07:37:16.571  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating field accessors...
+12-06 07:37:26.922  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:10.3460624
+12-06 07:37:26.923  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Filling methods...
+12-06 07:37:40.321  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:13.3883843
+12-06 07:37:40.321  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Generating implicit conversions...
+12-06 07:37:41.019  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.6954066
+12-06 07:37:41.020  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Implementing awaiters...
+12-06 07:37:41.412  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.3909360
+12-06 07:37:41.412  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Creating properties...
+12-06 07:37:43.634  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:02.2170004
+12-06 07:37:43.637  3538  3671 W Fusion.NET: [Warning:Il2CppInteropGen] Not performing unstripping as unity libs are not specified
+12-06 07:37:43.639  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Writing xref cache...
+12-06 07:37:43.753  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.1127352
+12-06 07:37:43.753  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Writing assemblies...
+12-06 07:39:03.900  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:01:20.1356149
+12-06 07:39:03.900  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Writing method pointer map...
+12-06 07:39:05.016  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:01.1144581
+12-06 07:39:05.017  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Clearing static data...
+12-06 07:39:05.029  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done in 00:00:00.0118702
+12-06 07:39:05.030  3538  3671 I Fusion.NET: [Info   :Il2CppInteropGen] Done!
+12-06 07:39:06.792  3538  3671 I Fusion.NET: [Info   : Preloader] 0 patcher plugins loaded
+12-06 07:39:07.885  3538  3671 I Fusion.NET: [Info   : Preloader] 0 assemblies discovered
+12-06 07:39:07.975  3538  3671 V Fusion.NET: [Message:AssemblyPatcher] Executing 0 patch(es)
+12-06 07:39:08.740  3538  3671 W Fusion.NET: [Warning:Il2CppInterop] Failed to resolve il2cpp export 'il2cpp_unity_liveness_calculation_begin' (mapped 'il2cpp_unity_liveness_calculation_begin')
+12-06 07:39:08.768  3538  3671 W Fusion.NET: [Warning:Il2CppInterop] Failed to resolve il2cpp export 'il2cpp_unity_liveness_calculation_end' (mapped 'il2cpp_unity_liveness_calculation_end')
+12-06 07:39:08.838  3538  3671 V Fusion.NET: [Message:   BepInEx] Chainloader initialized
+12-06 07:39:09.032  3538  3538 I EsperaDoJogo: BepInEx: Initialized Chainloader...
+12-06 07:39:09.032  3538  3671 I Fusion.NET: Executed delegate!
+12-06 07:39:09.039  3538  3671 I FusionCore: il2cpp_init returned: 1
+12-06 07:39:13.254  3538  3538 I EsperaDoJogo: BepInEx: Running Chainloader...
+12-06 07:39:16.644  3538  3671 I Fusion.NET: [Info   :   BepInEx] 5 plugins to load
+12-06 07:39:17.098  3538  3671 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - conta 0.2.1]
+12-06 07:39:17.119  3538  3538 I EsperaDoJogo: BepInEx: Loading CriCri Mods - conta
+12-06 07:39:18.793  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Conta.Roupa in il2cpp domain
+12-06 07:39:19.232  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] CriCri Mods conta 0.2.1: sem login do Google (nenhum login salvo no app); o jogo segue o caminho normal
+12-06 07:39:24.930  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em AndroidClient.GetIdToken
+12-06 07:39:30.849  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em PlayGamesPlatform.GetIdToken
+12-06 07:39:30.986  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em AndroidTokenClient.GetIdToken
+12-06 07:39:31.282  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.OnGoogleAuthenticated
+12-06 07:39:31.429  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.LoginWithCorrectPlatformImpl
+12-06 07:39:33.824  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.BeginLoginFlowWithDeviceID
+12-06 07:39:33.938  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.EndFinalPartsOfLoginFlowFullAccount (antes e depois)
+12-06 07:39:34.022  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.EndFinalPartsOfLoginFlowTempAccount
+12-06 07:39:34.115  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.BeginMergeGuestAccountFlow
+12-06 07:39:34.252  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.OnAuthExpirationCallback
+12-06 07:39:34.261  3538  3671 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] carregou em 17104 ms (ganchos 15021)
+12-06 07:39:34.270  3538  3671 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - jogo 0.6.2]
+12-06 07:39:34.288  3538  3538 I EsperaDoJogo: BepInEx: Loading CriCri Mods - jogo
+12-06 07:39:35.157  3538  3671 E Fusion.NET: [Error  :   BepInEx] Error loading [CriCri Mods - jogo 0.6.2]: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.
+12-06 07:39:35.157  3538  3671 E Fusion.NET:  ---> System.TypeInitializationException: The type initializer for 'Il2CppInterop.Runtime.Il2CppClassPointerStore`1' threw an exception.
+12-06 07:39:35.157  3538  3671 E Fusion.NET:  ---> System.TypeInitializationException: The type initializer for 'CriCriMods.Otimizacao' threw an exception.
+12-06 07:39:35.157  3538  3671 E Fusion.NET:  ---> System.TypeLoadException: Could not load type 'UnityEngine.ThreadPriority' from assembly 'UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null'.
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at CriCriMods.Otimizacao..cctor()
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    --- End of inner exception stack trace ---
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(QCallTypeHandle type)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(QCallTypeHandle type)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(RuntimeTypeHandle type)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at Il2CppInterop.Runtime.Il2CppClassPointerStore`1..cctor() in /home/runner/work/Il2CppInterop/Il2CppInterop/Il2CppInterop.Runtime/Il2CppClassPointerStore.cs:line 42
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    --- End of inner exception stack trace ---
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    --- End of inner exception stack trace ---
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.RuntimeFieldHandle.<GetValue>g____PInvoke|30_0(IntPtr __fieldDesc_native, ObjectHandleOnStack __instance_native, QCallTypeHandle __fieldType_native, QCallTypeHandle __declaringType_native, Int32* __isClassInitialized_native, ObjectHandleOnStack __result_native)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.RuntimeFieldHandle.<GetValue>g____PInvoke|30_0(IntPtr __fieldDesc_native, ObjectHandleOnStack __instance_native, QCallTypeHandle __fieldType_native, QCallTypeHandle __declaringType_native, Int32* __isClassInitialized_native, ObjectHandleOnStack __result_native)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.RuntimeFieldHandle.GetValue(IntPtr fieldDesc, ObjectHandleOnStack instance, QCallTypeHandle fieldType, QCallTypeHandle declaringType, Boolean& isClassInitialized, ObjectHandleOnStack result)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.RuntimeFieldHandle.GetValue(RtFieldInfo field, Object instance, RuntimeType fieldType, RuntimeType declaringType, Boolean& isClassInitialized)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.Reflection.FieldAccessor.GetValue(Object obj)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at System.Reflection.RtFieldInfo.GetValue(Object obj)
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at Il2CppInterop.Runtime.Il2CppClassPointerStore.GetNativeClassPointer(Type type) in /home/runner/work/Il2CppInterop/Il2CppInterop/Il2CppInterop.Runtime/Il2CppClassPointerStore.cs:line 17
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp(Type type, RegisterTypeOptions options) in /home/runner/work/Il2CppInterop/Il2CppInterop/Il2CppInterop.Runtime/Injection/ClassInjector.cs:line 181
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp(Type type) in /home/runner/work/Il2CppInterop/Il2CppInterop/Il2CppInterop.Runtime/Injection/ClassInjector.cs:line 155
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp[T]() in /home/runner/work/Il2CppInterop/Il2CppInterop/Il2CppInterop.Runtime/Injection/ClassInjector.cs:line 150
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at CriCriMods.Plugin.Load()
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at BepInEx.Unity.IL2CPP.IL2CPPChainloader.LoadPlugin(PluginInfo pluginInfo, Assembly pluginAssembly) in /home/runner/work/BepInExFusion/BepInExFusion/Runtimes/Unity/BepInEx.Unity.IL2CPP/IL2CPPChainloader.cs:line 176
+12-06 07:39:35.157  3538  3671 E Fusion.NET:    at BepInEx.Bootstrap.BaseChainloader`1.LoadPlugins(IList`1 plugins) in /home/runner/work/BepInExFusion/BepInExFusion/BepInEx.Core/Bootstrap/BaseChainloader.cs:line 396
+12-06 07:39:35.158  3538  3671 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - servidor CRICRI BR 0.4.9]
+12-06 07:39:35.165  3538  3538 I EsperaDoJogo: BepInEx: Loading CriCri Mods - servidor CRICRI BR
+12-06 07:39:35.332  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.Regiao in il2cpp domain
+12-06 07:39:35.566  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.AbaSala in il2cpp domain
+12-06 07:39:35.618  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.ProcurarCricriBr in il2cpp domain
+12-06 07:39:35.872  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.ContaCricriBr in il2cpp domain
+12-06 07:39:36.083  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.FilaDaLiveNoJogo in il2cpp domain
+12-06 07:39:36.160  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.RevelacaoDoEspiao in il2cpp domain
+12-06 07:39:36.328  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.PainelDoEspiao in il2cpp domain
+12-06 07:39:36.385  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.EspectroAtravessa in il2cpp domain
+12-06 07:39:36.397  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.SoModNoJogo in il2cpp domain
+12-06 07:39:36.505  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.AmigosCricriBr in il2cpp domain
+12-06 07:39:36.592  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriMods.Servidor.LigarNaVerificacao in il2cpp domain
+12-06 07:39:36.896  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void GameSettingMenu::OnEnable()
+12-06 07:39:36.981  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void LobbyViewSettingsPane::OnEnable()
+12-06 07:39:37.022  3538  3671 I Fusion.NET: [Info   :CriCri Mods - servidor CRICRI BR] CriCri Mods servidor 0.4.9: regiao CriCri BR; opcoes da sala sem chave (cole no app pra ver); carregou em 1844 ms (tipos 1623, ganchos 221)
+12-06 07:39:37.022  3538  3671 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Among Arms 0.1.0]
+12-06 07:39:37.032  3538  3538 I EsperaDoJogo: BepInEx: Loading CriCri Among Arms
+12-06 07:39:37.751  3538  3671 I Fusion.NET: [Info   :CriCri Among Arms] [arms] opções da sala do CRICRI BR: achei
+12-06 07:39:37.801  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriArms.Jogo.PulsoArms in il2cpp domain
+12-06 07:39:37.813  3538  3671 I Fusion.NET: [Info   :CriCri Among Arms] CriCri Among Arms 0.1.0 (celular) — analógicos ou arrastar na tela mexem os braços; os dois dedos pra cima ou o AGARRAR fecham a mão.
+12-06 07:39:37.813  3538  3671 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Replay 1.8.2]
+12-06 07:39:37.820  3538  3538 I EsperaDoJogo: BepInEx: Loading CriCri Replay
+12-06 07:39:37.884  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] plataforma: Android · pasta /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData (persistentDataPath) · vídeo .mp4 e ABRIR PASTA desligados
+12-06 07:39:38.093  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] marcador: tecla configurada F9 (BepInEx\config\com.cricri.replay.cfg, [Gravador] TeclaDoMarcador)
+12-06 07:39:38.113  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Registered mono type CriCriReplay.PulsoReplay in il2cpp domain
+12-06 07:39:38.127  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] CriCri Replay v1.8.2 (versão lida de InformationalVersion: 1.8.2)
+12-06 07:39:38.127  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] instalando gancho MainMenuManager.Start
+12-06 07:39:38.150  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void MainMenuManager::Start()
+12-06 07:39:38.170  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] gancho ok: MainMenuManager.Start
+12-06 07:39:38.239  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [proteção] gancho ok: CosmeticsCache.ClearUnusedCosmetics (pula a limpeza se ela fosse derrubar o começo da partida)
+12-06 07:39:38.263  3538  3671 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void MainMenuManager::Awake()
+12-06 07:39:38.284  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [proteção] gancho ok: MainMenuManager.Awake (as opções atuais voltam a ser as da SALA dele antes da tela de criar sala)
+12-06 07:39:38.301  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] instalando gancho AmongUsClient.ExitGame
+12-06 07:39:38.351  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] gancho ok: AmongUsClient.ExitGame
+12-06 07:39:38.459  3538  3671 I Fusion.NET: [Info   :CriCri Replay] CriCri Replay v1.8.2 — grava partidas em /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData/CriCri Replay/partidas · lê também as antigas de /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData/CriCri Olho/partidas
+12-06 07:39:38.472  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] carga: Load 634 ms (config 257 · tipo 18,9 · menu 65,5 · protecao 107 · gravador 13,2 · saida 52,8 · pulso 118)
+12-06 07:39:38.474  3538  3671 V Fusion.NET: [Message:   BepInEx] Chainloader startup complete
+12-06 07:39:38.997  3538  3671 E Fusion.NET: [Error  :Il2CppInterop] Exception in IL2CPP-to-Managed trampoline, not passing it to il2cpp: System.MissingMethodException: Method not found: 'Void UnityEngine.Time.set_timeScale(Single)'.
+12-06 07:39:38.997  3538  3671 E Fusion.NET:    at CriCriReplay.PulsoReplay.OnApplicationPause(Boolean pausado)
+12-06 07:39:38.997  3538  3671 E Fusion.NET:    at Trampoline_VoidThisByteCriCriReplay.PulsoReplayOnApplicationPause(IntPtr, Byte, Il2CppMethodInfo*)
+12-06 07:39:39.522  3538  3671 I Fusion.NET: [Info   :CriCri Among Arms] [arms] ponte do celular: CriCriServidor (produção)
+12-06 07:39:39.526  3538  3671 I Fusion.NET: [Info   :CriCri Among Arms] [arms] rede dos braços desligada: fora de sala online
+12-06 07:39:47.110  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [cricri-br] o mod do servidor está aqui: as partidas do CRICRI BR chegam no HISTÓRICO
+12-06 07:39:59.363  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho (antes e depois) ok: PlayerControl.MurderPlayer
+12-06 07:39:59.502  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: PlayerControl.Shapeshift
+12-06 07:39:59.621  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: ChatController.AddChat
+12-06 07:39:59.715  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: PlayerControl.StartMeeting
+12-06 07:39:59.941  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: MeetingHud.VotingComplete
+12-06 07:40:00.162  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: GameData.CompleteTask
+12-06 07:40:00.361  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: PlayerControl.ProtectPlayer
+12-06 07:40:00.462  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho (antes) ok: DetectiveRole.Interrogate
+12-06 07:40:00.660  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] gancho ok: ShipStatus.UpdateSystem (2 assinatura(s))
+12-06 07:40:00.661  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] celular: ChatController.AddChat é inlined em 1 das 2 chamadas de HandleRpc (analyzer android-arm64) — parte do chat pode não ser gravada
+12-06 07:40:00.681  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [gravador] pronto — grava partidas de verdade em /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData/CriCri Replay/partidas
+12-06 07:40:00.687  3538  3671 I Fusion.NET: [Info   :CriCri Replay] [replay] carga: gravador ligado em 1570 ms, espalhado em 9 quadro(s) do menu (maior 306 ms) — fora do Load
+12-06 07:40:00.721  3538  4182 I Fusion.NET: [Info   :CriCri Replay] [gravador] olhei 3 outro(s) plugin(s): 0 campo(s) Desenhando pra respeitar no chat

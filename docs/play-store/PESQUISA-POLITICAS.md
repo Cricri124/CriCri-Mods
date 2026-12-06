@@ -142,3 +142,6 @@ perguntar à All Of Us (já está na lista dele, item 10), não descompilar o ap
 Recomendação: tentar **(a)** primeiro (é o único que não depende de terceiros e não tem risco de licença) e, em paralelo, **(b)**:
 perguntar à All Of Us como o Starlight resolve e, se for embutir, pedir a autorização por escrito. Enquanto isso, (d): o stable pode ir
 para o teste fechado, e a ficha diz a verdade sobre o que funciona.
+
+**Resultado do (a), 06/12:** viável. O bloqueio era só `UnityLogListening` (o ouvido de log da Unity); desligado, a libunity do próprio
+jogo 12.1 sobe o BepInEx e 4 de 5 mods carregam no emulador. Ver `CAMINHO-A-LIBUNITY-DO-JOGO.md`.

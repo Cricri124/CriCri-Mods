@@ -1,0 +1,40 @@
+referencias a UnityEngine nos mods: 1074; membros que o jogo 12.1 NAO tem: 39
+UnityEngine.Application::get_backgroundLoadingPriority  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.Application::set_backgroundLoadingPriority  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.AudioListener::get_volume  [icall FALTA]  <- CriCriReplay
+UnityEngine.AudioListener::set_volume  [icall FALTA]  <- CriCriReplay
+UnityEngine.AudioSettings::get_dspTime  [icall FALTA]  <- CriCriArms
+UnityEngine.Bounds::ClosestPoint  [icall FALTA]  <- CriCriArms
+UnityEngine.Bounds::Intersects  [icall FALTA]  <- CriCriServidor
+UnityEngine.ColorUtility::TryParseHtmlString  [icall FALTA]  <- CriCriServidor
+UnityEngine.Graphics::Blit  [icall FALTA]  <- CriCriArms, CriCriOtimizacao, CriCriReplay
+UnityEngine.Input::get_backButtonLeavesApp  [icall FALTA]  <- CriCriReplay
+UnityEngine.Input::get_inputString  [icall FALTA]  <- CriCriReplay
+UnityEngine.LayerMask::LayerToName  [icall FALTA]  <- CriCriReplay
+UnityEngine.Physics2D::CircleCastNonAlloc  [icall FALTA]  <- CriCriArms
+UnityEngine.Physics2D::OverlapPointAll  [icall FALTA]  <- CriCriReplay
+UnityEngine.QualitySettings::get_anisotropicFiltering  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::get_antiAliasing  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::get_asyncUploadTimeSlice  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::get_globalTextureMipmapLimit  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::get_names  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::get_vSyncCount  [icall FALTA]  <- CriCriOtimizacao, CriCriReplay
+UnityEngine.QualitySettings::GetQualityLevel  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::set_anisotropicFiltering  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::set_antiAliasing  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::set_asyncUploadTimeSlice  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.QualitySettings::set_globalTextureMipmapLimit  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.Renderer::get_sortingLayerName  [icall FALTA]  <- CriCriArms
+UnityEngine.RenderTexture::get_format  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.RenderTexture::IsCreated  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.Resolution::get_refreshRateRatio  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.ScreenCapture::CaptureScreenshotIntoRenderTexture  [icall FALTA]  <- CriCriReplay
+UnityEngine.Scripting.GarbageCollector::get_GCMode  [TIPO AUSENTE no jogo]  <- CriCriOtimizacao
+UnityEngine.Scripting.GarbageCollector::get_incrementalTimeSliceNanoseconds  [TIPO AUSENTE no jogo]  <- CriCriOtimizacao
+UnityEngine.Scripting.GarbageCollector::get_isIncremental  [TIPO AUSENTE no jogo]  <- CriCriOtimizacao
+UnityEngine.SortingLayer::get_id  [icall FALTA]  <- CriCriReplay
+UnityEngine.SortingLayer::get_layers  [icall FALTA]  <- CriCriReplay
+UnityEngine.SystemInfo::get_graphicsDeviceName  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.SystemInfo::get_graphicsUVStartsAtTop  [icall FALTA]  <- CriCriReplay
+UnityEngine.SystemInfo::get_systemMemorySize  [icall FALTA]  <- CriCriOtimizacao
+UnityEngine.Time::set_timeScale  [icall FALTA]  <- CriCriReplay

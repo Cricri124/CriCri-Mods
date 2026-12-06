@@ -762,7 +762,15 @@ public class BootstrapActivity extends AppCompatActivity {
         }
         // (05/12, Among Us 2026.12.1) Com a libunity do próprio jogo o BepInEx não liga mais (falta a chamada que ele pede ao começar): o jogo
         // abria sem mod nenhum e sem aviso. Melhor parar aqui e dizer o que fazer do que abrir quebrado.
-        if (useOriginalLibUnity && !useIl2Cpp2Mono && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
+        // (06/12, Play Store, caminho a) O que falta na libunity do jogo é só a ICall do OUVIDO DE LOG da Unity: o BepInEx a pede ao criar a
+        // fonte de log "Unity" (UnityLogListening, ligado por padrão) e, no mesmo try, deixaria de carregar os mods. Sem downloads (stable)
+        // o app desliga esse ouvido e segue com a libunity do próprio jogo. Os mods perdem só as linhas que a Unity escreve no log.
+        boolean semOuvidoDaUnity = false;
+        if (useOriginalLibUnity && !useIl2Cpp2Mono && !BuildConfig.ALLOW_RUNTIME_DOWNLOADS
+                && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
+            Log.i(TAG, "The game's own libunity lacks " + LibUnityDownloader.ICALL_DO_BEPINEX + ": BepInEx starts with UnityLogListening = false");
+            semOuvidoDaUnity = true;
+        } else if (useOriginalLibUnity && !useIl2Cpp2Mono && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
             esperar(pecas);
             if (BuildConfig.ALLOW_RUNTIME_DOWNLOADS && LibUnityDownloader.temFixo(version, targetGameAbi)) {
                 throw new Falha(FALHA_REDE, "The unstripped libunity for " + version + " did not come and the game's own cannot start BepInEx", null, false);
@@ -783,6 +791,8 @@ public class BootstrapActivity extends AppCompatActivity {
             }
             // (12/11) a primeira vez mais curta: duas opções do BepInEx que nenhum mod usa (ver Utilities.setFirstLaunchOptions)
             Utilities.setFirstLaunchOptions(bepInExDir);
+            // a pasta config/ fica entre aberturas: volta a ligar quando a libunity em uso tem a ICall (jogo novo, ou build do site)
+            Utilities.setBepInExOption(bepInExDir, "UnityLogListening", semOuvidoDaUnity ? "false" : "true");
             // (13/11, "o mod fecha ao carregar" no Moto g24) o interop pronto do site em vez de gerar aqui: gerar levou o app a 3 GB
             // no celular do CriCri. Sem pacote para este jogo, ou qualquer coisa que não confira, o BepInEx gera como antes.
             dev.allofus.fusioncore.tools.InteropPronto.preparar(appContext, bepInExDir, targetPackage,

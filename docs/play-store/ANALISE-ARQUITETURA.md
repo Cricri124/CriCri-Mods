@@ -40,6 +40,10 @@ Legenda: 🔴 incompatível · 🟠 risco / precisa de declaração · 🟢 ok.
 
 ## O bloqueio técnico de verdade (precisa dele)
 
+> **Atualização 06/12 ~07:45:** o bloqueio era só o ouvido de log da Unity (`UnityLogListening`). Com ele desligado, o stable abre o
+> BepInEx com a libunity do PRÓPRIO jogo 12.1: provado no emulador, 4 de 5 mods carregam. Falta consertar Otimização e Replay.
+> Detalhes, custo e próximo passo em `CAMINHO-A-LIBUNITY-DO-JOGO.md`. O texto abaixo fica como histórico.
+
 **Desde o Among Us 2026.12.1 (05/12), a libunity do próprio jogo não liga o BepInEx** (`BootstrapActivity`: falta a chamada que o
 BepInEx pede ao começar). Sem a libunity desestripada, **nenhum mod carrega**. No STABLE ela não pode ser baixada. Saídas legítimas:
 
