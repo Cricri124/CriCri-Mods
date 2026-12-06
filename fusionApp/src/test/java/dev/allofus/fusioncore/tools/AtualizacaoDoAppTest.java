@@ -35,6 +35,7 @@ public class AtualizacaoDoAppTest {
     private static final byte[] APK = "apk de teste, sem instalar".getBytes(StandardCharsets.UTF_8);
 
     @Before public void preparar() {
+        org.junit.Assume.assumeFalse("canal sem atualização pelo site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP.isEmpty());
         ctx = ApplicationProvider.getApplicationContext();
         prefs = AtualizacaoDoApp.prefs(ctx);
         prefs.edit().clear().commit();
@@ -52,7 +53,7 @@ public class AtualizacaoDoAppTest {
 
     private ModsRemotos.Catalogo catalogo(JSONObject app) throws Exception {
         CatalogoDeTeste site = new CatalogoDeTeste();
-        site.guardar(ctx, CatalogoDeTeste.catalogo(1).put("app", app), null, null);
+        site.guardar(ctx, CatalogoDeTeste.catalogo(1).put(dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP, app), null, null);
         return ModsRemotos.atual(ctx);
     }
 
@@ -186,10 +187,10 @@ public class AtualizacaoDoAppTest {
     }
 
     @Test public void appAdulteradoSemNovaAssinatura_naoViraOferta() throws Exception {
-        JSONObject raiz = CatalogoDeTeste.catalogo(2).put("app", app());
+        JSONObject raiz = CatalogoDeTeste.catalogo(2).put(ModsRemotos.CAMPO_APP, app());
         new CatalogoDeTeste().guardar(ctx, raiz, null, null);
         assertNotNull(AtualizacaoDoApp.disponivel(ctx, BuildConfig.VERSION_CODE));
-        raiz.getJSONObject("app").put("versao", "0.3.9");
+        raiz.getJSONObject(ModsRemotos.CAMPO_APP).put("versao", "0.3.9");
         Files.write(new File(ModsRemotos.pasta(ctx), "catalogo.json").toPath(), raiz.toString().getBytes(StandardCharsets.UTF_8));
         assertNull(ModsRemotos.atual(ctx));
         assertNull(AtualizacaoDoApp.disponivel(ctx, BuildConfig.VERSION_CODE));

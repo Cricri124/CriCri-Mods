@@ -8,6 +8,7 @@
 //   node ferramentas/publicar-mods.js --retirar <id>        emergency: takes that mod out of every phone
 //   node ferramentas/publicar-mods.js --apk <arquivo> --apk-versao 0.3.x --apk-codigo N
 //     Copia o APK para a saída e inclui app no catálogo. Sem essas opções, mantém o app anterior.
+//     + --apk-campo app_beta|app_teste (06/12): APK do canal Beta / de teste (cada canal lê o seu campo; "app" = 0.3.x do site).
 //   node ferramentas/publicar-mods.js --nova-chave          new signing key (then the app needs a new APK)
 //
 // Rules the app enforces (ModsRemotos.java): signature with the key fixed in the APK, "numero" never goes down,
@@ -29,7 +30,7 @@ const crypto = require('crypto');
 
 const REPO = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
-const { lerOpcoesApk, prepararApk } = require('./apk-do-catalogo');
+const { lerOpcoesApk, prepararApk, CAMPOS_APP } = require('./apk-do-catalogo');
 let opcoesApk;
 try { opcoesApk = lerOpcoesApk(args); }
 catch (e) { falhar(e.message); }
@@ -108,8 +109,12 @@ let numero = 1;
 const anterior = path.join(SAIDA, 'catalogo.json');
 const catalogoAnterior = fs.existsSync(anterior) ? JSON.parse(fs.readFileSync(anterior, 'utf8')) : null;
 if (catalogoAnterior) numero = (catalogoAnterior.numero || 0) + 1;
-let app;
-try { app = prepararApk(opcoesApk, catalogoAnterior, SAIDA); }
+// (06/12) um campo por canal; os que não mudam agora ficam como estavam no catálogo anterior
+const apps = {};
+try {
+  for (const campo of CAMPOS_APP)
+    apps[campo] = prepararApk(opcoesApk && opcoesApk.campo === campo ? opcoesApk : null, catalogoAnterior, SAIDA, campo);
+}
 catch (e) { falhar(e.message); }
 
 // ---- "novidades" and "atualizado" (see the top of this file) ----
@@ -191,7 +196,7 @@ if (fs.existsSync(ARQUIVO_NOTICIAS)) {
 }
 
 const catalogo = { formato: 1, numero, emitido: new Date().toISOString(), mods, noticias };
-if (app !== undefined) catalogo.app = app;
+for (const campo of CAMPOS_APP) if (apps[campo] !== undefined) catalogo[campo] = apps[campo];
 const json = Buffer.from(JSON.stringify(catalogo, null, 2) + '\n', 'utf8');
 const privada = chavePrivada();
 const assinatura = crypto.sign('sha256', json, privada);   // DER, what Java's SHA256withECDSA reads

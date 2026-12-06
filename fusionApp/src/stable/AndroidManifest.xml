@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CriCri Mods, canal STABLE (Google Play), 06/12/2026. Só o que muda em relação ao manifesto principal.
+     - REQUEST_INSTALL_PACKAGES sai: quem atualiza o app da loja é a própria Google Play (política "Device and Network Abuse":
+       app da Play não se atualiza por outro meio; e a permissão é restrita a apps cuja função principal é instalar pacotes).
+     Ver PLAY-STORE.md, seção "Permissões". -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+</manifest>

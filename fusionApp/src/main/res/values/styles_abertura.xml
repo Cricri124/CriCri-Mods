@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026, Play Store) O tema da tela inicial: a arte aparece na hora do toque no ícone, antes do app desenhar. -->
+<resources>
+    <style name="Theme.CriCriMods.Abertura" parent="Theme.CriCriMods">
+        <item name="android:windowBackground">@drawable/abertura</item>
+    </style>
+</resources>

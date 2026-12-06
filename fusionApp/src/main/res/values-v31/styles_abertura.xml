@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: a SplashScreen do sistema (ícone = arte do CriCri, fundo do app) já vem do Theme.CriCriMods em values-v31/styles.xml. -->
+<resources>
+    <style name="Theme.CriCriMods.Abertura" parent="Theme.CriCriMods">
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/cricri_fundo</item>
+    </style>
+</resources>

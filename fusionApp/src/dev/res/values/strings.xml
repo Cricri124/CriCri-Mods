@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Canal DEV (app de teste, pacote br.com.cricribr.mods.teste): nunca vai para o site nem para a loja. -->
+<resources>
+    <string name="app_name">CriCri Mods TESTE</string>
+    <string name="bv_canal_selo">TESTE</string>
+    <string name="bv2_item1">App de TESTE do CriCri: baixa mods e peças do site e do servidor de teste. Não é para distribuir.</string>
+    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com o site do CRICRI BR (ou o servidor de teste), com a chave da sua conta, por conexão criptografada. O app de teste também baixa a lista de mods e os mods do site.</string>
+</resources>

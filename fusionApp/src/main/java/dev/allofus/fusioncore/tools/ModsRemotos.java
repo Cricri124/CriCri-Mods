@@ -156,7 +156,8 @@ public final class ModsRemotos {
                 m.getString("name");
                 mods.add(m);
             }
-            return new Catalogo(numero, raiz.optString("emitido", ""), mods, raiz.optJSONArray("noticias"), raiz.optJSONObject("app"));
+            return new Catalogo(numero, raiz.optString("emitido", ""), mods, raiz.optJSONArray("noticias"),
+                    CAMPO_APP.isEmpty() ? null : raiz.optJSONObject(CAMPO_APP));
         } catch (Recusado r) {
             throw r;
         } catch (Exception e) {
@@ -170,6 +171,11 @@ public final class ModsRemotos {
         return new File(context.getFilesDir(), PASTA);
     }
 
+    /** (06/12, canais) The catalog field that offers a new version of THIS app: "app" was the one of the site builds up to 0.3.7 (they
+     *  keep reading it); the beta channel reads "app_beta" and the test app "app_teste", so an APK of one channel is never offered to
+     *  another. The Play (stable) build reads none: Google Play updates it. */
+    public static final String CAMPO_APP = BuildConfig.CAMPO_APP_NO_CATALOGO;
+
     /** This build checks the site for mods (MODS_URL is https; "" turns it off). */
     public static boolean ligado() {
         return BuildConfig.MODS_URL.startsWith("https://");
@@ -177,6 +183,9 @@ public final class ModsRemotos {
 
     /** The last accepted catalog, checked again from disk (null when there is none). */
     public static Catalogo atual(Context context) {
+        // (06/12, Play Store) canal sem catálogo (stable): só os mods que vêm dentro do app. O catálogo e os DLLs que um
+        // APK antigo do site (mesmo pacote) tenha baixado ficam na pasta, mas não são lidos nem executados.
+        if (!ligado()) return null;
         File dir = pasta(context);
         File json = new File(dir, CATALOGO), sig = new File(dir, ASSINATURA);
         if (!json.isFile() || !sig.isFile()) return null;
@@ -190,7 +199,7 @@ public final class ModsRemotos {
 
     /** The downloaded DLL of a catalog entry, only if its sha256 is the signed one (null otherwise). */
     public static File baixado(Context context, String url, String sha256) {
-        if (url == null || !NOME_SEGURO.matcher(url).matches()) return null;
+        if (!ligado() || url == null || !NOME_SEGURO.matcher(url).matches()) return null;   // stable: nunca um DLL baixado
         File f = new File(pasta(context), url);
         if (!f.isFile()) return null;
         try {

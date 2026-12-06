@@ -272,6 +272,7 @@ public class TelasFotoTest {
      */
     @Test
     public void modAtualizado_avisoNaLinha_eNovidadesNosDetalhes() throws Exception {
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.ligado());
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         dev.allofus.fusioncore.tools.CatalogoDeTeste site = new dev.allofus.fusioncore.tools.CatalogoDeTeste();
@@ -386,6 +387,7 @@ public class TelasFotoTest {
 
     @Test
     public void imagemDoCatalogo_escolheFotoEmbutida_eDesconhecidaMantemIcone() throws Exception {
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.ligado());
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         CatalogoDeTeste site = new CatalogoDeTeste();
@@ -464,13 +466,14 @@ public class TelasFotoTest {
 
     @Test
     public void avisoDeAtualizacao_botoesCabemNaTelaEstreita() throws Exception {
+        org.junit.Assume.assumeFalse("canal sem atualização pelo site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP.isEmpty());
         Guia.marcarVisto(ctx);
         CatalogoDeTeste site = new CatalogoDeTeste();
         try {
             JSONObject app = new JSONObject().put("versionCode", BuildConfig.VERSION_CODE + 1).put("versao", "0.3.7")
                     .put("url", "https://cricribr.com.br/mods/CriCri-Mods-0.3.7.apk")
                     .put("sha256", "a".repeat(64)).put("tamanho", 1234);
-            site.guardar(ctx, CatalogoDeTeste.catalogo(11).put("app", app), null, null);
+            site.guardar(ctx, CatalogoDeTeste.catalogo(11).put(dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP, app), null, null);
             Activity tela = abrirApp();
             float dp = tela.getResources().getDisplayMetrics().density;
             View raiz = tela.findViewById(R.id.selector_root);

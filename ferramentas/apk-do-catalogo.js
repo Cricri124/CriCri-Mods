@@ -4,7 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const LIMITE_APK = 400 * 1024 * 1024; // AtualizacaoDoApp.LIMITE_APK
-const OPCOES = ['--apk', '--apk-versao', '--apk-codigo'];
+const OPCOES = ['--apk', '--apk-versao', '--apk-codigo', '--apk-campo'];
+// (06/12/2026, canais) cada canal lê o seu campo do catálogo: "app" = APKs do site até 0.3.x (pacote br.com.cricribr.mods),
+// "app_beta" = CriCri Mods Beta (br.com.cricribr.mods.beta), "app_teste" = app de teste. O Stable (Play) não lê nenhum.
+const CAMPOS_APP = ['app', 'app_beta', 'app_teste'];
 
 function lerOpcoesApk(args) {
   const valores = {};
@@ -17,16 +20,21 @@ function lerOpcoesApk(args) {
     i++;
   }
   if (Object.keys(valores).length === 0) return null;
-  if (OPCOES.some(nome => valores[nome] === undefined))
-    throw new Error('use --apk <arquivo> --apk-versao 0.3.x --apk-codigo N juntos');
+  if (OPCOES.filter(nome => nome !== '--apk-campo').some(nome => valores[nome] === undefined))
+    throw new Error('use --apk <arquivo> --apk-versao X.Y.Z --apk-codigo N juntos (e, se quiser, --apk-campo)');
+  const campo = valores['--apk-campo'] || 'app';
+  if (!CAMPOS_APP.includes(campo)) throw new Error('--apk-campo deve ser um de: ' + CAMPOS_APP.join(', '));
   const versao = valores['--apk-versao'];
-  if (!/^0\.3\.\d+$/.test(versao) || versao.length > 20) throw new Error('--apk-versao deve ser 0.3.x');
+  // "app" (pacote antigo do site) segue só 0.3.x; os canais novos aceitam X.Y.Z com o sufixo do canal
+  const formato = campo === 'app' ? /^0\.3\.\d+$/ : /^\d{1,2}\.\d{1,2}\.\d{1,2}(-(beta|dev))?$/;
+  if (!formato.test(versao) || versao.length > 20)
+    throw new Error(campo === 'app' ? '--apk-versao deve ser 0.3.x' : '--apk-versao deve ser X.Y.Z, X.Y.Z-beta ou X.Y.Z-dev');
   const codigo = valores['--apk-codigo'];
   if (!/^[1-9]\d*$/.test(codigo) || !Number.isSafeInteger(Number(codigo)) || Number(codigo) > 2147483647)
     throw new Error('--apk-codigo deve ser um inteiro positivo de até 2147483647');
   const arquivo = path.resolve(valores['--apk']);
   if (!/\.apk$/i.test(arquivo)) throw new Error('--apk deve apontar para um arquivo .apk');
-  return { arquivo, versao, versionCode: Number(codigo) };
+  return { arquivo, versao, versionCode: Number(codigo), campo };
 }
 
 function hashArquivo(arquivo) {
@@ -40,8 +48,9 @@ function hashArquivo(arquivo) {
   } finally { fs.closeSync(fd); }
 }
 
-function prepararApk(opcoes, catalogoAnterior, saida) {
-  const anterior = catalogoAnterior ? catalogoAnterior.app : undefined;
+function prepararApk(opcoes, catalogoAnterior, saida, campo) {
+  campo = campo || (opcoes && opcoes.campo) || 'app';
+  const anterior = catalogoAnterior ? catalogoAnterior[campo] : undefined;
   if (!opcoes) return anterior;
   const stat = fs.statSync(opcoes.arquivo);
   if (!stat.isFile() || stat.size <= 0 || stat.size > LIMITE_APK)
@@ -71,4 +80,4 @@ function prepararApk(opcoes, catalogoAnterior, saida) {
   return app;
 }
 
-module.exports = { lerOpcoesApk, prepararApk };
+module.exports = { lerOpcoesApk, prepararApk, CAMPOS_APP };

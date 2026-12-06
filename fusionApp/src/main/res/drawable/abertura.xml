@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026, Play Store) A abertura nos Android 7–11 (do 12 em diante o sistema desenha a SplashScreen do tema, values-v31):
+     o fundo do app com a arte do CriCri no meio. A tela inicial troca o fundo pela cor lisa (BoasVindasActivity.aoAbrir). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/cricri_fundo" />
+    <item android:width="160dp" android:height="160dp" android:gravity="center">
+        <bitmap android:src="@drawable/icone_cricri_arte" android:gravity="fill" android:filter="true" />
+    </item>
+</layer-list>

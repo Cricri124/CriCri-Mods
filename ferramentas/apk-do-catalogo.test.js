@@ -102,3 +102,25 @@ test('exige código crescente para APK diferente e mantém versões anteriores',
   assert.equal(fs.existsSync(path.join(saida, 'CriCri-Mods-0.3.6.apk')), true);
   assert.equal(fs.existsSync(path.join(saida, 'CriCri-Mods-0.3.7.apk')), true);
 });
+
+// (06/12/2026, canais) cada canal no seu campo do catálogo
+test('canal Beta: --apk-campo app_beta lê e grava só o campo do Beta', t => {
+  const pasta = pastaDeTeste(t), arquivo = path.join(pasta, 'beta.apk'), saida = path.join(pasta, 'saida');
+  fs.writeFileSync(arquivo, Buffer.from('APK falso do beta'));
+  const op = lerOpcoesApk(['--apk', arquivo, '--apk-versao', '0.4.0-beta', '--apk-codigo', '40000', '--apk-campo', 'app_beta']);
+  assert.equal(op.campo, 'app_beta');
+  const antigo = { versionCode: 11, versao: '0.3.7', url: 'https://cricribr.com.br/mods/CriCri-Mods-0.3.7.apk', sha256: 'b'.repeat(64), tamanho: 9 };
+  const beta = prepararApk(op, { app: antigo }, saida);
+  assert.equal(beta.versao, '0.4.0-beta');
+  assert.equal(beta.url, 'https://cricribr.com.br/mods/CriCri-Mods-0.4.0-beta.apk');
+  // o campo antigo não é tocado quando o APK é do Beta
+  assert.strictEqual(prepararApk(null, { app: antigo, app_beta: beta }, saida, 'app'), antigo);
+  assert.strictEqual(prepararApk(null, { app: antigo, app_beta: beta }, saida, 'app_beta'), beta);
+});
+
+test('canal: campo desconhecido e versão fora do formato do canal são recusados', () => {
+  assert.throws(() => lerOpcoesApk(['--apk', 'a.apk', '--apk-versao', '0.4.0', '--apk-codigo', '1', '--apk-campo', 'app_play']), /apk-campo/);
+  assert.throws(() => lerOpcoesApk(['--apk', 'a.apk', '--apk-versao', '0.4.0', '--apk-codigo', '1']), /0\.3\.x/);
+  for (const versao of ['0.4', '0.4.0-rc', '100.0.0', '0.4.0/../x'])
+    assert.throws(() => lerOpcoesApk(['--apk', 'a.apk', '--apk-versao', versao, '--apk-codigo', '1', '--apk-campo', 'app_beta']), /versao/);
+});

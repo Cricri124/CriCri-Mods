@@ -1,7 +1,33 @@
+import java.io.File as Arquivo
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.protobuf")
     id("kotlin-parcelize")
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// CriCri Mods (06/12/2026, Operação 2.0, frente Play Store): três canais, cada um com o seu build. Detalhes em PLAY-STORE.md.
+//   stable → Google Play (AAB). br.com.cricribr.mods. NADA de código baixado: sem libunity/bibliotecas da Unity/interop/mods do
+//            site e sem autoatualização (política "Device and Network Abuse"). Mods só os que vêm dentro do app.
+//   beta   → APK do site. br.com.cricribr.mods.beta (pacote separado, ao lado do da loja). Baixa o catálogo assinado de mods e se
+//            atualiza pelo campo "app_beta" do catálogo.
+//   dev    → só para teste. br.com.cricribr.mods.teste (o mesmo app de teste que já existe no celular dele).
+// versionCode sai do versionName (0.4.0 → 40000; +cricriBuild para refazer a mesma versão): sempre maior que os 1..11 já no site.
+// ---------------------------------------------------------------------------------------------------------------------------
+fun codigoDaVersao(nome: String, build: Int): Int {
+    val p = nome.substringBefore('-').split('.').map { it.toInt() }
+    require(p.size == 3 && p.all { it in 0..99 } && build in 0..99) { "versionName precisa ser X.Y.Z (0-99 cada) e cricriBuild 0-99: $nome/$build" }
+    return p[0] * 1_000_000 + p[1] * 10_000 + p[2] * 100 + build
+}
+val versaoDoApp = (project.findProperty("cricriVersao") as String?) ?: "0.4.0"
+val buildDoApp = ((project.findProperty("cricriBuild") as String?) ?: "0").toInt()
+
+// Assinatura: -PcricriAssinatura=<arquivo .properties> com storeFile, storePassword, keyAlias, keyPassword (fora do repositório).
+// Sem ele, as variáveis de ambiente antigas (KEYSTORE_PATH etc.), como o gerar-apk-final.ps1 já faz.
+val assinatura: Properties? = (project.findProperty("cricriAssinatura") as String?)?.let { caminho ->
+    Properties().apply { Arquivo(caminho).inputStream().use { load(it) } }
 }
 
 dependencies {
@@ -50,8 +76,8 @@ android {
         targetSdk = 36
         // CriCri Mods: the Play Store package id is permanent once published.
         applicationId = "br.com.cricribr.mods"
-        versionCode = 11
-        versionName = "0.3.7"
+        versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
+        versionName = versaoDoApp
         // Google Play forbids downloading executable code at run time (Device and Network Abuse policy), so a Play
         // build never fetches the unstripped libunity and the Unity base libraries. The CriCri chose (08/11/2026) the
         // site only, no Play Store: gerar-apk-final.ps1 builds with -PcricriPermitirDownloads=true (the CriCri
@@ -82,19 +108,53 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "keystore.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+            if (assinatura != null) {
+                storeFile = file(assinatura.getProperty("storeFile"))
+                storePassword = assinatura.getProperty("storePassword")
+                keyAlias = assinatura.getProperty("keyAlias")
+                keyPassword = assinatura.getProperty("keyPassword")
+            } else {
+                storeFile = file(System.getenv("KEYSTORE_PATH") ?: "keystore.jks")
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    flavorDimensions += "canal"
+    productFlavors {
+        create("stable") {
+            dimension = "canal"
+            buildConfigField("String", "CANAL", "\"stable\"")
+            // Play: nunca baixa código. Nenhuma propriedade liga isto no stable (cricriPermitirDownloads é ignorada aqui).
+            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", "false")
+            buildConfigField("String", "MODS_URL", "\"\"")
+            buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"\"")
+        }
+        create("beta") {
+            dimension = "canal"
+            applicationIdSuffix = ".beta"
+            versionNameSuffix = "-beta"
+            buildConfigField("String", "CANAL", "\"beta\"")
+            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
+            buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"app_beta\"")
+        }
+        create("dev") {
+            dimension = "canal"
+            // (06/12) o mesmo pacote do app de TESTE que já existe no celular dele (ao lado do oficial; nunca vai para o site)
+            applicationIdSuffix = ".teste"
+            versionNameSuffix = "-dev"
+            buildConfigField("String", "CANAL", "\"dev\"")
+            // (05/12, Among Us 2026.12.1) sem as peças baixadas o BepInEx não liga mais no jogo novo: o teste baixa como o site.
+            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
+            buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"app_teste\"")
         }
     }
 
     buildTypes {
         debug {
-            // (05/12, Among Us 2026.12.1) A test APK built without the switch opened the game with no mod at all: the game's own libunity
-            // no longer has what BepInEx needs to start. The APK for the phone on the cable downloads the pieces like the site build does;
-            // -PcricriPermitirDownloads=false still gives the build that downloads nothing.
-            buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
+            // O que baixa ou não é do sabor (o stable nunca baixa), não do tipo de build.
         }
         release {
             signingConfig = signingConfigs.getByName("release")

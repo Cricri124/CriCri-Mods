@@ -46,6 +46,7 @@ public class AtualizacaoNaTelaTest {
     private Field jogoAtividades;
 
     @Before public void preparar() throws Exception {
+        org.junit.Assume.assumeFalse("canal sem atualização pelo site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP.isEmpty());
         ctx = ApplicationProvider.getApplicationContext();
         // Antes da API 33, o AndroidX protege RECEIVER_NOT_EXPORTED com esta permissão
         // de assinatura. Ela já vem no manifesto mesclado, mas o Robolectric não a concede.
@@ -65,12 +66,12 @@ public class AtualizacaoNaTelaTest {
         JSONObject app = new JSONObject().put("versionCode", BuildConfig.VERSION_CODE + 1).put("versao", "0.3.7")
                 .put("url", "https://cricribr.com.br/mods/CriCri-Mods-0.3.7.apk")
                 .put("sha256", "a".repeat(64)).put("tamanho", 1234);
-        new CatalogoDeTeste().guardar(ctx, CatalogoDeTeste.catalogo(1).put("app", app), null, null);
+        new CatalogoDeTeste().guardar(ctx, CatalogoDeTeste.catalogo(1).put(dev.allofus.fusioncore.tools.ModsRemotos.CAMPO_APP, app), null, null);
     }
 
     @After public void limpar() throws Exception {
         if (controle != null) controle.pause().stop().destroy();
-        jogoAtividades.setInt(null, 0);
+        if (jogoAtividades != null) jogoAtividades.setInt(null, 0);
         CatalogoDeTeste.limpar();
     }
 

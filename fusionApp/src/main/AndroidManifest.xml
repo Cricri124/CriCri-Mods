@@ -51,7 +51,7 @@
     <meta-data android:name="com.google.android.gms.version" android:value="12451000" />
     <activity
         android:name="dev.allofus.fusioncore.SelectorActivity"
-        android:theme="@style/Theme.CriCriMods" android:exported="true"
+        android:theme="@style/Theme.CriCriMods.Abertura" android:exported="true"
         android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
         >
       <intent-filter>
@@ -130,6 +130,9 @@
         android:theme="@style/Theme.CriCriMods"
         android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
         android:exported="false" />
+    <!-- (06/12/2026, Play Store) boas-vindas da 1ª abertura + "Seus dados" (aviso claro antes de qualquer dado sair do aparelho) -->
+    <activity android:name="dev.allofus.fusioncore.BoasVindasActivity"
+        android:theme="@style/Theme.CriCriMods" android:exported="false" />
     <activity android:name="dev.allofus.fusioncore.NivelContaActivity"
         android:theme="@style/Theme.CriCriMods" android:exported="false" />
     <!-- StubActivity for dynamic loading of unregistered activities -->

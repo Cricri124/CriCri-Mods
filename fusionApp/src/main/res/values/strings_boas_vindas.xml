@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026, Play Store) Textos da tela de boas-vindas e da política de privacidade dentro do app.
+     Os textos que mudam por canal (stable = loja, beta = site) ficam aqui no padrão (stable) e são trocados em src/beta e src/dev. -->
+<resources>
+    <string name="bv_voltar">Voltar</string>
+    <string name="bv_proximo">Próximo</string>
+    <string name="bv_comecar">Concordo, começar</string>
+    <string name="bv_passo">Passo %1$d de %2$d</string>
+    <string name="bv_ler_politica">Ler a política de privacidade</string>
+    <string name="bv_politica_titulo">Política de privacidade</string>
+    <string name="bv_fechar">Fechar</string>
+    <!-- vazio no stable (sem selo); BETA / TESTE nos outros canais -->
+    <string name="bv_canal_selo"></string>
+
+    <string name="bv1_titulo">Bem-vindo ao CriCri Mods</string>
+    <string name="bv1_texto">Abre o Among Us que você já tem no celular, com os mods do CriCri ligados.</string>
+    <string name="bv1_item1">Pelo ícone normal do Among Us, o jogo continua sem mod nenhum.</string>
+    <string name="bv1_item2">Você escolhe quais mods ligar, na aba Mods.</string>
+
+    <string name="bv2_titulo">Como funciona</string>
+    <string name="bv2_texto">Instale o Among Us pela Play Store e toque em JOGAR aqui.</string>
+    <string name="bv2_item1">Os mods vêm dentro deste app. Mod novo chega como atualização pela Play Store.</string>
+    <string name="bv2_item2">Na primeira vez, o app copia os dados do jogo para a pasta dele. Pode levar um pouco.</string>
+    <string name="bv2_item3">Os mods seguem a política de mods da Innersloth: o selo MOD fica na tela durante a partida.</string>
+
+    <string name="bv3_titulo">Seus dados</string>
+    <string name="bv3_texto">Antes de começar, o que este app faz com os seus dados:</string>
+    <string name="bv3_item1">Fica só no celular: as suas escolhas de mods, a cópia dos dados do jogo e os relatórios de erro (você decide se manda).</string>
+    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada.</string>
+    <string name="bv3_item3">O Among Us roda dentro deste app. O que o próprio jogo coleta segue a política de privacidade da Innersloth.</string>
+    <string name="bv3_item4">O app não lê a sua senha e não tem anúncios.</string>
+
+    <string name="bv_nao_afiliado">Este app não é afiliado ao Among Us nem à Innersloth LLC, e o conteúdo não é endossado nem patrocinado pela Innersloth LLC. Partes do material são propriedade da Innersloth LLC. © Innersloth LLC.</string>
+
+    <!-- RASCUNHO para o CriCri aprovar (06/12/2026). O mesmo texto vai para a página pública da política (docs/play-store/POLITICA-DE-PRIVACIDADE.md). -->
+    <string name="politica_privacidade_texto">O CriCri Mods é um app que abre o Among Us instalado no seu celular com os mods do CriCri.\n\nO QUE FICA NO SEU CELULAR\nAs suas escolhas de mods, uma cópia dos dados do jogo (para abrir com mods), os relatórios de erro e, se você conectar, a chave da sua conta do CRICRI BR (guardada criptografada). Nada disso sai do aparelho sozinho. O relatório de erro só sai se você tocar em Mandar e escolher para onde.\n\nO QUE SAI DO SEU CELULAR, E SÓ SE VOCÊ USAR\n• Conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live: o app fala com cricribr.com.br usando a chave da sua conta. A chave vai só no cabeçalho da conexão (HTTPS), nunca no endereço.\n• Entrar com o Google no jogo: o login acontece nas páginas oficiais do Google e da Innersloth. O app não vê a sua senha.\n• Mods: alguns mods falam com servidores do CriCri (por exemplo, o Servidor CRICRI BR e a Comunidade do CriCri Replay). Cada mod explica isso na própria página, na aba Mods.\n\nO AMONG US\nO jogo é da Innersloth LLC e roda dentro deste app. O que o próprio jogo coleta (conta, compras, relatórios do jogo) segue a política de privacidade da Innersloth.\n\nANÚNCIOS E COMPRAS\nO app não tem anúncios nem compras.\n\nAPAGAR OS SEUS DADOS\nDesinstalar o app apaga tudo o que ele guardou no celular. Para apagar os dados da sua conta do CRICRI BR, use o suporte no site cricribr.com.br.\n\nIDADE\nO app é para quem tem 13 anos ou mais.\n\nCONTATO\nPelo suporte do CRICRI BR, no site cricribr.com.br.</string>
+</resources>

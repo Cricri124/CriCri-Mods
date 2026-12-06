@@ -1,0 +1,64 @@
+# Política de privacidade do CriCri Mods — RASCUNHO para o CriCri aprovar
+
+> Antes de publicar: ele revisa, escolhe o endereço público (sugestão: `https://cricribr.com.br/privacidade-app`, página que AINDA NÃO
+> EXISTE) e põe a data. A Play exige a política num endereço público, ativo e sem login, e o mesmo texto dentro do app (já está:
+> boas-vindas → "Ler a política de privacidade", recurso `politica_privacidade_texto`). Mudou aqui, muda lá.
+
+---
+
+**Política de privacidade do CriCri Mods**
+Última atualização: [data]
+
+O CriCri Mods é um app gratuito, feito pelo CriCri (canal de Among Us), que abre o Among Us instalado no seu celular com os mods do
+CriCri. Este texto explica que dados o app usa, para quê e como apagar.
+
+**1. O que fica só no seu celular**
+- As suas escolhas de mods (ligados e desligados) e preferências do app.
+- Uma cópia dos dados do jogo, na pasta do próprio app, para abrir o jogo com mods.
+- Relatórios de erro quando o jogo fecha sozinho. Eles só saem do celular se você tocar em **Mandar** e escolher o app para mandar.
+- Se você conectar a conta do CRICRI BR: a chave da sua conta, guardada criptografada (chave do Android Keystore), fora do backup.
+
+**2. O que sai do seu celular, e só quando você usa**
+- **Conta do CRICRI BR, Twitch, fila da live, link da fila e aviso de live:** o app fala com `cricribr.com.br` usando a chave da sua
+  conta, sempre por HTTPS e só no cabeçalho da conexão. O servidor recebe o que a função precisa (por exemplo, entrar na fila ou
+  saber se há live). A Twitch é ligada à sua conta no site da Twitch; o app nunca vê senha nem token da Twitch.
+- **Entrar com o Google no jogo:** acontece nas páginas oficiais do Google e da Innersloth. O app não vê nem guarda a sua senha.
+- **Mods:** alguns mods conversam com servidores do CriCri — por exemplo, o Servidor CRICRI BR (salas e conta) e a Comunidade do CriCri
+  Replay (o identificador da conta do jogo e o nick, só quando você abre a Comunidade). Cada mod diz isso na página dele, na aba Mods.
+- **Versão Beta (site), não a da loja:** baixa a lista de mods e os mods do site do CRICRI BR. Esse pedido não leva dados seus.
+
+**3. O Among Us**
+O jogo é da Innersloth LLC e roda dentro deste app. O que o próprio jogo coleta (conta, compras, anúncios e relatórios do jogo) segue a
+política de privacidade da Innersloth: https://www.innersloth.com/privacy-policy/
+
+**4. O que o app não faz**
+Não tem anúncios, não vende dados, não tem rastreamento de terceiros, não lê seus contatos, fotos, localização ou microfone (para gravar
+o vídeo do replay, o Android pede a permissão de áudio só para captar o SOM DO JOGO; o microfone não é aberto).
+
+**5. Segurança**
+Tudo pela internet vai criptografado (HTTPS). A chave da conta fica criptografada no aparelho e nunca vai em endereço, registro ou
+relatório.
+
+**6. Idade**
+O app é para quem tem 13 anos ou mais.
+
+**7. Apagar os seus dados**
+Desinstalar o app apaga tudo o que ele guardou no celular. Para apagar os dados da sua conta do CRICRI BR (inclusive a ligação com a
+Twitch), use o suporte no site cricribr.com.br ou peça pelo contato abaixo.
+
+**8. Mudanças**
+Se esta política mudar, o app mostra o texto novo antes de você continuar.
+
+**9. Contato**
+[contato dele — e-mail ou suporte do CRICRI BR]
+
+Este app não é afiliado ao Among Us nem à Innersloth LLC, e o conteúdo não é endossado nem patrocinado pela Innersloth LLC. Partes do
+material são propriedade da Innersloth LLC. © Innersloth LLC.
+
+---
+
+## Conferir antes de publicar (o que eu não consegui garantir daqui)
+
+- [ ] O endereço da política da Innersloth acima (copiado do padrão do site deles; abrir e conferir).
+- [ ] O que o servidor faz com os dados da fila/conta bate com os termos do CRICRI BR (sessão do servidor).
+- [ ] Item 8: hoje as boas-vindas reaparecem quando `BoasVindasActivity.VERSAO` sobe — lembrar de subir ao mudar este texto.

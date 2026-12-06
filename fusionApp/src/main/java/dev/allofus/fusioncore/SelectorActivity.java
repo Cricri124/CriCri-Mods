@@ -266,6 +266,8 @@ public class SelectorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Utilities.init(this);
         setContentView(R.layout.activity_selector);
+        // (06/12, Play Store) fundo da abertura → cor lisa; boas-vindas + "Seus dados" na 1ª vez (BoasVindasActivity)
+        BoasVindasActivity.aoAbrir(this);
         // Usa o Application desta tela: a factory padrão do Lifecycle 2.6 guarda um singleton
         // que, no Robolectric, pode apontar para o Application/cache de outro teste.
         atualizacao = new ViewModelProvider(this,

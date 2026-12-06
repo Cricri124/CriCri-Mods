@@ -43,6 +43,7 @@ public class NovidadesDosModsTest {
     @Before
     public void preparar() throws Exception {
         ctx = ApplicationProvider.getApplicationContext();
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.ligado());
         site = new CatalogoDeTeste();
     }
 

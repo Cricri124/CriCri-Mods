@@ -97,6 +97,7 @@ public class ModsRemotosTest {
     /** A newer Replay on the site (downloaded, sha256 ok) replaces the one inside the APK and is what JOGAR installs. */
     @Test
     public void versaoNovaDoSite_substituiADoApk_eEInstalada() throws Exception {
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.ligado());
         ModsRemotos.chaveParaTeste = publica();
         byte[] dll = "replay novo".getBytes(StandardCharsets.UTF_8);
         JSONObject replay = mod("com.cricri.replay", "9.0.0", "CriCriReplay.dll", "CriCriReplay-9.0.0.dll", dll);
@@ -126,6 +127,7 @@ public class ModsRemotosTest {
     /** Emergency switch: "retirado" takes the mod out of the list and out of the plugins folder. */
     @Test
     public void retirado_saiDaListaEDaPastaDosPlugins() throws Exception {
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", dev.allofus.fusioncore.tools.ModsRemotos.ligado());
         ModsRemotos.chaveParaTeste = publica();
         File bepinex = new File(ctx.getCacheDir(), "BepInEx-teste2");
         ModsManager.install(ctx, bepinex);

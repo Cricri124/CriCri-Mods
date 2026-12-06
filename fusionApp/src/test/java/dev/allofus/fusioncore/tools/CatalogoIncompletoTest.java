@@ -51,6 +51,7 @@ public class CatalogoIncompletoTest {
 
     @Before
     public void preparar() throws Exception {
+        org.junit.Assume.assumeTrue("canal sem catálogo do site (stable/Play)", ModsRemotos.ligado());
         ctx = ApplicationProvider.getApplicationContext();
         prefs = ctx.getSharedPreferences("teste_catalogo", Context.MODE_PRIVATE);
         KeyPairGenerator g = KeyPairGenerator.getInstance("EC");

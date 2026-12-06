@@ -722,15 +722,19 @@ public class BootstrapActivity extends AppCompatActivity {
         Abertura.etapa(Abertura.UNITY);
         setPhaseStatus(getString(R.string.bootstrap_status_detecting_version));
         String version = UnityUtils.TryGetVersion(copiedData);
+        boolean libunityEmbutida = false;
         if (!BuildConfig.ALLOW_RUNTIME_DOWNLOADS) {
-            useOriginalLibUnity = true;
+            // (06/12, Play Store) o build sem downloads usa a libunity de DENTRO do app, se o build trouxer (PecasDaUnityEmbutidas);
+            // sem ela, a do jogo (e a falha honesta logo abaixo quando a do jogo não liga o BepInEx)
+            libunityEmbutida = version != null && dev.allofus.fusioncore.tools.PecasDaUnityEmbutidas.libunity(appContext, codeCacheScoped, version, targetGameAbi);
+            useOriginalLibUnity = !libunityEmbutida;
         }
         if (version == null) {
             Log.e(TAG, "Failed to determine Unity version! BepInEx may not work correctly.");
             version = BACKUP_UNITY_VERSION;
             useOriginalLibUnity = true;
-        } else if (useOriginalLibUnity) {
-            Log.i(TAG, "Skipping libunity download");
+        } else if (useOriginalLibUnity || libunityEmbutida) {
+            Log.i(TAG, libunityEmbutida ? "Using the libunity shipped inside the app" : "Skipping libunity download");
         } else {
             Log.i(TAG, "Determined Unity version: " + version);
             if (LibUnityDownloader.downloadAndCacheSafely(codeCacheScoped, version, targetGameAbi, new LibUnityDownloader.DownloadProgressListener() {
@@ -795,7 +799,11 @@ public class BootstrapActivity extends AppCompatActivity {
                         }
                     });
             if (!BuildConfig.ALLOW_RUNTIME_DOWNLOADS) {
-                Utilities.setUnityBaseLibrariesSource(bepInExDir, "");
+                // (06/12, Play Store) as bibliotecas base de DENTRO do app, se o build trouxer: o zip fica onde o BepInEx procura antes de
+                // baixar (o mesmo lugar do UnityBaseLibraries), então nada é baixado. Sem elas, fonte vazia = o BepInEx não baixa.
+                boolean baseEmbutida = !BACKUP_UNITY_VERSION.equals(version)
+                        && dev.allofus.fusioncore.tools.PecasDaUnityEmbutidas.bibliotecasBase(appContext, bepInExDir, version);
+                Utilities.setUnityBaseLibrariesSource(bepInExDir, baseEmbutida ? Utilities.DEFAULT_UNITY_BASE_LIBRARIES_SOURCE : "");
             } else {
                 Utilities.setUnityBaseLibrariesSource(bepInExDir, Utilities.DEFAULT_UNITY_BASE_LIBRARIES_SOURCE);
                 if (!BACKUP_UNITY_VERSION.equals(version)) {
