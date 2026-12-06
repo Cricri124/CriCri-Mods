@@ -1,0 +1,5 @@
+9efee0211f54fa6819b2986e717ab1e246a8fb133654ac0bff972c9861c6bf44  /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriArms.dll
+8e922e77e18f7f848c25d25079597e3723eeb9306a86ccb81af915deffdb2718  /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriConta.dll
+7129380e9495a9d4353667b25dfc0d40a01b34796ae20bafbe10446ab69fa7eb  /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriOtimizacao.dll
+af8985c1bdb1fbf80d4ef1be088ef8a4af008251a620fca9abd8eeec6ebfba98  /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriReplay.dll
+a516a7ffb5d6971b3726b5318d25dff9c623255e52d00534fd2f88170d434653  /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriServidor.dll

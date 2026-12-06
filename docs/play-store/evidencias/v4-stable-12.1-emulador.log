@@ -1,0 +1,119 @@
+12-06 16:29:15.676  2534  2534 I FusionCore: Storage directory: /storage/emulated/0/Android/data/br.com.cricribr.mods/files
+12-06 16:29:16.758  2534  2534 I FusionCore: Among Us installed: 2026.12.1
+12-06 16:29:18.462  2534  2737 I FusionCore: Skipping libunity download
+12-06 16:29:18.465  2534  2913 I FusionCore: Keeping existing /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/config/BepInEx.cfg
+12-06 16:29:19.277  2534  2913 I FusionCore: Unpacked BepInEx-arm64.zip (47 files) in 827 ms
+12-06 16:29:21.501  2534  2737 I FusionCore: The game's own libunity lacks UnityEngine.Application::SetLogCallbackDefined: BepInEx starts with UnityLogListening = false
+12-06 16:29:21.517  2534  2913 I FusionCore: Unpacked dotnet-arm64.zip (174 files) in 2240 ms
+12-06 16:29:21.550  2534  2737 I CriCriMods: Installed CriCri Replay 1.9.0 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriReplay.dll
+12-06 16:29:21.574  2534  2737 I CriCriMods: Servidor CRICRI BR 0.5.1 already installed
+12-06 16:29:21.580  2534  2737 I CriCriMods: Otimização 1.0.0 already installed
+12-06 16:29:21.582  2534  2737 I CriCriMods: Login 0.2.1 already installed
+12-06 16:29:21.604  2534  2737 I CriCriMods: Installed Among Arms 0.3.2 to /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/plugins/CriCriArms.dll
+12-06 16:29:22.086  2534  2737 I FusionCore: Initializing Fusion for com.innersloth.spacemafia via com.innersloth.spacemafia/com.innersloth.spacemafia.EosUnityPlayerActivity
+12-06 16:29:22.371  2534  2534 I FusionCore: FusionCore bootstrap starting...
+12-06 16:29:22.377  2534  2534 I FusionCore: Executing Fusion bootstrap from libmain namespace...
+12-06 16:29:22.542  2534  2534 I FusionCore: FusionCore bootstrap finished successfully.
+12-06 16:29:22.544  2534  2534 I FusionCore: Installing il2cpp hooks...
+12-06 16:29:22.546  2534  2534 I FusionCore: il2cpp hooks installed successfully!
+12-06 16:29:22.546  2534  2534 I FusionCore: FusionCore bootstrap finished successfully.
+12-06 16:29:23.210  2534  3045 D FusionCore: Skipping component enablement: ComponentInfo{com.innersloth.spacemafia/com.google.android.play.core.assetpacks.AssetPackExtractionService}
+12-06 16:29:23.211  2534  3045 D FusionCore: Skipping component enablement: ComponentInfo{com.innersloth.spacemafia/com.google.android.play.core.assetpacks.ExtractionForegroundService}
+12-06 16:29:23.274  2534  3045 I FusionCore: il2cpp_init called with domain: IL2CPP Root Domain
+12-06 16:29:23.878  2534  3045 I FusionCore: Using /apex/com.android.conscrypt/cacerts for SSL certificates
+12-06 16:29:23.879  2534  3045 I Fusion.NET: Preparing CLR properties
+12-06 16:29:23.890  2534  3045 D Fusion.NET: TPA Path: /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/0Harmony.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AsmResolver.DotNet.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AsmResolver.PE.File.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AsmResolver.PE.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AsmResolver.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AssetRipper.CIL.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/AssetRipper.Primitives.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/BepInEx.Core.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/BepInEx.Preloader.Core.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/BepInEx.Unity.Common.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/BepInEx.Unity.IL2CPP.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Cpp2IL.Core.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Disarm.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Gee.External.Capstone.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Iced.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Il2CppInterop.Common.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Il2CppInterop.Generator.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Il2CppInterop.HarmonySupport.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Il2CppInterop.Runtime.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/LibCpp2IL.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Bcl.AsyncInterfaces.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.CSharp.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.DependencyInjection.Abstractions.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.DependencyInjection.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.Logging.Abstractions.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.Logging.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.Options.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Microsoft.Extensions.Primitives.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Mono.Cecil.Mdb.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Mono.Cecil.Pdb.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Mono.Cecil.Rocks.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/BepInEx/core/Mono.Cecil.dll:/storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innerslot
+12-06 16:29:24.598  2534  3045 I Fusion.NET: coreclr_initialize attempt 1 -> hr=0 (0x00000000), hostHandle=0x7d7a2ce79df0, domainId=1
+12-06 16:29:24.598  2534  3045 I Fusion.NET: CoreCLR started; AppDomain 1 created
+12-06 16:29:24.598  2534  3045 I Fusion.NET: Creating delegate for BepInEx.Unity.IL2CPP.FusionCoreEntrypoint.Start in BepInEx.Unity.IL2CPP
+12-06 16:29:24.730  2534  3045 I Fusion.NET: Managed delegate created
+12-06 16:29:28.210  2534  3045 V Fusion.NET: [Message: Preloader] BepInEx 6.0.0-fusion.621 - libil2cpp (12/06/2026 07:35:12)
+12-06 16:29:28.211  2534  3045 V Fusion.NET: [Message: Preloader] Built from commit e8eb1db36ab89fea799e429e49226ae5750ecca6
+12-06 16:29:28.216  2534  3045 I Fusion.NET: [Info   :   BepInEx] System platform: Linux 64-bit Android ARM64
+12-06 16:29:28.216  2534  3045 I Fusion.NET: [Info   :   BepInEx] Process bitness: 64-bit (x64)
+12-06 16:29:28.226  2534  3045 I Fusion.NET: [Info   :   BepInEx] Running under Unity 2022.3.62f3
+12-06 16:29:28.231  2534  3045 I Fusion.NET: [Info   :   BepInEx] Runtime version: 10.0.5
+12-06 16:29:28.232  2534  3045 I Fusion.NET: [Info   :   BepInEx] Runtime information: .NET 10.0.5-dev
+12-06 16:29:29.838  2534  3045 I Fusion.NET: [Info   : Preloader] 0 patcher plugins loaded
+12-06 16:29:30.128  2534  3045 I Fusion.NET: [Info   : Preloader] 0 assemblies discovered
+12-06 16:29:30.154  2534  3045 V Fusion.NET: [Message:AssemblyPatcher] Executing 0 patch(es)
+12-06 16:29:30.486  2534  3045 W Fusion.NET: [Warning:Il2CppInterop] Failed to resolve il2cpp export 'il2cpp_unity_liveness_calculation_begin' (mapped 'il2cpp_unity_liveness_calculation_begin')
+12-06 16:29:30.491  2534  3045 W Fusion.NET: [Warning:Il2CppInterop] Failed to resolve il2cpp export 'il2cpp_unity_liveness_calculation_end' (mapped 'il2cpp_unity_liveness_calculation_end')
+12-06 16:29:30.502  2534  3045 V Fusion.NET: [Message:   BepInEx] Chainloader initialized
+12-06 16:29:30.577  2534  3045 I Fusion.NET: Executed delegate!
+12-06 16:29:30.577  2534  3045 I FusionCore: il2cpp_init returned: 1
+12-06 16:29:33.426  2534  3045 I Fusion.NET: [Info   :   BepInEx] 5 plugins to load
+12-06 16:29:33.531  2534  3045 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - conta 0.2.1]
+12-06 16:29:34.698  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] CriCri Mods conta 0.2.1: sem login do Google (nenhum login salvo no app); o jogo segue o caminho normal
+12-06 16:29:37.514  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em AndroidClient.GetIdToken
+12-06 16:29:37.676  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em PlayGamesPlatform.GetIdToken
+12-06 16:29:37.782  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em AndroidTokenClient.GetIdToken
+12-06 16:29:38.035  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.OnGoogleAuthenticated
+12-06 16:29:38.160  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.LoginWithCorrectPlatformImpl
+12-06 16:29:38.232  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.BeginLoginFlowWithDeviceID
+12-06 16:29:38.333  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.EndFinalPartsOfLoginFlowFullAccount (antes e depois)
+12-06 16:29:38.414  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.EndFinalPartsOfLoginFlowTempAccount
+12-06 16:29:38.511  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.BeginMergeGuestAccountFlow
+12-06 16:29:38.632  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] gancho em EOSManager.OnAuthExpirationCallback
+12-06 16:29:38.641  2534  3045 I Fusion.NET: [Info   :CriCri Mods - conta] [conta] carregou em 5087 ms (ganchos 3935)
+12-06 16:29:38.644  2534  3045 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - jogo 1.0.0]
+12-06 16:29:39.661  2534  3045 W Fusion.NET: [Warning:CriCri Mods - jogo] [seguro] a abertura anterior nao chegou ao menu (5 seguida(s))
+12-06 16:29:39.662  2534  3045 W Fusion.NET: [Warning:CriCri Mods - jogo] [seguro] MODO SEGURO nesta abertura (nada do desempenho liga; as escolhas ficam guardadas)
+12-06 16:29:40.078  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [jogo] gancho em AdsManager.InitLevelPlay
+12-06 16:29:40.141  2534  3045 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void OptionsMenuBehaviour::Start()
+12-06 16:29:40.167  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [jogo] gancho em OptionsMenuBehaviour.Start
+12-06 16:29:40.341  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que RamCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:40.351  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [perfil] primeira vez -> perfil equilibrado
+12-06 16:29:40.367  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] CriCri Mods jogo 1.0.0: perfil equilibrado (MODO SEGURO), escala 100%, decorativos 0, sem pets dos outros False, texturas leves False, limpar memoria True, monitor 0; barra do ping 0, nivel 2, fora da tela True, sombra do PC False, fps 60, resolucao 50%, contador False, suave True, AA 0x, texturas max True, daltonico cor True, flash True
+12-06 16:29:40.381  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [seguranca] MODO SEGURO, barrados [], jogo 2026.12.1 | recursos: fora-da-tela=ok, escala=ok, decorativos=ok, pets=ok, memoria=ok, sombra-gpu=ok, automatico=ok, monitor=ok, medidores=ok, aparelho=ok, benchmark=ok
+12-06 16:29:40.381  2534  3045 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Mods - servidor CRICRI BR 0.5.1]
+12-06 16:29:41.621  2534  3045 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void GameSettingMenu::OnEnable()
+12-06 16:29:41.689  2534  3045 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void LobbyViewSettingsPane::OnEnable()
+12-06 16:29:41.715  2534  3045 I Fusion.NET: [Info   :CriCri Mods - servidor CRICRI BR] CriCri Mods servidor 0.5.1: regiao CriCri BR; opcoes da sala sem chave (cole no app pra ver); carregou em 1321 ms (tipos 1182, ganchos 139)
+12-06 16:29:41.715  2534  3045 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Among Arms 0.1.0]
+12-06 16:29:42.419  2534  3045 I Fusion.NET: [Info   :CriCri Among Arms] [arms] opções da sala do CRICRI BR: achei
+12-06 16:29:42.515  2534  3045 I Fusion.NET: [Info   :CriCri Among Arms] CriCri Among Arms 0.1.0 (celular) — analógicos ou arrastar na tela mexem os braços; os dois dedos pra cima ou o AGARRAR fecham a mão.
+12-06 16:29:42.515  2534  3045 I Fusion.NET: [Info   :   BepInEx] Loading [CriCri Replay 1.9.0]
+12-06 16:29:42.560  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] plataforma: Android · pasta /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData (persistentDataPath) · vídeo .mp4 e ABRIR PASTA desligados
+12-06 16:29:42.682  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [gravador] marcador: tecla configurada F9 (BepInEx\config\com.cricri.replay.cfg, [Gravador] TeclaDoMarcador)
+12-06 16:29:42.753  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] CriCri Replay v1.9 (versão lida de InformationalVersion: 1.9.0)
+12-06 16:29:42.754  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] instalando gancho MainMenuManager.Start
+12-06 16:29:42.803  2534  3045 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void MainMenuManager::Start()
+12-06 16:29:42.831  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] gancho ok: MainMenuManager.Start
+12-06 16:29:42.905  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [proteção] gancho ok: CosmeticsCache.ClearUnusedCosmetics (pula a limpeza se ela fosse derrubar o começo da partida)
+12-06 16:29:42.941  2534  3045 I Fusion.NET: [Info   :Il2CppInterop] Using data hook for function void MainMenuManager::Awake()
+12-06 16:29:42.967  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [proteção] gancho ok: MainMenuManager.Awake (as opções atuais voltam a ser as da SALA dele antes da tela de criar sala)
+12-06 16:29:42.983  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] instalando gancho AmongUsClient.ExitGame
+12-06 16:29:43.075  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] gancho ok: AmongUsClient.ExitGame
+12-06 16:29:43.090  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] sinal pros outros mods: cricri.replay.tocando = false (mod carregado)
+12-06 16:29:43.325  2534  3045 I Fusion.NET: [Info   :CriCri Replay] CriCri Replay v1.9.0 — grava partidas em /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData/CriCri Replay/partidas · lê também as antigas de /storage/emulated/0/Android/data/br.com.cricribr.mods/files/com.innersloth.spacemafia/PersistentData/CriCri Olho/partidas
+12-06 16:29:43.334  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] carga: Load 801 ms (config 151 · tipo 43,3 · menu 114 · protecao 129 · gravador 10,7 · saida 95,3 · pulso 256)
+12-06 16:29:43.335  2534  3045 V Fusion.NET: [Message:   BepInEx] Chainloader startup complete
+12-06 16:29:43.646  2534  3045 I Fusion.NET: [Info   :CriCri Replay] [replay] app voltou do fundo
+12-06 16:29:43.704  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que MipmapCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.707  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que AaCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.713  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que NivelCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.720  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que ListaDeTelasCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.725  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que AnisoCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.734  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que HzRatioCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.736  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que HzVelhoCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.739  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [jogo] graficos do jogo: qualidade ?, fps alvo -1, AA -1, mipmap limite -1, aniso -1, tela 1143x514, atual 1143x514@0, nativa 2400x1080, modos [], app diz max 60 Hz, fixedDeltaTime 0.0333333
+12-06 16:29:43.743  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que CaptureDtCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.747  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [captura] Replay achado: gravar tela True, gravador True
+12-06 16:29:43.784  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que VSyncCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.828  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que PrioridadeCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.831  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que FatiaCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.831  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [flash] carregamento do jogo: prioridade -1, upload -1 ms por quadro
+12-06 16:29:43.840  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [flash] carregamento do jogo de volta (modo flash desligado)
+12-06 16:29:43.856  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [leve] desligado (animacoes como o jogo deixou): 0 do mapa, 0 de jogadores
+12-06 16:29:43.895  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que BateriaCru usa (TypeLoadException); essa parte fica desligada
+12-06 16:29:43.938  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que ProcessadorCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.941  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que NucleosCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.943  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que PlacaCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:43.951  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [aparelho] Android API 35, Google sdk_gphone64_x86_64, ? (4 nucleos), ? Vulkan, RAM -1 MB
+12-06 16:29:43.999  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [jogo] cena EarlyInitialization
+12-06 16:29:44.389  2534  3045 I Fusion.NET: [Info   :CriCri Among Arms] [arms] ponte do celular: CriCriServidor (produção)
+12-06 16:29:44.392  2534  3045 I Fusion.NET: [Info   :CriCri Among Arms] [arms] rede dos braços desligada: fora de sala online
+12-06 16:29:44.602  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que MemUnityCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:44.605  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que MemReservadaCru usa (MissingMethodException); essa parte fica desligada
+12-06 16:29:44.611  2534  3045 I Fusion.NET: [Info   :CriCri Mods - jogo] [compat] o jogo nao tem o que ContadoresCru usa (MissingMethodException); essa parte fica desligada
