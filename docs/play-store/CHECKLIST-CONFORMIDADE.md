@@ -7,7 +7,10 @@ Fontes de cada regra: `PESQUISA-POLITICAS.md`.
 
 - [x] Nenhum download de código executável: `ALLOW_RUNTIME_DOWNLOADS=false` fixo no sabor stable; `MODS_URL=""`; `InteropPronto` e
       `UnityBaseLibraries` dependem dos dois → desligados. Evidência: `BuildConfig` do stableRelease (PLAY-STORE.md → Evidências).
-- [x] Sem autoatualização: `REQUEST_INSTALL_PACKAGES` removida do manifesto do stable; `CAMPO_APP_NO_CATALOGO=""`.
+- [x] Catálogo e DLLs baixados por um APK antigo do site (quem migra no mesmo pacote) não são lidos no stable (`atual()`/`baixado()`
+      → null; `CanalDoAppNaLojaTest`). No emulador, o logcat do stable não mostra nenhuma consulta ao site.
+- [x] Sem autoatualização: `REQUEST_INSTALL_PACKAGES` removida do manifesto do stable; `CAMPO_APP_NO_CATALOGO=""` (conferido no
+      manifesto do AAB e por `dumpsys package` no emulador).
 - [x] Sem `QUERY_ALL_PACKAGES` e sem `MANAGE_EXTERNAL_STORAGE`; `<queries>` só do jogo.
 - [x] targetSdk 36 (exigência desde 31/08/2026).
 - [x] Bibliotecas nativas alinhadas em 16 KB (`ferramentas/alinhamento-16kb.js` no AAB).
