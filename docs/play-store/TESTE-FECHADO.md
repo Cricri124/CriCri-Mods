@@ -12,7 +12,9 @@ menos 12 testadores inscritos SEM interrupção por 14 dias**. Contar com folga:
    `bash gerar-aab-stable.sh <arquivo-assinatura.properties> <versão>` (usa a mesma configuração provada com a chave de teste).
 4. Preencher Conteúdo do app: política de privacidade (endereço público), Data Safety (DATA-SAFETY.md), público-alvo 13+, IARC,
    serviços em primeiro plano (PERMISSOES.md, 2 vídeos), anúncios = não, acesso ao app (funciona sem login).
-5. Criar um **Grupo do Google** "CriCri Mods – testadores" (mais fácil de gerir que lista de e-mail) e pôr na faixa **Teste fechado**.
+5. **Grupo do Google dos testadores (criado por ele em 06/12, entrada aberta):** `testadores-cricrimods@googlegroups.com`
+   (https://groups.google.com/g/testadores-cricrimods). É ESSE endereço que vai na faixa **Teste fechado** (Testadores → Grupos do Google).
+   A lista de membros fica só no Google: nenhum e-mail de testador entra neste repositório.
 
 ## Quem chamar (20 pessoas)
 
@@ -43,6 +45,7 @@ menos 12 testadores inscritos SEM interrupção por 14 dias**. Contar com folga:
 
 ## Atenção
 
-- **Sem a libunity embutida, o Stable não carrega mod no Among Us 2026.12.1** (ver ANALISE-ARQUITETURA.md, "bloqueio técnico"). O teste
-  fechado só começa depois de resolver isso; senão os 14 dias medem uma falha.
+- ~~Sem a libunity embutida, o Stable não carrega mod no Among Us 2026.12.1~~ Resolvido pelo caminho (a) (CAMINHO-A-LIBUNITY-DO-JOGO.md):
+  os 5 mods rodam com a libunity do próprio jogo 12.1, provado no emulador e no celular dele.
+- O AAB do teste só sai depois que as versões compatíveis estiverem publicadas no catálogo do site (o AAB = produção; decisão de 06/12).
 - Internal app sharing (link rápido) reassina com outra chave: serve para o 1º teste, mas não instala por cima do APK do site.
