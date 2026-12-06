@@ -62,6 +62,8 @@ public final class ModsRemotos {
             "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE+tR4fp0D0n3TRIPzaexS9oYq4wmYSeAmlmgaccxkjr9p+lB6d6aHktsF7RN0woAiz4IrL3ETjpQ5H+bK0FtgMA==";
     /** Tests only. */
     static String chaveParaTeste;
+    /** Tests only: the screen tests never reach the site (verificar does nothing). */
+    static volatile boolean semRedeParaTeste;
 
     static final String PASTA = "mods-remotos";
     private static final String CATALOGO = "catalogo.json";
@@ -126,8 +128,16 @@ public final class ModsRemotos {
         }
     }
 
-    /** Parses and checks a downloaded catalog; minimo = the last number accepted (0 = none yet). */
+    /** Parses and checks a downloaded catalog of the stable channel; minimo = the last number accepted (0 = none yet). */
     static Catalogo conferir(byte[] json, byte[] assinaturaBase64, int minimo) throws Recusado {
+        return conferir(json, assinaturaBase64, minimo, CanalDoApp.ESTAVEL);
+    }
+
+    /**
+     * (06/12) The same, for a channel (CanalDoApp): the signed "canal" must be the one asked for. A catalog without it is the stable
+     * one (every catalog before the beta channel), so a stable catalog can never be served as the beta one, nor the other way round.
+     */
+    static Catalogo conferir(byte[] json, byte[] assinaturaBase64, int minimo, String canal) throws Recusado {
         if (json == null || json.length == 0 || json.length > LIMITE_CATALOGO) throw new Recusado("catalogo vazio ou grande demais");
         byte[] assinatura;
         try {
@@ -139,6 +149,8 @@ public final class ModsRemotos {
         try {
             JSONObject raiz = new JSONObject(new String(json, StandardCharsets.UTF_8));
             if (raiz.optInt("formato", 0) != 1) throw new Recusado("formato desconhecido");
+            String doCatalogo = raiz.optString("canal", CanalDoApp.ESTAVEL);
+            if (!doCatalogo.equals(CanalDoApp.normalizar(canal))) throw new Recusado("catalogo do canal " + doCatalogo + ", pedido o " + canal);
             int numero = raiz.getInt("numero");
             if (numero < minimo) throw new Recusado("numero " + numero + " abaixo do ultimo aceito (" + minimo + ")");
             JSONArray lista = raiz.getJSONArray("mods");
@@ -170,28 +182,59 @@ public final class ModsRemotos {
         return new File(context.getFilesDir(), PASTA);
     }
 
+    /** (06/12) The folder of a channel: the stable one stays where it always was (nothing to migrate), the beta one next to it. */
+    static File pasta(Context context, String canal) {
+        return CanalDoApp.BETA.equals(canal) ? new File(context.getFilesDir(), PASTA + "-beta") : pasta(context);
+    }
+
+    static SharedPreferences prefs(Context context, String canal) {
+        return context.getApplicationContext().getSharedPreferences(CanalDoApp.BETA.equals(canal) ? PREFS + "_beta" : PREFS, Context.MODE_PRIVATE);
+    }
+
     /** This build checks the site for mods (MODS_URL is https; "" turns it off). */
     public static boolean ligado() {
         return BuildConfig.MODS_URL.startsWith("https://");
     }
 
-    /** The last accepted catalog, checked again from disk (null when there is none). */
+    /**
+     * The last accepted catalog of the channel in use, checked again from disk (null when there is none). (06/12) On the beta channel,
+     * while the beta catalog has not come down yet, the stable one is used: choosing beta never leaves the person without mods.
+     */
     public static Catalogo atual(Context context) {
-        File dir = pasta(context);
+        if (CanalDoApp.beta(context)) {
+            Catalogo beta = guardado(context, CanalDoApp.BETA);
+            if (beta != null) return beta;
+        }
+        return guardado(context, CanalDoApp.ESTAVEL);
+    }
+
+    /** The accepted catalog of one channel on disk (null when there is none or it no longer checks). */
+    static Catalogo guardado(Context context, String canal) {
+        File dir = pasta(context, canal);
         File json = new File(dir, CATALOGO), sig = new File(dir, ASSINATURA);
         if (!json.isFile() || !sig.isFile()) return null;
         try {
-            return conferir(ler(json, LIMITE_CATALOGO), ler(sig, 4096), 0);
+            return conferir(ler(json, LIMITE_CATALOGO), ler(sig, 4096), 0, canal);
         } catch (Exception e) {
-            Log.w(TAG, "catalogo do site guardado nao confere mais; ignorado: " + e.getMessage());
+            Log.w(TAG, "catalogo do site (" + canal + ") guardado nao confere mais; ignorado: " + e.getMessage());
             return null;
         }
     }
 
-    /** The downloaded DLL of a catalog entry, only if its sha256 is the signed one (null otherwise). */
+    /**
+     * The downloaded DLL of a catalog entry, only if its sha256 is the signed one (null otherwise). (06/12) Looks in the beta folder
+     * first when the beta channel is in use; the sha256 decides, so a file from the other folder is only used when it is the very one.
+     */
     public static File baixado(Context context, String url, String sha256) {
         if (url == null || !NOME_SEGURO.matcher(url).matches()) return null;
-        File f = new File(pasta(context), url);
+        if (CanalDoApp.beta(context)) {
+            File beta = conferido(new File(pasta(context, CanalDoApp.BETA), url), sha256);
+            if (beta != null) return beta;
+        }
+        return conferido(new File(pasta(context), url), sha256);
+    }
+
+    private static File conferido(File f, String sha256) {
         if (!f.isFile()) return null;
         try {
             return sha256(ler(f, LIMITE_DLL)).equalsIgnoreCase(sha256) ? f : null;
@@ -219,15 +262,18 @@ public final class ModsRemotos {
     /** Checks the site at most every 10 minutes (or now, with forcar); depois runs on the main thread if anything
      *  changed (a new catalog accepted or a DLL downloaded). */
     public static void verificar(Context context, boolean forcar, Runnable depois) {
+        if (semRedeParaTeste) return;
         Context app = context.getApplicationContext();
-        SharedPreferences prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String canal = CanalDoApp.atual(app);
+        SharedPreferences prefs = prefs(app, canal);
         long agora = System.currentTimeMillis();
         if (!forcar && agora - prefs.getLong("ultima_verificacao", 0) < INTERVALO_MS) return;
         prefs.edit().putLong("ultima_verificacao", agora).apply();
         fila.execute(() -> {
             boolean mudou = false;
             try {
-                mudou = atualizar(app, prefs, ModsRemotos::baixarDoSite);
+                String base = CanalDoApp.urlDosMods(canal);
+                mudou = atualizar(app, prefs, (nome, limite) -> baixar(base + nome, limite), canal);
                 if (prefs.getInt(FALTARAM, 0) > 0) {
                     new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app, R.string.mods_do_site_incompletos, Toast.LENGTH_LONG).show());
                 }
@@ -243,10 +289,6 @@ public final class ModsRemotos {
         byte[] baixar(String nome, int limite) throws IOException;
     }
 
-    private static byte[] baixarDoSite(String nome, int limite) throws IOException {
-        return baixar(BuildConfig.MODS_URL + nome, limite);
-    }
-
     /**
      * (03/12, 0.3.5) The DLLs come down BEFORE the catalog is written. It used to be the other way round: when one download failed, the new
      * catalog was already the current one, the mod it pointed to was not there, and the app went back, without a word, to the old DLL inside
@@ -255,18 +297,23 @@ public final class ModsRemotos {
      * ("retirado" is the emergency switch and never waits for a download).
      */
     static boolean atualizar(Context app, SharedPreferences prefs, Fonte site) throws Exception {
+        return atualizar(app, prefs, site, CanalDoApp.ESTAVEL);
+    }
+
+    /** (06/12) The same for one channel: its own folder and its own "ultimo_numero" (the prefs given are the channel's). */
+    static boolean atualizar(Context app, SharedPreferences prefs, Fonte site, String canal) throws Exception {
         if (!ligado()) return false;
         int ultimo = prefs.getInt("ultimo_numero", 0);
         byte[] json = site.baixar(CATALOGO, LIMITE_CATALOGO);
         byte[] sig = site.baixar(ASSINATURA, 4096);
         Catalogo c;
         try {
-            c = conferir(json, sig, ultimo);
+            c = conferir(json, sig, ultimo, canal);
         } catch (Recusado r) {
             Log.w(TAG, "mods do site: catalogo recusado (" + r.getMessage() + ")");
             return false;
         }
-        File dir = pasta(app);
+        File dir = pasta(app, canal);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("sem pasta " + dir);
         boolean mudou = c.numero != ultimo;
         int faltaram = 0;
@@ -278,7 +325,7 @@ public final class ModsRemotos {
             if (m.optBoolean("retirado", false)) continue;
             String url = m.getString("url"), sha = m.getString("sha256");
             usados.add(url);
-            if (baixado(app, url, sha) != null) continue;
+            if (conferido(new File(dir, url), sha) != null) continue;
             byte[] dll;
             try {
                 dll = site.baixar(url, LIMITE_DLL);
@@ -299,7 +346,7 @@ public final class ModsRemotos {
         prefs.edit().putInt(FALTARAM, faltaram).apply();
         if (faltaram > 0) {
             prefs.edit().putLong("ultima_verificacao", 0).apply();   // the next opening tries again, without waiting the 10 minutes
-            Catalogo antes = atual(app);
+            Catalogo antes = guardado(app, canal);
             if (antes != null && antes.numero < c.numero && !retiraMais(antes, c)) {
                 Log.w(TAG, "mods do site: catalogo n " + c.numero + " veio incompleto (" + faltaram + "); fica o n " + antes.numero);
                 return false;

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (06/12/2026) Canal de atualização do app (tools/CanalDoApp). Cada sabor do build pode sobrescrever estes dois valores numa pasta
+     res/values do sabor (a sessão play-store cuida dos sabores): o estável da Play Store, por exemplo, com cricri_canal_trocavel=false. -->
+<resources>
+    <string name="cricri_canal_padrao" translatable="false">estavel</string>
+    <bool name="cricri_canal_trocavel">true</bool>
+
+    <string name="canal_titulo">Canal de atualização</string>
+    <string name="canal_estavel_texto">Você está no Estável: as versões já testadas, as mesmas de todo mundo.</string>
+    <string name="canal_beta_texto">Você está no BETA: recebe os mods novos antes, direto do site. Pode ter erro.</string>
+    <string name="canal_ir_beta">Entrar no Beta</string>
+    <string name="canal_voltar">Voltar para o Estável</string>
+    <string name="canal_cancelar">Agora não</string>
+    <string name="canal_confirmar_beta_titulo">Entrar no canal Beta?</string>
+    <string name="canal_confirmar_beta_texto">Os mods novos chegam antes de todo mundo, direto do site, e podem ter erro. Quando sair um app beta, ele aparece no topo para atualizar.\n\nDá para voltar para o Estável quando quiser: os mods voltam na hora. O app beta, se você instalar, fica até sair um Estável mais novo.</string>
+    <string name="canal_confirmar_voltar_titulo">Voltar para o Estável?</string>
+    <string name="canal_confirmar_voltar_texto">Os mods voltam agora para as versões estáveis. Se você instalou um app beta, ele continua até sair um Estável mais novo (o Android não deixa voltar de versão).</string>
+    <string name="canal_trocado_beta">Você entrou no Beta. Procurando os mods novos…</string>
+    <string name="canal_trocado_estavel">Você voltou para o Estável.</string>
+</resources>

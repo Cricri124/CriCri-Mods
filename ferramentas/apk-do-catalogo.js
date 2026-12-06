@@ -6,7 +6,8 @@ const crypto = require('crypto');
 const LIMITE_APK = 400 * 1024 * 1024; // AtualizacaoDoApp.LIMITE_APK
 const OPCOES = ['--apk', '--apk-versao', '--apk-codigo'];
 
-function lerOpcoesApk(args) {
+// (06/12) canal 'beta': a versão pode ter o sufixo -betaN (0.3.8-beta1) e o APK fica em /mods/beta/.
+function lerOpcoesApk(args, canal) {
   const valores = {};
   for (let i = 0; i < args.length; i++) {
     if (!OPCOES.includes(args[i])) continue;
@@ -20,7 +21,9 @@ function lerOpcoesApk(args) {
   if (OPCOES.some(nome => valores[nome] === undefined))
     throw new Error('use --apk <arquivo> --apk-versao 0.3.x --apk-codigo N juntos');
   const versao = valores['--apk-versao'];
-  if (!/^0\.3\.\d+$/.test(versao) || versao.length > 20) throw new Error('--apk-versao deve ser 0.3.x');
+  const formato = canal === 'beta' ? /^0\.3\.\d+-beta\d+$/ : /^0\.3\.\d+$/;
+  if (!formato.test(versao) || versao.length > 20)
+    throw new Error(canal === 'beta' ? '--apk-versao do beta deve ser 0.3.x-betaN' : '--apk-versao deve ser 0.3.x');
   const codigo = valores['--apk-codigo'];
   if (!/^[1-9]\d*$/.test(codigo) || !Number.isSafeInteger(Number(codigo)) || Number(codigo) > 2147483647)
     throw new Error('--apk-codigo deve ser um inteiro positivo de até 2147483647');
@@ -40,7 +43,7 @@ function hashArquivo(arquivo) {
   } finally { fs.closeSync(fd); }
 }
 
-function prepararApk(opcoes, catalogoAnterior, saida) {
+function prepararApk(opcoes, catalogoAnterior, saida, canal) {
   const anterior = catalogoAnterior ? catalogoAnterior.app : undefined;
   if (!opcoes) return anterior;
   const stat = fs.statSync(opcoes.arquivo);
@@ -50,7 +53,7 @@ function prepararApk(opcoes, catalogoAnterior, saida) {
   const app = {
     versionCode: opcoes.versionCode,
     versao: opcoes.versao,
-    url: 'https://cricribr.com.br/mods/' + nome,
+    url: 'https://cricribr.com.br/mods/' + (canal === 'beta' ? 'beta/' : '') + nome,
     sha256: hashArquivo(opcoes.arquivo),
     tamanho: stat.size
   };
