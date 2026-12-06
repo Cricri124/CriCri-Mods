@@ -333,6 +333,7 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.play_button).setOnClickListener(v -> jogar());
         findViewById(R.id.install_game_button).setOnClickListener(v -> openGameStorePage());
         findViewById(R.id.about_button).setOnClickListener(v -> showAbout());
+        findViewById(R.id.avisos_button).setOnClickListener(v -> abrirCentralDeAvisos());
         findViewById(R.id.about_link).setOnClickListener(v -> showAbout());
         findViewById(R.id.tutorial_link).setOnClickListener(v -> mostrarGuia());
         findViewById(R.id.conta_entrar).setOnClickListener(v -> entrar());
@@ -864,6 +865,7 @@ public class SelectorActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        atualizarSino(false);
         // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
         dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
         if (android.os.Build.VERSION.SDK_INT >= 33 && ChaveBr.temChave(this)
@@ -1424,6 +1426,50 @@ public class SelectorActivity extends AppCompatActivity {
         if (telaLigando == null) return;
         ((android.view.ViewGroup) telaLigando.getParent()).removeView(telaLigando);
         telaLigando = null;
+    }
+
+    // ---- (06/12, ele: "tbm tava precisando de uma central de notificaçoes do cricrimods") The notification center: the bell in the
+    // header with the count of new notices, and the sheet (tools/TelaDaCentral) that reads the server's /api/mod/avisos. ----
+
+    private static final long SINO_INTERVALO_MS = 60_000L;
+    private long sinoOlhadoEm;
+    private dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura ultimaDoSino;
+
+    private void abrirCentralDeAvisos() {
+        dev.allofus.fusioncore.tools.TelaDaCentral.abrir(this, this::abrirDestinoDoAviso, () -> atualizarSino(true));
+    }
+
+    private void abrirDestinoDoAviso(String destino) {
+        if (dev.allofus.fusioncore.tools.CentralDeAvisos.NO_APP_CONTA.equals(destino)) {
+            ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
+        } else if (destino.startsWith("/") && !destino.startsWith("//")) {
+            abrirNoNavegador(BuildConfig.SITE_URL + destino);
+        }
+    }
+
+    /** The bell's count: asks the server at most once a minute (or right away after the sheet changed what was read). */
+    private void atualizarSino(boolean soContar) {
+        if (soContar || System.currentTimeMillis() - sinoOlhadoEm < SINO_INTERVALO_MS || !ChaveBr.temChave(this)) {
+            desenharSino();
+            return;
+        }
+        sinoOlhadoEm = System.currentTimeMillis();
+        dev.allofus.fusioncore.tools.CentralDeAvisos.buscar(this, l -> {
+            if (l.ok() || l.semConta()) ultimaDoSino = l;
+            if (!isFinishing()) desenharSino();
+        });
+    }
+
+    private void desenharSino() {
+        TextView contagem = findViewById(R.id.avisos_contagem);
+        View sino = findViewById(R.id.avisos_button);
+        if (contagem == null || sino == null) return;
+        dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura l = ultimaDoSino;
+        int novos = l == null || !l.ok() || !ChaveBr.temChave(this) ? 0
+                : dev.allofus.fusioncore.tools.CentralDeAvisos.naoLidas(this, l.avisos);
+        contagem.setText(novos > 9 ? "9+" : String.valueOf(novos));
+        contagem.setVisibility(novos > 0 ? View.VISIBLE : View.GONE);
+        sino.setContentDescription(novos > 0 ? getString(R.string.avisos_sino_novos, novos) : getString(R.string.avisos_sino));
     }
 
     private void abrirNoNavegador(String url) {
