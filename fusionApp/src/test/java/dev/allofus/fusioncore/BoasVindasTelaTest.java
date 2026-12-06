@@ -71,7 +71,7 @@ public class BoasVindasTelaTest {
         assertEquals(a.getString(R.string.bv2_titulo), texto(a, R.id.bv_titulo));
         // o passo 2 diz a verdade do canal: loja = mods dentro do app; Beta/Teste = baixa do site
         String item = ((TextView) ((LinearLayout) ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildAt(0)).getChildAt(1)).getText().toString();
-        if ("stable".equals(canal)) assertTrue(item, item.contains("vêm dentro deste app"));
+        if ("stable".equals(canal)) assertTrue(item, item.contains("não baixa código"));
         else assertTrue(item, item.contains("site"));
         foto(a, "boas-vindas-" + canal + "-2");
 
@@ -114,6 +114,18 @@ public class BoasVindasTelaTest {
         TextView mensagem = d.findViewById(android.R.id.message);
         assertNotNull(mensagem);
         assertTrue(mensagem.getText().toString().contains("O QUE SAI DO SEU CELULAR"));
+    }
+
+    @Test
+    public void cadaPaginaTemSuaImagem() {
+        BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
+        java.util.Set<Integer> vistas = new java.util.HashSet<>();
+        for (int i = 0; i < 3; i++) {
+            android.widget.ImageView img = a.findViewById(R.id.bv_imagem);
+            vistas.add(((org.robolectric.shadows.ShadowDrawable) org.robolectric.shadow.api.Shadow.extract(img.getDrawable())).getCreatedFromResId());
+            if (i < 2) a.findViewById(R.id.bv_proximo).performClick();
+        }
+        assertEquals("3 páginas, 3 imagens", 3, vistas.size());
     }
 
     @Test

@@ -28,6 +28,10 @@ public class NavegacaoReworkTest {
         a.findViewById(R.id.nav_mods).performClick();
         assertTrue(lista.getChildCount()>0);
         assertEquals(View.VISIBLE,a.findViewById(R.id.painel_mods).getVisibility());
+        // (06/12) poucos mods: sem a caixa de busca nem o Procurar
+        assertTrue(lista.getChildCount()<SelectorActivity.MODS_PARA_BUSCA);
+        assertEquals(View.GONE,a.findViewById(R.id.mods_busca_caixa).getVisibility());
+        assertEquals(View.GONE,a.findViewById(R.id.mods_procurar).getVisibility());
         ((TextView)a.findViewById(R.id.mods_busca)).setText("mod que nao existe 123");
         assertEquals(a.getString(R.string.mods_sem_resultado),((TextView)a.findViewById(R.id.mods_resultado)).getText().toString());
         ((TextView)a.findViewById(R.id.mods_busca)).setText("");

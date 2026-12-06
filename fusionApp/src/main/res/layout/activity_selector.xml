@@ -288,6 +288,7 @@
                 </LinearLayout>
                     </LinearLayout>
                     <TextView
+                        android:id="@+id/inicio_jogar_titulo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/inicio_jogar_comigo"
@@ -540,6 +541,17 @@
                         android:textColor="@color/cricri_link"
                         android:textSize="14sp"
                         android:visibility="gone" />
+                    <TextView
+                        android:id="@+id/chave_br_ajuda_link"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:text="@string/chave_br_ajuda"
+                        android:textColor="@color/cricri_link"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/chave_br_mais"
                         android:layout_width="match_parent"
@@ -588,6 +600,7 @@
                     android:text="@string/mods_title"
                     style="@style/CriCri.Text.Section" />
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/mods_busca_caixa"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/mods_busca"

@@ -96,6 +96,8 @@ public class TelasFotoTest {
         assertEquals("Ligada", texto(tela, R.id.chave_br_status));
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_botao).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.chave_br_ajuda_link).getVisibility());
+        assertEquals("com a conta, o nível aparece", View.VISIBLE, tela.findViewById(R.id.conta_nivel).getVisibility());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_mais).getVisibility());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.play_button).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.install_game_button).getVisibility());
@@ -114,6 +116,13 @@ public class TelasFotoTest {
         assertFalse(arquivoDaChaveBr().isFile());
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_mais).getVisibility());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
+        // (06/12) without the account: no "Nível da conta"; the line says why and the button logs in; code and help apart
+        assertEquals(View.GONE, tela.findViewById(R.id.conta_nivel).getVisibility());
+        assertEquals("Entre com sua conta do CRICRI BR para ver seu nível.", texto(tela, R.id.chave_br_status));
+        assertEquals("Entrar no CRICRI BR", texto(tela, R.id.chave_br_botao));
+        assertEquals("Entrar com código", texto(tela, R.id.chave_br_colar_link));
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_ajuda_link).getVisibility());
+        foto(tela.getWindow().getDecorView(), "conta-sem-cricri-br");
     }
 
     /** Login expired: one line in amber and "Entrar de novo"; JOGAR is still the main action (it opens the login; it asks after a tab left open). */

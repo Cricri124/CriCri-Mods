@@ -981,7 +981,7 @@ public class SelectorActivity extends AppCompatActivity {
                 new Guia.Passo(findViewById(R.id.bloco_conta), R.string.guia_google_titulo, R.string.guia_google_texto)
                         .feito(login != null && login.valido()),
                 new Guia.Passo(findViewById(R.id.bloco_twitch), R.string.guia_twitch_titulo, R.string.guia_twitch_texto)
-                        .feito(twitchLigada),
+                        .feito(twitchLigada).comCabecalho(findViewById(R.id.inicio_jogar_titulo)),
                 new Guia.Passo(findViewById(R.id.bloco_fila), R.string.guia_fila_titulo, R.string.guia_fila_texto)));
     }
 
@@ -1071,7 +1071,8 @@ public class SelectorActivity extends AppCompatActivity {
                 : getString(R.string.resumo_convidado);
         int ligados = 0;
         for (ModsManager.Mod mod : catalogo) {
-            if (!mod.hidden && ModsManager.isEnabled(this, mod)) ligados++;
+            // (06/12) every mod that runs and is on the list: the "Sempre ligado" ones count too
+            if (mod.hidden ? mod.listed : ModsManager.isEnabled(this, mod)) ligados++;
         }
         String mods = ligados == 0 ? getString(R.string.resumo_sem_mods)
                 : ligados == 1 ? getString(R.string.resumo_um_mod)
@@ -1197,9 +1198,14 @@ public class SelectorActivity extends AppCompatActivity {
         View mais = findViewById(R.id.chave_br_mais);
         mais.setVisibility(tem ? View.VISIBLE : View.GONE);
         mais.setOnClickListener(this::menuDaChaveBr);
+        // (06/12) the level needs the CRICRI BR account: without it the line above says so and the button logs in
+        findViewById(R.id.conta_nivel).setVisibility(tem ? View.VISIBLE : View.GONE);
         TextView outroJeito = findViewById(R.id.chave_br_colar_link);
         outroJeito.setVisibility(tem ? View.GONE : View.VISIBLE);
-        outroJeito.setOnClickListener(v -> outrasFormasChaveBr());
+        outroJeito.setOnClickListener(v -> { colarChaveBr(); populateChaveBr(); });
+        TextView ajuda = findViewById(R.id.chave_br_ajuda_link);
+        ajuda.setVisibility(tem ? View.GONE : View.VISIBLE);
+        ajuda.setOnClickListener(v -> comoPegarChaveBr());
         botao.setOnClickListener(v -> conectarOuAbrirSite());
         populateTwitchBr(tem);
         findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
@@ -1216,7 +1222,10 @@ public class SelectorActivity extends AppCompatActivity {
     // the same as the one in "Conta" (in "Conta" it stays hidden: the real one is right there).
     private void botaoConectarDoInicio() {
         MaterialButton conectar = findViewById(R.id.twitch_br_conectar);
-        conectar.setVisibility(!ChaveBr.temChave(this) && aba != R.id.nav_conta ? View.VISIBLE : View.GONE);
+        boolean semChaveNoInicio = !ChaveBr.temChave(this) && aba != R.id.nav_conta;
+        conectar.setVisibility(semChaveNoInicio ? View.VISIBLE : View.GONE);
+        // (06/12) "Ligue o CRICRI BR primeiro..." only in "Conta": in "Início" the button below already says it
+        findViewById(R.id.twitch_br_status).setVisibility(semChaveNoInicio ? View.GONE : View.VISIBLE);
         conectar.setText(dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento() != null
                 ? R.string.chave_br_abrir_de_novo : R.string.twitch_conectar_br);
         conectar.setOnClickListener(v -> conectarOuAbrirSite());
@@ -1279,7 +1288,6 @@ public class SelectorActivity extends AppCompatActivity {
         TextView status = findViewById(R.id.twitch_br_status);
         MaterialButton ligar = findViewById(R.id.twitch_br_ligar);
         View bloco = findViewById(R.id.bloco_twitch);
-        status.setVisibility(View.VISIBLE);
         status.setTextColor(corSecundaria());
         botaoConectarDoInicio();
         if (!temChave) {
@@ -1350,25 +1358,6 @@ public class SelectorActivity extends AppCompatActivity {
             return true;
         });
         menu.show();
-    }
-
-    // Only if linking in the lobby did not work: the site and the key by hand.
-    private void outrasFormasChaveBr() {
-        CharSequence[] formas = {
-                getString(R.string.chave_br_conectar_site),
-                getString(R.string.chave_br_colar_manual),
-                getString(R.string.chave_como_titulo),
-        };
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.chave_br_outro_jeito)
-                .setItems(formas, (d, qual) -> {
-                    if (qual == 0) conectarBr();
-                    else if (qual == 1) colarChaveBr();
-                    else comoPegarChaveBr();
-                    populateChaveBr();
-                })
-                .setNegativeButton(R.string.conta_fechar, null)
-                .show();
     }
 
     // One tap: the site confirms in this phone's browser and the key arrives by itself. Pasting by hand stays as the fallback.
@@ -1667,6 +1656,8 @@ public class SelectorActivity extends AppCompatActivity {
         }
     }
 
+    static final int MODS_PARA_BUSCA = 12;
+
     private void populateMods(String gameVersion) {
         LinearLayout list = findViewById(R.id.mods_list);
         list.removeAllViews();
@@ -1674,6 +1665,12 @@ public class SelectorActivity extends AppCompatActivity {
 
         List<ModsManager.Mod> mods = catalogo;
         modsProntos = true;
+        // (06/12) a search for a handful of mods is noise: the box shows up when the list gets long
+        int naLista = 0;
+        for (ModsManager.Mod m : mods) if (!m.hidden || m.listed) naLista++;
+        int busca = naLista >= MODS_PARA_BUSCA ? View.VISIBLE : View.GONE;
+        findViewById(R.id.mods_busca_caixa).setVisibility(busca);
+        findViewById(R.id.mods_procurar).setVisibility(busca);
         if (mods.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.mods_empty);

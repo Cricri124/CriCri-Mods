@@ -36,15 +36,20 @@ import dev.allofus.fusioncore.tools.Utilities;
 public class BoasVindasActivity extends AppCompatActivity {
     static final String PREFS = "cricri_boas_vindas";
     /** Sobe quando o texto de dados mudar de um jeito que a pessoa precise ler de novo. */
-    static final int VERSAO = 1;
+    // 2 (06/12): Play, mods embutidos, o que o login guarda, moderação com chat ao vivo, pedido de avaliação: quem já aceitou vê uma vez
+    static final int VERSAO = 2;
     private static final String CHAVE = "aceitou_versao";
     private static final String ESTADO_PASSO = "passo";
 
     private static final int[][] PASSOS = {
             { R.string.bv1_titulo, R.string.bv1_texto, R.string.bv1_item1, R.string.bv1_item2 },
             { R.string.bv2_titulo, R.string.bv2_texto, R.string.bv2_item1, R.string.bv2_item2, R.string.bv2_item3 },
-            { R.string.bv3_titulo, R.string.bv3_texto, R.string.bv3_item1, R.string.bv3_item2, R.string.bv3_item3, R.string.bv3_item4 },
+            { R.string.bv3_titulo, R.string.bv3_texto, R.string.bv3_item1, R.string.bv3_item2, R.string.bv3_item3, R.string.bv3_item4,
+                    R.string.bv3_item5, R.string.bv3_item6 },
     };
+
+    // (06/12) one picture per page, from what the app already has: its art, the mods' blocks, the key of the account
+    static final int[] IMAGENS = { R.drawable.icone_cricri_arte, R.drawable.ic_mod_padrao, R.drawable.ic_mod_conta };
 
     private int passo;
 
@@ -77,7 +82,6 @@ public class BoasVindasActivity extends AppCompatActivity {
         Utilities.applyWindowInsets(findViewById(R.id.bv_raiz), 0);
         passo = savedInstanceState != null ? savedInstanceState.getInt(ESTADO_PASSO, 0) : 0;
 
-        ((ImageView) findViewById(R.id.bv_imagem)).setImageResource(R.drawable.icone_cricri_arte);
         findViewById(R.id.bv_imagem).setClipToOutline(true);
         findViewById(R.id.bv_imagem).setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
@@ -135,6 +139,7 @@ public class BoasVindasActivity extends AppCompatActivity {
 
     private void montar(boolean animar) {
         int[] p = PASSOS[passo];
+        ((ImageView) findViewById(R.id.bv_imagem)).setImageResource(IMAGENS[passo]);
         ((TextView) findViewById(R.id.bv_titulo)).setText(p[0]);
         ((TextView) findViewById(R.id.bv_texto)).setText(p[1]);
         LinearLayout itens = findViewById(R.id.bv_itens);

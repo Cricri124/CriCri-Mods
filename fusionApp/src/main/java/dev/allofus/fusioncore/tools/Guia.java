@@ -46,6 +46,7 @@ public final class Guia {
         final int titulo;
         final int texto;
         boolean feito;
+        View cabecalho;
 
         public Passo(View alvo, int titulo, int texto) {
             this.alvo = alvo;
@@ -56,6 +57,12 @@ public final class Guia {
         /** The step is already done (logged in, Twitch linked): the panel says "Feito" beside the counter. */
         public Passo feito(boolean feito) {
             this.feito = feito;
+            return this;
+        }
+
+        /** The section title right above the block also goes inside the window, so the panel never hides what the step is about. */
+        public Passo comCabecalho(View cabecalho) {
+            this.cabecalho = cabecalho;
             return this;
         }
     }
@@ -209,6 +216,9 @@ public final class Guia {
             // one step only: "1 de 1" says nothing
             contador.setVisibility(passos.size() > 1 || passo.feito ? View.VISIBLE : View.GONE);
             // bring the highlighted part on screen (it may be below the fold), then measure where it ended up
+            if (passo.cabecalho != null) {
+                passo.cabecalho.requestRectangleOnScreen(new Rect(0, 0, passo.cabecalho.getWidth(), passo.cabecalho.getHeight()), true);
+            }
             Rect r = new Rect(0, 0, passo.alvo.getWidth(), passo.alvo.getHeight());
             passo.alvo.requestRectangleOnScreen(r, true);
             post(this::posicionar);
@@ -216,13 +226,19 @@ public final class Guia {
         }
 
         private void posicionar() {
-            View alvo = passos.get(atual).alvo;
+            Passo passo = passos.get(atual);
+            View alvo = passo.alvo;
             int[] eu = new int[2], ele = new int[2];
             getLocationOnScreen(eu);
             alvo.getLocationOnScreen(ele);
             float folga = dp(8);
             janela.set(ele[0] - eu[0] - folga, ele[1] - eu[1] - folga,
                     ele[0] - eu[0] + alvo.getWidth() + folga, ele[1] - eu[1] + alvo.getHeight() + folga);
+            if (passo.cabecalho != null && passo.cabecalho.isShown()) {
+                passo.cabecalho.getLocationOnScreen(ele);
+                janela.union(ele[0] - eu[0] - folga, ele[1] - eu[1] - folga,
+                        ele[0] - eu[0] + passo.cabecalho.getWidth() + folga, ele[1] - eu[1] + passo.cabecalho.getHeight() + folga);
+            }
             furo.reset();
             furo.setFillType(Path.FillType.EVEN_ODD);
             furo.addRect(0, 0, getWidth(), getHeight(), Path.Direction.CW);

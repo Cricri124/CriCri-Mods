@@ -393,7 +393,7 @@ public class PessoaUsandoTest {
         assertTrue(Conta.linkLogin(ctx).contains("prompt=select_account"));
     }
 
-    /** Turning mods off shows up in the line above JOGAR (the ones with a switch; the app's own parts don't count). */
+    /** Turning mods off shows up in the line above JOGAR. (06/12) The "Sempre ligado" ones on the list count too: they run. */
     @Test
     public void desligarOMod_aparecaNoResumo() {
         instalarJogo("2026.11.3");
@@ -403,18 +403,24 @@ public class PessoaUsandoTest {
         esperar(100);
         LinearLayout lista = tela.findViewById(R.id.mods_list);
         java.util.List<MaterialSwitch> chaves = new java.util.ArrayList<>();
+        int sempre = 0;
         for (int i = 0; i < lista.getChildCount(); i++) {
-            MaterialSwitch s = lista.getChildAt(i).findViewById(R.id.mod_switch);
-            if (s.getVisibility() == View.VISIBLE) chaves.add(s);
+            View linha = lista.getChildAt(i);
+            MaterialSwitch s = linha.findViewById(R.id.mod_switch);
+            if (s != null && s.getVisibility() == View.VISIBLE) chaves.add(s);
+            TextView fixo = linha.findViewById(R.id.mod_sempre);
+            // "Sempre ligado" runs; the Oficina's "Em breve" uses the same label and does not
+            if (fixo != null && fixo.getVisibility() == View.VISIBLE && "Sempre ligado".contentEquals(fixo.getText())) sempre++;
         }
         assertTrue("Replay e Servidor têm chave", chaves.size() >= 2);
-        assertTrue(texto(tela, R.id.jogar_resumo).endsWith(resumo(chaves.size())));
+        assertTrue("Otimização e Login: Sempre ligado", sempre >= 2);
+        assertEquals(resumo(chaves.size() + sempre), texto(tela, R.id.jogar_resumo).replaceFirst("^.* · ", ""));
         chaves.get(0).performClick();
         esperar(50);
-        assertTrue(texto(tela, R.id.jogar_resumo).endsWith(resumo(chaves.size() - 1)));
+        assertEquals(resumo(chaves.size() - 1 + sempre), texto(tela, R.id.jogar_resumo).replaceFirst("^.* · ", ""));
         for (MaterialSwitch s : chaves) if (s.isChecked()) s.performClick();
         esperar(50);
-        assertTrue(texto(tela, R.id.jogar_resumo).endsWith("sem mods"));
+        assertEquals("só os que não desligam", resumo(sempre), texto(tela, R.id.jogar_resumo).replaceFirst("^.* · ", ""));
         foto(tela.getWindow().getDecorView(), "home-sem-mods");
     }
 
