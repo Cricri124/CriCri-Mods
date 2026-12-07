@@ -41,6 +41,16 @@ public final class Conta {
     /** The link the "Google Play" button on accounts.innersloth.com opens, without its prompt. */
     private static final String LINK_BASE = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + CLIENTE_GOOGLE
             + "&redirect_uri=https%3A%2F%2Faccounts.innersloth.com%2Fgoogle&response_type=code&scope=openid%20profile";
+    /** (07/12) A página oficial de contas da Innersloth: o que o Stable (Play) abre no lugar do link do Google. */
+    public static final String PAGINA_DA_INNERSLOTH = "https://accounts.innersloth.com/";
+    /** Só para testes: força um dos dois jeitos (null = o do build, BuildConfig.LOGIN_PELA_INNERSLOTH). */
+    static Boolean pelaInnerslothParaTeste;
+
+    /** true no Stable (Play) e no .teste montado com -PcricriLoginPlay=true; no site e no Beta, o link do Google de 1 toque. */
+    public static boolean pelaPaginaDaInnersloth() {
+        return pelaInnerslothParaTeste != null ? pelaInnerslothParaTeste : dev.allofus.fusioncore.BuildConfig.LOGIN_PELA_INNERSLOTH;
+    }
+
     /** First sign-in (or after "Sair"): Google shows the account list, exactly like the site's button. */
     private static final String LINK_LOGIN = LINK_BASE + "&prompt=select_account";
     /** The last account used (Google's "sub" and the name), kept after the token expires so "Entrar de novo" can skip
@@ -181,6 +191,10 @@ public final class Conta {
      * leaves out prompt=select_account, so Google goes straight back to Innersloth's page without the account list.
      */
     public static String linkLogin(Context context) {
+        // (07/12, decisão do CriCri: "Pela página da innersloth") Na Play o app não monta nenhum link do Google com o cliente da
+        // Innersloth: abre a página oficial dela e a pessoa toca em "Merge Google Play" lá. A volta é a mesma (página da Innersloth com
+        // o token, pelo ✓ ou pelo Compartilhar). Perde só o login_hint: a conta lembrada não pula a lista do Google.
+        if (pelaPaginaDaInnersloth()) return PAGINA_DA_INNERSLOTH;
         String sub = context.getSharedPreferences(PREFS_ULTIMA_CONTA, Context.MODE_PRIVATE).getString("sub", null);
         if (sub == null) {
             // Logins saved before the account was remembered.

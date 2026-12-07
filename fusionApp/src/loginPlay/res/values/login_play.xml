@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (07/12, decisão do CriCri: "Pela página da innersloth") Na Play o app não monta link do Google: abre a página oficial
+     accounts.innersloth.com e a pessoa toca em "Merge Google Play" lá. Estes textos trocam os do main só no Stable (e no .teste
+     montado com -PcricriLoginPlay=true, para provar no celular). -->
+<resources>
+    <string name="login_como_texto">Na página da Innersloth, toque em \"Merge Google Play\" e escolha sua conta do Google. Depois, toque no ✓ lá em cima.</string>
+    <string name="login_abrir">Abrir a página da Innersloth</string>
+    <string name="login_lembrete">Na página da Innersloth, toque em \"Merge Google Play\" e depois no ✓ lá em cima</string>
+</resources>

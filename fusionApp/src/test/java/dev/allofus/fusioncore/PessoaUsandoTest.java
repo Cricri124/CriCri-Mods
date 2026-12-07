@@ -192,8 +192,13 @@ public class PessoaUsandoTest {
         Intent google = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
         assertNotNull("abre o navegador", google);
         assertEquals(Intent.ACTION_VIEW, google.getAction());
-        assertTrue(google.getDataString().startsWith("https://accounts.google.com/o/oauth2/v2/auth?client_id=229679017402-kjalm"));
-        assertTrue("a primeira vez mostra a lista de contas", google.getDataString().contains("prompt=select_account"));
+        if (Conta.pelaPaginaDaInnersloth()) {
+            // (07/12) Stable (Play): a página oficial da Innersloth, sem link do Google montado pelo app
+            assertEquals(Conta.PAGINA_DA_INNERSLOTH, google.getDataString());
+        } else {
+            assertTrue(google.getDataString().startsWith("https://accounts.google.com/o/oauth2/v2/auth?client_id=229679017402-kjalm"));
+            assertTrue("a primeira vez mostra a lista de contas", google.getDataString().contains("prompt=select_account"));
+        }
 
         // the browser shares Innersloth's page to the app
         Intent compartilhado = new Intent(Intent.ACTION_SEND).setType("text/plain")
@@ -215,8 +220,12 @@ public class PessoaUsandoTest {
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Entra como Jogador Teste"));
 
         // the next "Entrar de novo" goes straight to the same account (no list)
-        assertTrue(Conta.linkLogin(ctx).contains("login_hint=123"));
-        assertFalse(Conta.linkLogin(ctx).contains("prompt=select_account"));
+        if (Conta.pelaPaginaDaInnersloth()) {
+            assertEquals("Stable: sempre a página da Innersloth", Conta.PAGINA_DA_INNERSLOTH, Conta.linkLogin(ctx));
+        } else {
+            assertTrue(Conta.linkLogin(ctx).contains("login_hint=123"));
+            assertFalse(Conta.linkLogin(ctx).contains("prompt=select_account"));
+        }
     }
 
     /** Login expired, JOGAR: no question, the login tab with the ✓ button opens by itself; one tap on it and the game starts. */
@@ -240,7 +249,8 @@ public class PessoaUsandoTest {
         Intent aba = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
         assertNotNull("abre o login", aba);
         assertEquals(Intent.ACTION_VIEW, aba.getAction());
-        assertTrue(aba.getDataString().contains("login_hint=123"));
+        assertTrue(aba.getDataString(), Conta.pelaPaginaDaInnersloth()
+                ? Conta.PAGINA_DA_INNERSLOTH.equals(aba.getDataString()) : aba.getDataString().contains("login_hint=123"));
         assertTrue("é uma aba do navegador (Custom Tab)", aba.getExtras().containsKey("android.support.customtabs.extra.SESSION"));
         android.os.Bundle botao = aba.getBundleExtra("android.support.customtabs.extra.ACTION_BUTTON_BUNDLE");
         assertNotNull("tem o botão ✓", botao);
@@ -390,7 +400,9 @@ public class PessoaUsandoTest {
         esperar(100);
         assertEquals("Convidado", texto(tela, R.id.conta_nome));
         assertNull(Conta.nomeLembrado(ctx));
-        assertTrue(Conta.linkLogin(ctx).contains("prompt=select_account"));
+        // fora da Play: a lista de contas de novo; na Play (07/12): sempre a página da Innersloth
+        assertTrue(Conta.linkLogin(ctx), Conta.pelaPaginaDaInnersloth()
+                ? Conta.PAGINA_DA_INNERSLOTH.equals(Conta.linkLogin(ctx)) : Conta.linkLogin(ctx).contains("prompt=select_account"));
     }
 
     /** Turning mods off shows up in the line above JOGAR. (06/12) The "Sempre ligado" ones on the list count too: they run. */
@@ -518,7 +530,8 @@ public class PessoaUsandoTest {
         Intent aba = ((ShadowActivity) Shadow.extract(primeira)).getNextStartedActivity();
         assertNotNull("abre a aba do login sozinho", aba);
         assertEquals(Intent.ACTION_VIEW, aba.getAction());
-        assertTrue(aba.getDataString().contains("login_hint=123"));
+        assertTrue(aba.getDataString(), Conta.pelaPaginaDaInnersloth()
+                ? Conta.PAGINA_DA_INNERSLOTH.equals(aba.getDataString()) : aba.getDataString().contains("login_hint=123"));
         assertTrue(primeira.isFinishing());
 
         Robolectric.buildActivity(EntradaRapidaActivity.class).setup();   // came back without the ✓

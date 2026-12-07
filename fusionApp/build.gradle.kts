@@ -23,6 +23,8 @@ fun codigoDaVersao(nome: String, build: Int): Int {
 }
 val versaoDoApp = (project.findProperty("cricriVersao") as String?) ?: "0.4.0"
 val buildDoApp = ((project.findProperty("cricriBuild") as String?) ?: "0").toInt()
+// (07/12) o .teste com o login da Play (página da Innersloth), só para provar no celular; sem a opção, o .teste usa o link de 1 toque
+val loginPlayNoTeste = (project.findProperty("cricriLoginPlay") as String?) == "true"
 
 // Assinatura: -PcricriAssinatura=<arquivo .properties> com storeFile, storePassword, keyAlias, keyPassword (fora do repositório).
 // Sem ele, as variáveis de ambiente antigas (KEYSTORE_PATH etc.), como o gerar-apk-final.ps1 já faz.
@@ -86,6 +88,8 @@ android {
         buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "false").toString())
         // The only game this launcher starts.
         buildConfigField("String", "TARGET_PACKAGE", "\"com.innersloth.spacemafia\"")
+        // (07/12) Conta.linkLogin: true = abre a página oficial da Innersloth (a Play); false = o link do Google de 1 toque
+        buildConfigField("boolean", "LOGIN_PELA_INNERSLOTH", "false")
         // GPL-3.0: where people get the source of the exact build they have. Must be filled before
         // distributing the app (gerar-apk-final.ps1 refuses to build a release without it).
         buildConfigField("String", "SOURCE_URL", "\"${project.findProperty("cricriSourceUrl") ?: ""}\"")
@@ -139,6 +143,8 @@ android {
             versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
             versionName = versaoDoApp
             buildConfigField("String", "CANAL", "\"stable\"")
+            // (07/12, decisão do CriCri) na Play o app não monta link do Google: abre accounts.innersloth.com
+            buildConfigField("boolean", "LOGIN_PELA_INNERSLOTH", "true")
             // Play: nunca baixa código. Nenhuma propriedade liga isto no stable (cricriPermitirDownloads é ignorada aqui).
             buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", "false")
             buildConfigField("String", "MODS_URL", "\"\"")
@@ -162,6 +168,7 @@ android {
             versionName = versaoDoApp
             versionNameSuffix = "-dev"
             buildConfigField("String", "CANAL", "\"dev\"")
+            buildConfigField("boolean", "LOGIN_PELA_INNERSLOTH", loginPlayNoTeste.toString())
             // (05/12, Among Us 2026.12.1) sem as peças baixadas o BepInEx não liga mais no jogo novo: o teste baixa como o site.
             buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
             buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"app_teste\"")
@@ -195,6 +202,10 @@ android {
     sourceSets {
         getByName("stable").assets.srcDir("src/interopEmbutido/assets")
         getByName("dev").assets.srcDir("src/interopEmbutido/assets")
+        // (07/12) login pela página da Innersloth (Conta.pelaPaginaDaInnersloth): os textos do passo a passo, no Stable sempre e no
+        // dev só com -PcricriLoginPlay=true (para provar no celular o mesmo jeito da Play)
+        getByName("stable").res.srcDir("src/loginPlay/res")
+        if (loginPlayNoTeste) getByName("dev").res.srcDir("src/loginPlay/res")
     }
 
     lint {
