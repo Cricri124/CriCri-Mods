@@ -155,6 +155,19 @@ public final class TesterFundador {
         return false;
     }
 
+    /**
+     * (07/12, achado L6-1 da caça) A marca da 1ª entrada fica PENDENTE até a verificação confirmar (a equipe contra o Console; depois a
+     * Play Integrity): ela vem em "pendentes". Pendente mostra "esperando confirmação" na ficha e NÃO abre a tela "você ganhou".
+     */
+    public static boolean temPendente(JSONObject conta) {
+        if (temMarca(conta)) return false;
+        JSONArray pendentes = conta == null ? null : conta.optJSONArray("pendentes");
+        for (int i = 0; pendentes != null && i < Math.min(50, pendentes.length()); i++) {
+            if (MARCA.equals(pendentes.opt(i))) return true;
+        }
+        return false;
+    }
+
     /** "criadaEm" (AAAA-MM-DD) da conta do CRICRI BR em dd/MM/aaaa; "" se o servidor não mandou ou veio estranho. */
     public static String criadaEm(JSONObject conta) {
         String v = DadosNivel.texto(conta, "criadaEm");

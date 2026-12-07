@@ -114,6 +114,24 @@ public class TesterFundadorTest {
     }
 
     @Test
+    public void pendenteNaoAbreATelaDeGanhou() throws Exception {
+        ChaveBr.salvar(ctx, "chave-de-teste-0123456789abcdef");
+        servidor("200", "{\"teste\":{\"dias\":1,\"marca\":\"pendente\"},\"marcas\":[],\"pendentes\":[\"tester-fundador\"]}");
+        assertFalse(TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertFalse("pendente não é prêmio", TesterFundador.ganhouSemVer(ctx));
+        JSONObject pendente = new JSONObject("{\"pendentes\":[\"tester-fundador\"]}");
+        assertTrue(TesterFundador.temPendente(pendente));
+        assertFalse(TesterFundador.temMarca(pendente));
+        assertFalse(TesterFundador.lembrarMarcaDaConta(ctx, pendente));
+
+        // confirmada: a marca chega, a tela aparece uma vez e o pendente some
+        servidor("200", "{\"teste\":{\"dias\":2,\"marca\":\"confirmada\"},\"marcas\":[\"tester-fundador\"]}");
+        assertTrue(TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertTrue(TesterFundador.ganhouSemVer(ctx));
+        assertFalse(TesterFundador.temPendente(new JSONObject("{\"marcas\":[\"tester-fundador\"],\"pendentes\":[\"tester-fundador\"]}")));
+    }
+
+    @Test
     public void aFichaMostraADataEOSelo() throws Exception {
         JSONObject conta = new JSONObject("{\"criadaEm\":\"2026-10-26\",\"marcas\":[\"outra\",\"tester-fundador\"]}");
         assertEquals("26/10/2026", TesterFundador.criadaEm(conta));

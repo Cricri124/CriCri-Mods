@@ -316,6 +316,7 @@
     <string name="nivel_selo">Selo</string>
     <string name="nivel_criada_em">Conta CRICRI BR criada em</string>
     <string name="nivel_tester_fundador">🧪 BETA TESTER</string>
+    <string name="nivel_tester_pendente">🧪 BETA TESTER (esperando confirmação)</string>
     <string name="tester_ganhou_titulo">Você é BETA TESTER! 🧪</string>
     <string name="tester_ganhou_texto">Obrigado por testar o CriCri Mods antes de todo mundo. O crachá e a placa exclusivos BETA TESTER já estão na sua conta do CRICRI BR. O crachá combina com qualquer roupa.</string>
     <string name="tester_ver_ficha">Ver minha ficha</string>
