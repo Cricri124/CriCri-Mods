@@ -27,12 +27,12 @@ import java.util.concurrent.Executors;
 import dev.allofus.fusioncore.BuildConfig;
 
 /**
- * CriCri Mods (07/12/2026, pedido do CriCri): o conjunto Tester Fundador para quem entrou pelo teste fechado da Play e ficou 14 dias.
+ * CriCri Mods (07/12/2026, pedido do CriCri): o conjunto Tester Fundador para quem ENTROU pelo teste fechado da Play (os 14 dias são só um pedido).
  *
  * O que o app sabe de verdade (e manda ao servidor, nada além disso): o canal do build, a FAIXA do build (o AAB do teste fechado sai
  * com -PcricriFaixa=teste-fechado; o de produção, sem), se quem instalou foi a Play (com.android.vending, dito pelo Android) e o
  * versionCode. A Play NÃO diz ao app que a pessoa é testadora nem qual é a conta Google dela. Quem conta os dias e dá a marca é o
- * servidor (POST /api/mod/tester/entrada, com a chave da conta), dentro da janela do teste; a equipe confere a lista antes.
+ * servidor (POST /api/mod/tester/entrada, com a chave da conta): a marca vem na 1ª entrada válida dentro da janela do teste; a equipe só confere o total contra o Console.
  *
  * Nada aqui pede avaliação na loja: o conjunto é por participar (decisão dele e política da Play).
  */
