@@ -16,8 +16,8 @@ Regras que o texto segue:
 **🧪 Teste fechado do CriCri Mods na Play Store: preciso de você!**
 
 O CriCri Mods vai para a Play Store e, antes de sair para todo mundo, o Google pede um **teste fechado de 14 dias** com pelo menos
-12 pessoas. Quem entrar agora e ficar até o fim ganha o conjunto **Tester Fundador** no CRICRI BR, que nunca mais vai ser dado a
-ninguém.
+12 pessoas. **Quem entrar no teste e ficar 14 dias ganha o conjunto exclusivo Tester Fundador** no CRICRI BR, que nunca mais vai ser
+dado a ninguém. Quando ele chegar, o app mostra a tela "Você é Tester Fundador!" e o selo aparece na sua ficha.
 
 **Quem pode:**
 - ter **13 anos ou mais**;
@@ -56,3 +56,18 @@ não precisa avaliar). Entre no grupo https://groups.google.com/g/testadores-cri
   "tester" na conta é dada pela equipe depois do dia 14, a partir da lista do Console (só o número e os nicks, nada de e-mail).
 - Nada de pedir avaliação, nota 5 ou comentário em troca do conjunto, nem em mensagem privada.
 - O pedido de avaliação do app (opção A, depois de algumas partidas) continua como está e não tem relação com o conjunto.
+
+---
+
+## Textos dentro do app (07/12)
+
+- Cartão na central de avisos (vem do servidor, tipo "tester"):
+  - na entrada: "🧪 Você está no teste fechado do CriCri Mods! Use o app até o dia 14 com a conta do CRICRI BR conectada e ganhe o
+    conjunto exclusivo Tester Fundador. Dia 1 de 14."
+  - ao ganhar: "🏆 Você ganhou o conjunto Tester Fundador! Ele já está na sua conta do CRICRI BR."
+- Tela "você ganhou" (1 vez): "Você é Tester Fundador! 🧪" / "Obrigado por testar o CriCri Mods antes de todo mundo. O conjunto
+  exclusivo Tester Fundador já está na sua conta do CRICRI BR, e o selo aparece na sua ficha." / [Ver minha ficha] [Fechar]
+- Ficha: "Conta CRICRI BR criada em 26/10/2026" e "🧪 Tester Fundador".
+- Como o teste é detectado: o AAB do teste fechado sai com -PcricriFaixa=teste-fechado; o app manda ao servidor (1x/dia, com a
+  chave) só canal, faixa, instalador (play/outro) e versão. O servidor conta os dias na janela do teste e dá a marca; a equipe confere
+  a lista contra o NÚMERO de testadores do Console.

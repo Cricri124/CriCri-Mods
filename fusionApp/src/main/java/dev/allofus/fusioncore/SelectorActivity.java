@@ -891,6 +891,11 @@ public class SelectorActivity extends AppCompatActivity {
         retomarFilaPendente();
         // (06/12) the live queue link: the step-by-step asks again, or opens again if it was waiting
         retomarLink();
+        // (07/12) Tester Fundador: once a day, with the CRICRI BR key, the server counts the closed-test days; the "you won" screen
+        // shows once when the mark arrives (tools/TesterFundador)
+        if (!GameRuntime.jogoAberto()) {
+            dev.allofus.fusioncore.tools.TesterFundador.avisarEntrada(this, () -> TelaTesterFundador.mostrarSeGanhou(this));
+        }
         // Mods from the site (signed catalog), in the background; the list redraws if something new arrived.
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();

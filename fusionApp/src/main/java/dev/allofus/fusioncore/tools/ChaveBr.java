@@ -111,6 +111,7 @@ public final class ChaveBr {
         CentralDeAvisos.esquecer(context);
         SabadoDoApp.esquecer(context);
         LinkDoReplay.esquecer(context);
+        TesterFundador.esquecer(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);

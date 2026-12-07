@@ -314,6 +314,12 @@
     <string name="nivel_sem_dados">Esses dados ainda não vieram.</string>
     <string name="nivel_codigo_amigo">Código de amigo</string>
     <string name="nivel_selo">Selo</string>
+    <string name="nivel_criada_em">Conta CRICRI BR criada em</string>
+    <string name="nivel_tester_fundador">🧪 Tester Fundador</string>
+    <string name="tester_ganhou_titulo">Você é Tester Fundador! 🧪</string>
+    <string name="tester_ganhou_texto">Obrigado por testar o CriCri Mods antes de todo mundo. O conjunto exclusivo Tester Fundador já está na sua conta do CRICRI BR, e o selo aparece na sua ficha.</string>
+    <string name="tester_ver_ficha">Ver minha ficha</string>
+    <string name="tester_fechar">Fechar</string>
     <string name="nivel_canal">Canal</string>
     <string name="nivel_tag">Tag</string>
     <string name="nivel_nome_ranking">Nome no ranking</string>

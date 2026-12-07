@@ -1,0 +1,126 @@
+package dev.allofus.fusioncore.tools;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowPackageManager;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.allofus.fusioncore.BuildConfig;
+
+/**
+ * (07/12, pedido do CriCri) Tester Fundador: o app manda só canal, faixa, instalador e versão (a conta vai pela chave), 1 vez por dia;
+ * a marca vem do servidor e a tela "você ganhou" aparece uma vez.
+ */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35)
+public class TesterFundadorTest {
+    private Context ctx;
+    private final List<String> enviados = new ArrayList<>();
+
+    @Before
+    public void preparar() throws Exception {
+        ctx = ApplicationProvider.getApplicationContext();
+        ChaveBr.chaveParaTeste = javax.crypto.KeyGenerator.getInstance("AES").generateKey();
+        ChaveBr.apagar(ctx);
+        TesterFundador.esquecer(ctx);
+        enviados.clear();
+    }
+
+    @After
+    public void limpar() {
+        TesterFundador.servidorParaTeste = null;
+        ChaveBr.chaveParaTeste = null;
+    }
+
+    private void servidor(String status, String corpo) {
+        TesterFundador.servidorParaTeste = (chave, c) -> {
+            enviados.add(c);
+            return new String[] { status, corpo };
+        };
+    }
+
+    @Test
+    public void oCorpoLevaSoCanalFaixaInstaladorEVersao() throws Exception {
+        JSONObject c = TesterFundador.corpo(ctx);
+        assertEquals(4, c.length());
+        assertEquals(BuildConfig.CANAL, c.getString("canal"));
+        assertEquals(BuildConfig.FAIXA, c.getString("faixa"));
+        assertEquals("outro", c.getString("instalador"));
+        assertEquals(BuildConfig.VERSION_CODE, c.getInt("versao"));
+        assertFalse("o build normal não é o do teste fechado", TesterFundador.buildDoTeste());
+    }
+
+    @Test
+    public void instaladoPelaPlayDizPlay() {
+        ShadowPackageManager spm = Shadow.extract(ctx.getPackageManager());
+        spm.setInstallSourceInfo(ctx.getPackageName(), "com.android.vending", "com.android.vending");
+        assertEquals("play", TesterFundador.instalador(ctx));
+        spm.setInstallSourceInfo(ctx.getPackageName(), "com.android.shell", "com.android.shell");
+        assertEquals("outro", TesterFundador.instalador(ctx));
+    }
+
+    @Test
+    public void semChaveNaoMandaNada() {
+        servidor("200", "{}");
+        assertFalse(TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertTrue(enviados.isEmpty());
+    }
+
+    @Test
+    public void aMarcaChegaUmaVezEATelaApareceUmaVez() throws Exception {
+        ChaveBr.salvar(ctx, "chave-de-teste-0123456789abcdef");
+        servidor("200", "{\"teste\":{\"dias\":3,\"desde\":\"2026-12-08\",\"precisa\":14}}");
+        assertFalse(TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertEquals(3, TesterFundador.dias(ctx));
+        assertFalse(TesterFundador.ganhouSemVer(ctx));
+
+        servidor("200", "{\"teste\":{\"dias\":14},\"marcas\":[\"tester-fundador\"]}");
+        assertTrue("a marca chegou agora", TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertTrue(TesterFundador.ganhouSemVer(ctx));
+        assertFalse("de novo não é novidade", TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        TesterFundador.marcarTelaVista(ctx);
+        assertFalse("a tela não aparece de novo", TesterFundador.ganhouSemVer(ctx));
+
+        // sair da conta leva tudo junto
+        ChaveBr.apagar(ctx);
+        assertFalse(TesterFundador.ganhouSemVer(ctx));
+        assertEquals(0, TesterFundador.dias(ctx));
+    }
+
+    @Test
+    public void rotaQueAindaNaoExisteNaoQuebraETentaAmanha() throws Exception {
+        ChaveBr.salvar(ctx, "chave-de-teste-0123456789abcdef");
+        servidor("404", "");
+        long agora = System.currentTimeMillis();
+        assertFalse(TesterFundador.avisarAgora(ctx, agora));
+        assertEquals(TesterFundador.hoje(agora),
+                ctx.getSharedPreferences(TesterFundador.PREFS, Context.MODE_PRIVATE).getString(TesterFundador.DIA, ""));
+    }
+
+    @Test
+    public void aFichaMostraADataEOSelo() throws Exception {
+        JSONObject conta = new JSONObject("{\"criadaEm\":\"2026-10-26\",\"marcas\":[\"outra\",\"tester-fundador\"]}");
+        assertEquals("26/10/2026", TesterFundador.criadaEm(conta));
+        assertTrue(TesterFundador.temMarca(conta));
+        assertEquals("", TesterFundador.criadaEm(new JSONObject("{\"criadaEm\":\"26 de outubro\"}")));
+        assertFalse(TesterFundador.temMarca(new JSONObject("{}")));
+        assertTrue("a marca da ficha conta para a tela", TesterFundador.lembrarMarcaDaConta(ctx, conta));
+        assertTrue(TesterFundador.ganhouSemVer(ctx));
+    }
+}

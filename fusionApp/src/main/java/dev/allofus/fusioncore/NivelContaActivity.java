@@ -129,6 +129,12 @@ public class NivelContaActivity extends AppCompatActivity {
             linha(sorteio,R.string.nivel_sorteio_codigos,DadosNivel.textos(ss == null ? null : ss.optJSONArray("codigos")));
             vazio(sorteio,R.string.nivel_sorteio_vazio);
             LinearLayout perfil=limpar(R.id.nivel_perfil);
+            // (07/12, pedido do CriCri) a data da conta do CRICRI BR e o selo do teste fechado
+            linha(perfil,R.string.nivel_criada_em,dev.allofus.fusioncore.tools.TesterFundador.criadaEm(d.conta));
+            if (dev.allofus.fusioncore.tools.TesterFundador.temMarca(d.conta)) aviso(perfil,getString(R.string.nivel_tester_fundador));
+            if (r.estado == Estado.PRONTO && dev.allofus.fusioncore.tools.TesterFundador.lembrarMarcaDaConta(this, d.conta)) {
+                TelaTesterFundador.mostrarSeGanhou(this);
+            }
             linha(perfil,R.string.nivel_codigo_amigo,DadosNivel.texto(d.conta,"codigoDeAmigo"));
             linha(perfil,R.string.nivel_selo,DadosNivel.texto(d.conta,"selo"));
             linha(perfil,R.string.nivel_canal,DadosNivel.texto(d.conta,"canal"));

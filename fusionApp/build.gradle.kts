@@ -25,6 +25,10 @@ val versaoDoApp = (project.findProperty("cricriVersao") as String?) ?: "0.4.0"
 val buildDoApp = ((project.findProperty("cricriBuild") as String?) ?: "0").toInt()
 // (07/12) o .teste com o login da Play (página da Innersloth), só para provar no celular; sem a opção, o .teste usa o link de 1 toque
 val loginPlayNoTeste = (project.findProperty("cricriLoginPlay") as String?) == "true"
+// (07/12) a faixa da Play deste build: "teste-fechado" no AAB do teste fechado (Tester Fundador); vazio na produção e fora da Play
+val faixaDaPlay = ((project.findProperty("cricriFaixa") as String?) ?: "").also {
+    require(it == "" || it == "teste-fechado") { "cricriFaixa: só teste-fechado ou nada (veio $it)" }
+}
 
 // Assinatura: -PcricriAssinatura=<arquivo .properties> com storeFile, storePassword, keyAlias, keyPassword (fora do repositório).
 // Sem ele, as variáveis de ambiente antigas (KEYSTORE_PATH etc.), como o gerar-apk-final.ps1 já faz.
@@ -90,6 +94,8 @@ android {
         buildConfigField("String", "TARGET_PACKAGE", "\"com.innersloth.spacemafia\"")
         // (07/12) Conta.linkLogin: true = abre a página oficial da Innersloth (a Play); false = o link do Google de 1 toque
         buildConfigField("boolean", "LOGIN_PELA_INNERSLOTH", "false")
+        // (07/12) Tester Fundador: só o AAB do teste fechado leva "teste-fechado" (tools/TesterFundador)
+        buildConfigField("String", "FAIXA", "\"$faixaDaPlay\"")
         // GPL-3.0: where people get the source of the exact build they have. Must be filled before
         // distributing the app (gerar-apk-final.ps1 refuses to build a release without it).
         buildConfigField("String", "SOURCE_URL", "\"${project.findProperty("cricriSourceUrl") ?: ""}\"")
