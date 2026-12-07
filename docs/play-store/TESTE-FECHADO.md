@@ -10,7 +10,7 @@ menos 12 testadores inscritos SEM interrupção por 14 dias**. Contar com folga:
    opção A recomendada: enviar a chave do site por PEPK).
 3. Gerar a chave de UPLOAD dele (`keytool -genkeypair … -alias upload`) e montar o AAB:
    `bash gerar-aab-stable.sh <arquivo-assinatura.properties> <versão>` (usa a mesma configuração provada com a chave de teste).
-4. Preencher Conteúdo do app: política de privacidade (endereço público), Data Safety (DATA-SAFETY.md), público-alvo 13+, IARC,
+4. Preencher Conteúdo do app: política de privacidade (https://cricribr.com.br/mods/privacidade-app.html — com /mods/; na raiz não existe), Data Safety (DATA-SAFETY.md), público-alvo 13+, IARC,
    serviços em primeiro plano (PERMISSOES.md, 2 vídeos), anúncios = não, acesso ao app (funciona sem login).
 5. **Grupo do Google dos testadores (criado por ele em 06/12, entrada aberta):** `testadores-cricrimods@googlegroups.com`
    (https://groups.google.com/g/testadores-cricrimods). É ESSE endereço que vai na faixa **Teste fechado** (Testadores → Grupos do Google).
