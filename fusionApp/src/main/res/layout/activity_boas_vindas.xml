@@ -36,9 +36,9 @@
 
             <ImageView
                 android:id="@+id/bv_imagem"
-                android:layout_width="132dp"
-                android:layout_height="132dp"
-                android:layout_marginTop="12dp"
+                android:layout_width="@dimen/bv_imagem"
+                android:layout_height="@dimen/bv_imagem"
+                android:layout_marginTop="@dimen/bv_imagem_margem"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop" />
 

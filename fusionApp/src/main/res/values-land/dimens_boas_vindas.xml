@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (07/12, achado na v6 do celular dele) Deitado, a imagem de 132dp empurrava o título e o texto para baixo da barra dos botões. -->
+<resources>
+    <dimen name="bv_imagem">56dp</dimen>
+    <dimen name="bv_imagem_margem">0dp</dimen>
+</resources>

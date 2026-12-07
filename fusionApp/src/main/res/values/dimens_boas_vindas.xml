@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (07/12) Boas-vindas: a imagem de cada página. Deitado (values-land) ela encolhe para o título e o texto caberem na tela. -->
+<resources>
+    <dimen name="bv_imagem">132dp</dimen>
+    <dimen name="bv_imagem_margem">12dp</dimen>
+</resources>
