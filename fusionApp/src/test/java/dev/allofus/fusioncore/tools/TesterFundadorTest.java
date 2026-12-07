@@ -104,6 +104,27 @@ public class TesterFundadorTest {
     }
 
     @Test
+    public void trocarDeContaSemSairLevaOTesteJunto_AMesmaChaveNao() throws Exception {
+        // (07/12, achado na prova no emulador) a conta A ganhou a marca e ainda não viu a tela; quem cola a chave da conta B no
+        // mesmo celular não pode ver "Você é BETA TESTER!" da A, e a B tem direito ao aviso do dia dela.
+        ChaveBr.salvar(ctx, "chave-da-conta-A-0123456789");
+        servidor("200", "{\"teste\":{\"dias\":1},\"marcas\":[\"tester-fundador\"]}");
+        assertTrue(TesterFundador.avisarAgora(ctx, System.currentTimeMillis()));
+        assertTrue(TesterFundador.ganhouSemVer(ctx));
+
+        ChaveBr.salvar(ctx, "chave-da-conta-A-0123456789");   // o jogo salva a mesma chave a cada abertura: nada muda
+        assertTrue(TesterFundador.ganhouSemVer(ctx));
+        assertEquals(1, TesterFundador.dias(ctx));
+
+        android.content.SharedPreferences p = ctx.getSharedPreferences(TesterFundador.PREFS, Context.MODE_PRIVATE);
+        assertFalse("o dia da A ficou gravado", p.getString(TesterFundador.DIA, "").isEmpty());
+        ChaveBr.salvar(ctx, "chave-da-conta-B-0123456789");
+        assertFalse("a tela da A não aparece para a B", TesterFundador.ganhouSemVer(ctx));
+        assertEquals(0, TesterFundador.dias(ctx));
+        assertEquals("a B tem o aviso dela no mesmo dia", "", p.getString(TesterFundador.DIA, ""));
+    }
+
+    @Test
     public void rotaQueAindaNaoExisteNaoQuebraETentaAmanha() throws Exception {
         ChaveBr.salvar(ctx, "chave-de-teste-0123456789abcdef");
         servidor("404", "");

@@ -69,6 +69,10 @@ public final class ChaveBr {
     }
 
     public static void salvar(Context context, String chave) throws Exception {
+        // (07/12, prova do BETA TESTER) trocar de conta sem "Sair" antes: o que era da conta antiga (avisos, Sábado, pedido de
+        // replay, marca e dia do teste) sai junto, como no apagar. A mesma chave de novo (o jogo salva a cada abertura) não mexe em nada.
+        String antes = ler(context);
+        if (antes != null && !antes.equals(chave)) esquecerDaConta(context);
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
         c.init(Cipher.ENCRYPT_MODE, segredo());
         byte[] iv = c.getIV();
@@ -104,14 +108,19 @@ public final class ChaveBr {
         }
     }
 
-    public static void apagar(Context context) {
-        //noinspection ResultOfMethodCallIgnored
-        arquivo(context).delete();
+    /** What belongs to the account and not to the phone: it leaves when the key leaves or is swapped for another account's. */
+    private static void esquecerDaConta(Context context) {
         // (06/12) the notification center keeps the account's last notices (private texts included): they leave with the key
         CentralDeAvisos.esquecer(context);
         SabadoDoApp.esquecer(context);
         LinkDoReplay.esquecer(context);
         TesterFundador.esquecer(context);
+    }
+
+    public static void apagar(Context context) {
+        //noinspection ResultOfMethodCallIgnored
+        arquivo(context).delete();
+        esquecerDaConta(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
