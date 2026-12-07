@@ -7,3 +7,4 @@ fusionApp/src/test/resources/mods-site/** -text
 # Os scripts chamados pelo Git Bash precisam de LF também no checkout do Windows.
 gradlew text eol=lf
 compilar-debug.sh text eol=lf
+gerar-aab-stable.sh text eol=lf
