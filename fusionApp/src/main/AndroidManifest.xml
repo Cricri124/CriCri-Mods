@@ -107,6 +107,21 @@
         <data android:scheme="https" android:host="cricribr.com.br" android:pathPrefix="/f/" />
       </intent-filter>
     </activity>
+    <!-- (07/12) "Ver replay" of a report, opened by the staff app: cricrimods://replay?t=<token>&s=<second>. Only t and s are read;
+         the app decides nothing (the server checks the single-use token against the staff account), see tools/LinkDoReplay. -->
+    <activity
+        android:name="dev.allofus.fusioncore.LinkDoReplayActivity"
+        android:theme="@style/Theme.CriCriMods.Transparente"
+        android:excludeFromRecents="true"
+        android:noHistory="true"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="cricrimods" android:host="replay" />
+      </intent-filter>
+    </activity>
     <!-- "Entrar com o Google": receives the page of Innersloth's account site shared from the browser. Own task
          (empty affinity) so it never lands on top of a running game. -->
     <activity

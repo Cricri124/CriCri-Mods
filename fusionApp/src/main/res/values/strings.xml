@@ -343,6 +343,9 @@
     <string name="bootstrap_mono_file_picker_error">Não consegui abrir o seletor de arquivos.</string>
     <string name="bootstrap_mono_missing_dlls">Nenhum ZIP de arquivos Mono foi escolhido.</string>
     <!-- (06/12) O link da fila da live: o passo a passo (LinkDaFila, PassosDaFila, folha do SelectorActivity). -->
+    <string name="link_replay_invalido">Esse link do replay não abriu. Peça um novo no app da equipe.</string>
+    <string name="link_replay_sem_conta">Para ver o replay da denúncia, entre com a sua conta do CRICRI BR na aba Conta e abra o link de novo.</string>
+    <string name="link_replay_abrindo">Abrindo o replay no jogo…</string>
     <string name="link_fila_invalido">Esse link da fila não abriu. Peça o link de novo no chat da live.</string>
     <string name="link_fila_titulo">Fila da live de %1$s</string>
     <string name="link_fila_titulo_sem_nick">Fila da live</string>

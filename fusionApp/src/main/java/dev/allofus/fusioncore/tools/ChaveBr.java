@@ -110,6 +110,7 @@ public final class ChaveBr {
         // (06/12) the notification center keeps the account's last notices (private texts included): they leave with the key
         CentralDeAvisos.esquecer(context);
         SabadoDoApp.esquecer(context);
+        LinkDoReplay.esquecer(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
