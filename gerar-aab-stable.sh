@@ -17,7 +17,8 @@ assinatura="$1"; versao="$2"; codigo="${3:-}"
 if [[ -n "$codigo" && ! "$codigo" =~ ^https:// ]]; then echo "o endereco do codigo precisa ser https://" >&2; exit 64; fi
 
 bash ./gradlew --no-daemon :fusionApp:bundleStableRelease \
-  "-PcricriAssinatura=$assinatura" "-PcricriVersao=$versao" ${codigo:+"-PcricriSourceUrl=$codigo"} \n  ${CRICRI_FAIXA:+"-PcricriFaixa=$CRICRI_FAIXA"}
+  "-PcricriAssinatura=$assinatura" "-PcricriVersao=$versao" ${codigo:+"-PcricriSourceUrl=$codigo"} \
+  ${CRICRI_FAIXA:+"-PcricriFaixa=$CRICRI_FAIXA"}
 
 aab="fusionApp/build/outputs/bundle/stableRelease/fusionApp-stable-release.aab"
 [[ -f "$aab" ]] || { echo "o AAB nao saiu" >&2; exit 1; }
