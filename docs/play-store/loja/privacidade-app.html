@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidade do CriCri Mods</title>
 <meta name="description" content="Que dados o app CriCri Mods usa, para quê e como apagar.">
-<!-- Página pronta para https://cricribr.com.br/privacidade-app (sugestão). Publicar só com o "pode" do CriCri, de madrugada.
-     O texto é o mesmo de docs/play-store/POLITICA-DE-PRIVACIDADE.md e do recurso politica_privacidade_texto do app: mudou um,
-     muda os três (e sobe BoasVindasActivity.VERSAO). Sem scripts, fontes ou imagens de fora: abre sem login e sem rastreio. -->
+<!-- Página para https://cricribr.com.br/mods/privacidade-app.html (sobe com deploy\subir-mods.ps1, como os mods). Publicar só com o
+     "pode" do CriCri, de madrugada. O texto é o mesmo de docs/play-store/POLITICA-DE-PRIVACIDADE.md e do recurso
+     politica_privacidade_texto do app (versão do aceite 3): mudou um, muda os três (e sobe BoasVindasActivity.VERSAO).
+     Sem scripts, fontes ou imagens de fora: abre sem login e sem rastreio. -->
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #101820; color: #e8eef2; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -25,7 +26,7 @@
 <body>
 <main>
 <h1>Política de privacidade do CriCri Mods</h1>
-<p class="data">Última atualização: 6 de dezembro de 2026</p>
+<p class="data">Última atualização: 7 de dezembro de 2026</p>
 
 <p>O CriCri Mods é um app gratuito, feito pelo CriCri (canal de Among Us), que abre o Among Us instalado no seu celular com os mods do
 CriCri. Este texto explica que dados o app usa, para quê e como apagar.</p>
@@ -34,59 +35,77 @@ CriCri. Este texto explica que dados o app usa, para quê e como apagar.</p>
 <ul>
   <li>As suas escolhas de mods (ligados e desligados) e preferências do app.</li>
   <li>Uma cópia dos dados do jogo, na pasta do próprio app, para abrir o jogo com mods.</li>
-  <li>Relatórios de erro quando o jogo fecha sozinho. Eles só saem do celular se você tocar em <strong>Mandar</strong> e escolher o app para mandar.</li>
+  <li>Relatórios de erro quando o jogo fecha sozinho. Eles só saem do celular se você tocar em <strong>Mandar</strong> e escolher o app
+  para mandar. O relatório leva só o erro, a memória do celular e o fim do registro dos mods. Não leva nick, chat nem e-mail.</li>
   <li>Se você conectar a conta do CRICRI BR: a chave da sua conta, guardada criptografada (chave do Android Keystore), fora do backup.</li>
 </ul>
 
 <h2>2. Como o app chega até você</h2>
-<p>Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nenhum. Mod novo chega como atualização da loja. (A versão Beta, do site, é outra: ela baixa os mods do catálogo do CRICRI BR, conferidos por assinatura.)</p>
+<p>Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nenhum. Mod novo chega como atualização da loja. (A versão
+Beta, do site, é outra: ela baixa os mods do catálogo do CRICRI BR, conferidos por assinatura.)</p>
 
 <h2>3. O que sai do seu celular, e só quando você usa</h2>
 <ul>
   <li><strong>Conta do CRICRI BR, Twitch, fila da live, link da fila e aviso de live:</strong> o app fala com <code>cricribr.com.br</code>
-  usando a chave da sua conta, sempre por HTTPS e só no cabeçalho da conexão. O servidor recebe o que a função precisa (por exemplo,
-  entrar na fila ou saber se há live). A Twitch é ligada à sua conta no site da Twitch; o app nunca vê senha nem token da Twitch.</li>
+  usando a chave da sua conta, sempre por HTTPS. O servidor recebe só o que a função precisa (por exemplo, entrar na fila ou saber se há
+  live). A Twitch é ligada à sua conta no site da Twitch; o app nunca vê senha nem token da Twitch.</li>
   <li><strong>Entrar com o Google no jogo:</strong> acontece nas páginas oficiais do Google e da Innersloth. O app não vê nem guarda a sua
-  senha. Ele guarda no celular o login do jogo (vale 1 hora) e o nome e o identificador da conta, para lembrar quem entrou.</li>
+  senha. Ele guarda no celular o login do jogo (vale cerca de 1 hora) e o nome e o identificador da conta, para lembrar quem entrou.</li>
   <li><strong>Mods:</strong> alguns mods conversam com servidores do CriCri — por exemplo, o Servidor CRICRI BR (salas e conta) e a
   Comunidade do CriCri Replay (o identificador da conta do jogo e o nick, só quando você abre a Comunidade). Cada mod diz isso na página
   dele, na aba Mods.</li>
+  <li><strong>Versão Beta (site), não a da loja:</strong> baixa a lista de mods e os mods do site do CRICRI BR. Esse pedido não leva dados seus.</li>
 </ul>
 
-<h2>4. Moderação nas salas do CRICRI BR</h2>
+<h2>4. O que os outros jogadores veem nas salas do CRICRI BR</h2>
+<ul>
+  <li>O seu <strong>nível do CriCri Mods</strong>: na bolinha azul (para quem tem o mod), no seu nick durante a votação da reunião (para
+  quem não tem o mod), no comando /nivel e na mensagem de boas-vindas.</li>
+  <li>Se você for da equipe: o <strong>selo do cargo</strong> (Dono, Moderador ou Ajudante) ao lado do seu nick.</li>
+  <li>Nas partidas gravadas para replay (Replay Cloud e Comunidade): os movimentos, as ações e as opções da sala, como os braços. Nas
+  partidas em 3D, quando esse recurso sair: para onde você olhava e o layout do seu HUD, que outros jogadores podem ver e copiar no replay.</li>
+</ul>
+
+<h2>5. Moderação nas salas do CRICRI BR</h2>
 <p>Quem joga nas salas do CRICRI BR manda o chat para o servidor do CRICRI BR. A equipe de moderação (voluntários do CriCri), pelo app
 da equipe, pode ler o chat das salas, inclusive ao vivo, as denúncias (com o que a pessoa fez na partida) e a ficha de cada nick
-(histórico de punições e denúncias). A equipe não vê o seu IP, a sua idade nem quem denunciou. Ela pode dar aviso, tirar o chat ou
-suspender por alguns dias. O chat das salas fica guardado 30 dias e depois é apagado. O que virar denúncia ou punição fica guardado enquanto a punição durar. Cada ação da equipe fica registrada, e a IA da moderação aprende com as decisões
-da equipe.</p>
+(histórico de punições e denúncias). A equipe também pode assistir ao <strong>replay da partida denunciada</strong>, num link que só a
+equipe consegue abrir.</p>
+<p>A equipe não vê o seu IP, a sua idade nem quem denunciou. Ela pode dar aviso, tirar o chat ou suspender por alguns dias.</p>
+<p><strong>O chat das salas fica guardado 30 dias e depois é apagado.</strong> O que virar denúncia ou punição (o trecho do chat e o
+replay da partida) fica guardado enquanto o caso estiver aberto ou a punição durar.</p>
+<p>Cada ação da equipe fica registrada, e a IA da moderação aprende com as decisões da equipe (os moderadores marcam se concordam ou não
+com a sugestão da IA). Ninguém da equipe consegue mandar mensagem para todas as salas ao mesmo tempo; só o dono.</p>
 
-<h2>5. Pedido de avaliação</h2>
+<h2>6. Pedido de avaliação</h2>
 <p>De vez em quando, depois de algumas partidas, o app pergunta se você quer avaliar na Play Store. Avaliar ou não, nada muda no app.
 Ele guarda no celular só quando perguntou, para não perguntar de novo antes de 30 dias.</p>
 
-<h2>6. O Among Us</h2>
+<h2>7. O Among Us</h2>
 <p>O jogo é da Innersloth LLC e roda dentro deste app. O que o próprio jogo coleta (conta, compras, anúncios e relatórios do jogo) segue a
 <a href="https://www.innersloth.com/privacy-policy/" rel="noopener">política de privacidade da Innersloth</a>.</p>
 
-<h2>7. O que o app não faz</h2>
+<h2>8. O que o app não faz</h2>
 <p>Não tem anúncios, não vende dados, não tem rastreamento de terceiros, não lê seus contatos, fotos, localização ou microfone (para
-gravar o vídeo do replay, o Android pede a permissão de áudio só para captar o som do jogo; o microfone não é aberto).</p>
+gravar o vídeo do replay, o Android pede a permissão de áudio só para captar o som do jogo; o microfone não é aberto). O microfone e o
+Wi-Fi não são obrigatórios para instalar.</p>
 
-<h2>8. Segurança</h2>
+<h2>9. Segurança</h2>
 <p>Tudo pela internet vai criptografado (HTTPS). A chave da conta fica criptografada no aparelho e nunca vai em endereço, registro ou relatório.</p>
 
-<h2>9. Idade</h2>
-<p>O app é para quem tem 13 anos ou mais.</p>
+<h2>10. Idade</h2>
+<p>O app é para quem tem 13 anos ou mais. Sem anúncios e sem compras.</p>
 
-<h2>10. Apagar os seus dados</h2>
+<h2>11. Apagar os seus dados</h2>
 <p>Desinstalar o app apaga tudo o que ele guardou no celular. Para apagar os dados da sua conta do CRICRI BR (inclusive a ligação com a
-Twitch), use o suporte no site <a href="https://cricribr.com.br">cricribr.com.br</a>.</p>
+Twitch), use o suporte do CRICRI BR ou peça pelo contato abaixo.</p>
 
-<h2>11. Mudanças</h2>
+<h2>12. Mudanças</h2>
 <p>Se esta política mudar, o app mostra o texto novo antes de você continuar.</p>
 
-<h2>12. Contato</h2>
-<p>Pelo suporte do CRICRI BR, no site <a href="https://cricribr.com.br">cricribr.com.br</a>.</p>
+<h2>13. Contato</h2>
+<p>Pelo comando <strong>/suporte</strong> numa sala do CRICRI BR, ou em <a href="https://cricribr.com.br/suporte">cricribr.com.br/suporte</a>
+(com a conta do CRICRI BR). Quem não joga no CRICRI BR: <a href="mailto:cricricontato@gmail.com">cricricontato@gmail.com</a>.</p>
 
 <footer>Este app não é afiliado ao Among Us nem à Innersloth LLC, e o conteúdo não é endossado nem patrocinado pela Innersloth LLC.
 Partes do material são propriedade da Innersloth LLC. © Innersloth LLC.</footer>

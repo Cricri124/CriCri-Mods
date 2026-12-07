@@ -37,7 +37,9 @@ public class BoasVindasActivity extends AppCompatActivity {
     static final String PREFS = "cricri_boas_vindas";
     /** Sobe quando o texto de dados mudar de um jeito que a pessoa precise ler de novo. */
     // 2 (06/12): Play, mods embutidos, o que o login guarda, moderação com chat ao vivo, pedido de avaliação: quem já aceitou vê uma vez
-    static final int VERSAO = 2;
+    // 3 (07/12): os termos juntos (o que os outros jogadores veem, replay da denúncia, Concordo/Discordo, só o dono fala com todas
+    // as salas, relatório de erro sem dado pessoal, microfone e Wi-Fi opcionais, contato): quem já aceitou vê uma vez de novo
+    static final int VERSAO = 3;
     private static final String CHAVE = "aceitou_versao";
     private static final String ESTADO_PASSO = "passo";
 

@@ -35,6 +35,34 @@ seu campo e um APK de um canal nunca é oferecido a outro (o instalador também 
 - App Link `https://cricribr.com.br/f/<código>`: cada pacote que declara o link precisa estar no `/.well-known/assetlinks.json` do site
   com o certificado dele. Com Stable e Beta instalados, o Android pergunta qual abrir (os dois verificados) — esperado.
 
+## DECISÃO DELE (06/12/2026): opção A, "A, chave do site"
+
+Stable = o mesmo pacote `br.com.cricribr.mods`, assinado pela Play com a chave do site (Play App Signing, enviada por PEPK). Quem tem o
+APK do site recebe a versão da Play por cima, sem perder login nem escolhas. A chave de UPLOAD é outra, nova, também dele. Ninguém além
+dele lê, imprime ou move a chave e as senhas: os passos abaixo são para ELE fazer.
+
+### Passo a passo dele no Play Console (quando a conta for aprovada)
+
+1. Criar o app: Play Console → Criar app → nome "CriCri Mods", app, gratuito. O pacote `br.com.cricribr.mods` fica fixo no 1º envio.
+2. Chave de assinatura (antes do 1º envio): Testar e lançar → Configuração → Assinatura de apps → "Mudar chave de assinatura do app" →
+   "Exportar e enviar uma chave de um repositório Java (Java keystore)". O Console mostra o botão para baixar o `pepk.jar` e a chave
+   pública de criptografia, e o comando pronto para copiar: rode no PC dele, na pasta do keystore do site, e digite as senhas quando
+   pedir (nunca em arquivo, chat ou print). Envie o arquivo .zip que ele gerar e confirme.
+3. Chave de upload (nova): no PC dele, `keytool -genkeypair -v -keystore upload-cricri.jks -alias upload -keyalg RSA -keysize 4096
+   -validity 10000`; exportar só o certificado: `keytool -export -rfc -keystore upload-cricri.jks -alias upload -file upload_certificate.pem`
+   e enviar o .pem quando o Console pedir. Guardar o upload-cricri.jks e a senha em 2 lugares (o PEPK não volta: perdeu a de upload, o
+   Google troca; perdeu a do site, não tem volta).
+4. Conferir: Assinatura de apps → o "Certificado da chave de assinatura" tem que ser o SHA-256 DF:22:56:E7:…:19:F1 (o mesmo do APK 0.3.7).
+5. Build do AAB: `-PcricriAssinatura=<arquivo .properties com a chave de UPLOAD>` (CHECKLIST e seção Assinatura abaixo).
+
+### O que a versão do site precisa (antes da Play)
+
+- versionCode: o do site é 11 (0.3.7) e o Stable começa em 40000 (0.4.0): a Play passa por cima. Regra daqui em diante: o APK do site no
+  pacote `br.com.cricribr.mods` nunca chega a 40000 (o sabor `site` fica na linha 0.3.x).
+- Aviso de migração: uma última 0.3.x do site com "O CriCri Mods agora está na Play Store" (migração, passo 1). Sai com a chave do site e
+  a senha do catálogo, que são dele.
+- Depois da Play no ar: tirar o campo `app` do catálogo estável (para o site não oferecer APK por cima da Play).
+
 ## Mesmo pacote com Play App Signing x pacote separado — recomendação (a escolha é DELE)
 
 **Recomendo: Stable = `br.com.cricribr.mods` na Play, assinado pela Play com a MESMA chave do site (enviada por PEPK); Beta = pacote

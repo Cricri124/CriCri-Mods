@@ -20,7 +20,7 @@ aparelho. Respostas DELE na hora de preencher; aqui está o que o código faz ho
 | IDs de usuário (chave da conta CRICRI BR; id da conta do jogo na Comunidade do Replay) | Sim | Não | **Sim** (só quem conecta/abre a Comunidade) | Funcionalidade do app, gerenciamento da conta |
 | Nome de usuário/nick (perfil) | Sim | Não | Sim | Funcionalidade do app |
 | Interações no app (entrar na fila da live) | Sim | Não | Sim | Funcionalidade do app |
-| Mensagens no jogo / outros conteúdos gerados pelo usuário (chat e denúncias nas salas do CRICRI BR; lidos pela moderação, inclusive ao vivo; chat guardado 30 dias, o que virar denúncia ou punição enquanto a punição durar) | Sim | Não | **Sim** (só quem joga nas salas do CRICRI BR) | Funcionalidade do app; segurança, conformidade e prevenção de fraudes (moderação) |
+| Mensagens no jogo / outros conteúdos gerados pelo usuário (chat e denúncias nas salas do CRICRI BR; lidos pela moderação, inclusive ao vivo; chat guardado 30 dias, o que virar denúncia ou punição (trecho do chat e replay) enquanto o caso estiver aberto ou a punição durar) | Sim | Não | **Sim** (só quem joga nas salas do CRICRI BR) | Funcionalidade do app; segurança, conformidade e prevenção de fraudes (moderação) |
 | Registros de falha | **Não** (só se a pessoa mandar, pelo app de mensagens que ela escolher — envio iniciado pelo usuário) | — | — | — |
 | Áudio (gravação do replay) | **Não** (processado no aparelho, vai para a galeria dela) | — | — | — |
 
