@@ -8,3 +8,5 @@ fusionApp/src/test/resources/mods-site/** -text
 gradlew text eol=lf
 compilar-debug.sh text eol=lf
 gerar-aab-stable.sh text eol=lf
+GERAR-AAB-FINAL.cmd text eol=crlf
+ferramentas/gerar-aab-final.ps1 text eol=crlf

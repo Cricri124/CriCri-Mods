@@ -94,7 +94,7 @@
       "id": "com.cricri.arms",
       "name": "Among Arms",
       "author": "CriCri",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "file": "CriCriArms.dll",
       "description": "Braços com física nas salas do CriCri.",
       "details": [
@@ -109,7 +109,7 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "c3c28bcb94464faae81b228c78c371b8f632752147a720cd46c6671d1751c7cf"
+      "sha256": "6d055d8f553a6d619f9bbf00d103e3b995f8be094ba146e14638c18e7f905ab9"
     }
   ],
   "removidos": [
