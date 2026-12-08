@@ -279,18 +279,44 @@ public final class ModsRemotos {
         if (!forcar && agora - prefs.getLong("ultima_verificacao", 0) < INTERVALO_MS) return;
         prefs.edit().putLong("ultima_verificacao", agora).apply();
         fila.execute(() -> {
-            boolean mudou = false;
-            try {
-                String base = CanalDoApp.urlDosMods(canal);
-                mudou = atualizar(app, prefs, (nome, limite) -> baixar(base + nome, limite), canal);
-                if (prefs.getInt(FALTARAM, 0) > 0) {
-                    new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app, R.string.mods_do_site_incompletos, Toast.LENGTH_LONG).show());
-                }
-            } catch (Exception e) {
-                Log.i(TAG, "mods do site: sem atualizacao agora (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")");
-            }
+            boolean mudou = verificarAgora(app, canal, c -> {
+                String base = CanalDoApp.urlDosMods(c);
+                return (nome, limite) -> baixar(base + nome, limite);
+            });
             if (mudou && depois != null) new Handler(Looper.getMainLooper()).post(depois);
         });
+    }
+
+    /** Where the files of one channel come from (the tests give a folder per channel). */
+    interface FonteDoCanal {
+        Fonte de(String canal);
+    }
+
+    /**
+     * One check of the channel in use. (08/12, CriCri Mods BETA do site) On the beta channel, while no beta catalog was ever accepted
+     * (the site has no /mods/beta/ yet, or it never came down whole), the stable catalog is checked too: atual() uses it meanwhile,
+     * so the BETA app never stays on an old stable catalog nor without mods. Once a beta catalog is accepted, only the beta is checked.
+     */
+    static boolean verificarAgora(Context app, String canal, FonteDoCanal fontes) {
+        boolean mudou = verificarUm(app, canal, fontes);
+        if (CanalDoApp.BETA.equals(canal) && guardado(app, CanalDoApp.BETA) == null) {
+            mudou |= verificarUm(app, CanalDoApp.ESTAVEL, fontes);
+        }
+        return mudou;
+    }
+
+    private static boolean verificarUm(Context app, String canal, FonteDoCanal fontes) {
+        SharedPreferences prefs = prefs(app, canal);
+        try {
+            boolean mudou = atualizar(app, prefs, fontes.de(canal), canal);
+            if (prefs.getInt(FALTARAM, 0) > 0) {
+                new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(app, R.string.mods_do_site_incompletos, Toast.LENGTH_LONG).show());
+            }
+            return mudou;
+        } catch (Exception e) {
+            Log.i(TAG, "mods do site (" + canal + "): sem atualizacao agora (" + e.getClass().getSimpleName() + ": " + e.getMessage() + ")");
+            return false;
+        }
     }
 
     /** One file of the site (the tests give a folder). */

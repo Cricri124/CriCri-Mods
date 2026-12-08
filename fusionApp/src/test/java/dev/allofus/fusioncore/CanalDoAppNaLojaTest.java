@@ -76,12 +76,20 @@ public class CanalDoAppNaLojaTest {
                 assertTrue(BuildConfig.VERSION_NAME.endsWith("-dev"));
                 break;
             case "site":
-                // o APK do site no pacote principal, como antes dos sabores (linha 0.3.x)
+                // (08/12) o APK do site = CriCri Mods BETA, no pacote de sempre do site (por cima do 0.3.7), ao lado do da Play
                 assertEquals("app", ModsRemotos.CAMPO_APP);
                 assertEquals("br.com.cricribr.mods", ctx.getPackageName());
-                assertTrue(BuildConfig.VERSION_CODE < 40000);
+                assertNotEquals("nunca o pacote da Play", "br.com.cricribr.cricrimods", ctx.getPackageName());
+                assertTrue(BuildConfig.VERSION_CODE > 11 && BuildConfig.VERSION_CODE < 40000);
+                assertTrue(BuildConfig.VERSION_NAME.endsWith("-beta"));
+                assertEquals("CriCri Mods BETA", ctx.getString(R.string.app_name));
+                assertEquals("BETA", ctx.getString(R.string.bv_canal_selo));
+                assertTrue("baixa mods do site", ModsRemotos.ligado());
+                assertTrue(BuildConfig.ALLOW_RUNTIME_DOWNLOADS);
+                assertFalse("login do V (link de 1 toque), não o da página da Innersloth", BuildConfig.LOGIN_PELA_INNERSLOTH);
+                assertEquals("começa no beta", dev.allofus.fusioncore.tools.CanalDoApp.BETA, dev.allofus.fusioncore.tools.CanalDoApp.atual(ctx));
                 assertTrue(pedeParaInstalarApps(ctx));
-                assertTrue(dev.allofus.fusioncore.tools.CanalDoApp.podeTrocar(ctx));
+                assertTrue("dá para voltar para o Estável", dev.allofus.fusioncore.tools.CanalDoApp.podeTrocar(ctx));
                 return;
             default:
                 fail("canal desconhecido: " + BuildConfig.CANAL);

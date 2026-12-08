@@ -11,8 +11,10 @@ plugins {
 // CriCri Mods (06/12/2026, Operação 2.0, frente Play Store): três canais, cada um com o seu build. Detalhes em PLAY-STORE.md.
 //   stable → Google Play (AAB). br.com.cricribr.mods. NADA de código baixado: sem libunity/bibliotecas da Unity/interop/mods do
 //            site e sem autoatualização (política "Device and Network Abuse"). Mods só os que vêm dentro do app.
-//   beta   → APK do site. br.com.cricribr.mods.beta (pacote separado, ao lado do da loja). Baixa o catálogo assinado de mods e se
-//            atualiza pelo campo "app_beta" do catálogo.
+//   site   → (08/12) o APK do site virou o CriCri Mods BETA: br.com.cricribr.mods (o pacote de sempre do site, por cima do 0.3.7),
+//            nome e ícone BETA, canal beta por padrão (cai no estável enquanto /mods/beta/ não existir), login do "V" (link de 1 toque).
+//   beta   → br.com.cricribr.mods.beta (pacote separado, ao lado do da loja). Baixa o catálogo assinado de mods e se
+//            atualiza pelo campo "app_beta" do catálogo. (08/12) Não é o APK do site: esse é o sabor site.
 //   dev    → só para teste. br.com.cricribr.mods.teste (o mesmo app de teste que já existe no celular dele).
 // versionCode sai do versionName (0.4.0 → 40000; +cricriBuild para refazer a mesma versão): sempre maior que os 1..11 já no site.
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -83,8 +85,9 @@ android {
         // CriCri Mods: the Play Store package id is permanent once published.
         applicationId = "br.com.cricribr.mods"
         // (06/12) a linha do site no pacote principal (sabor site) continua 0.3.x; stable/beta/dev usam -PcricriVersao (abaixo)
-        versionCode = 11
-        versionName = "0.3.7"
+        // (08/12) 0.3.8 = o primeiro CriCri Mods BETA do site (por cima do 0.3.7, versionCode 11)
+        versionCode = 12
+        versionName = "0.3.8"
         // Google Play forbids downloading executable code at run time (Device and Network Abuse policy), so a Play
         // build never fetches the unstripped libunity and the Unity base libraries. The CriCri chose (08/11/2026) the
         // site only, no Play Store: gerar-apk-final.ps1 builds with -PcricriPermitirDownloads=true (the CriCri
@@ -140,6 +143,9 @@ android {
         // assumir o pacote (CANAIS-E-MIGRACAO.md, passo 4).
         create("site") {
             dimension = "canal"
+            // (08/12, pedido do CriCri) o APK do site é a versão BETA: "-beta" no nome da versão, nome/ícone BETA (src/site/res e
+            // src/iconeBeta/res), canal beta por padrão (src/site/res/values/canal.xml). O login fica o do "V" (LOGIN_PELA_INNERSLOTH false).
+            versionNameSuffix = "-beta"
             buildConfigField("String", "CANAL", "\"site\"")
             buildConfigField("boolean", "ALLOW_RUNTIME_DOWNLOADS", (project.findProperty("cricriPermitirDownloads") ?: "true").toString())
             buildConfigField("String", "CAMPO_APP_NO_CATALOGO", "\"app\"")
@@ -211,6 +217,9 @@ android {
     sourceSets {
         getByName("stable").assets.srcDir("src/interopEmbutido/assets")
         getByName("dev").assets.srcDir("src/interopEmbutido/assets")
+        // (08/12) o ícone com a etiqueta BETA: no app BETA do site e no sabor beta
+        getByName("site").res.srcDir("src/iconeBeta/res")
+        getByName("beta").res.srcDir("src/iconeBeta/res")
         // (07/12) login pela página da Innersloth (Conta.pelaPaginaDaInnersloth): os textos do passo a passo, no Stable sempre e no
         // dev só com -PcricriLoginPlay=true (para provar no celular o mesmo jeito da Play)
         getByName("stable").res.srcDir("src/loginPlay/res")

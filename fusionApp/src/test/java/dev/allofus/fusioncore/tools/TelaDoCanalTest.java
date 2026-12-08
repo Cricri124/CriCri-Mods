@@ -53,6 +53,8 @@ public class TelaDoCanalTest {
         org.junit.Assume.assumeTrue("só no APK do site do pacote principal (sabor site)", "app".equals(ModsRemotos.CAMPO_APP));   // (06/12, sabores)
         TELAS.mkdirs();
         ModsRemotos.semRedeParaTeste = true;
+        // (08/12) o APK do site (BETA) começa no beta; esta tela é provada a partir do Estável, como quem voltou para ele
+        CanalDoApp.trocar(ctx, CanalDoApp.ESTAVEL);
         Atalho.marcarOferecido(ctx);
         Guia.marcarVisto(ctx);
     }

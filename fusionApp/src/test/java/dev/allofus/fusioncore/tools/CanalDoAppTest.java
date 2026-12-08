@@ -58,11 +58,14 @@ public class CanalDoAppTest {
     }
 
     @Test
-    public void semEscolher_ficaNoEstavel_eTrocarGuardaOCanal() {
-        assertEquals(CanalDoApp.ESTAVEL, CanalDoApp.atual(ctx));
-        assertFalse(CanalDoApp.beta(ctx));
+    public void semEscolher_ficaNoBeta_eTrocarGuardaOCanal() {
+        // (08/12) o APK do site é o CriCri Mods BETA: sem escolher, beta; voltar para o Estável fica guardado
+        assertEquals(CanalDoApp.BETA, CanalDoApp.padrao(ctx));
+        assertEquals(CanalDoApp.BETA, CanalDoApp.atual(ctx));
         assertTrue(CanalDoApp.podeTrocar(ctx));
-        assertFalse("mesmo canal não muda nada", CanalDoApp.trocar(ctx, CanalDoApp.ESTAVEL));
+        assertFalse("mesmo canal não muda nada", CanalDoApp.trocar(ctx, CanalDoApp.BETA));
+        assertTrue(CanalDoApp.trocar(ctx, CanalDoApp.ESTAVEL));
+        assertFalse(CanalDoApp.beta(ctx));
         assertTrue(CanalDoApp.trocar(ctx, CanalDoApp.BETA));
         assertTrue(CanalDoApp.beta(ctx));
         assertEquals(CanalDoApp.ESTAVEL, CanalDoApp.normalizar("qualquer coisa"));
@@ -101,8 +104,55 @@ public class CanalDoAppTest {
         }
     }
 
+    /** (08/12) O BETA do site sem /mods/beta/ no site (hoje a produção dá 404): confere o estável também, e ninguém fica sem mods nem
+     *  preso num catálogo velho. Quando o catálogo beta aparece, ele passa a valer e o estável deixa de ser baixado. */
+    @Test
+    public void betaSemCatalogoBetaNoSite_continuaRecebendoOEstavel() throws Exception {
+        assertTrue(CanalDoApp.beta(ctx));
+        byte[] dll7 = "replay 1.9.0".getBytes(StandardCharsets.UTF_8);
+        byte[] dll8 = "replay 1.9.1".getBytes(StandardCharsets.UTF_8);
+        byte[] dllBeta = "replay 1.10.0-beta1".getBytes(StandardCharsets.UTF_8);
+        Site semNada = new Site();
+        Site estavel7 = new Site(catalogo(7, null, mod("com.cricri.replay", "1.9.0", "CriCriReplay.dll", "CriCriReplay-1.9.0.dll", dll7)))
+                .com("CriCriReplay-1.9.0.dll", dll7);
+        java.util.List<String> pedidos = new java.util.ArrayList<>();
+        Map<String, ModsRemotos.Fonte> site = new HashMap<>();
+        site.put(CanalDoApp.BETA, semNada);
+        site.put(CanalDoApp.ESTAVEL, estavel7);
+        ModsRemotos.FonteDoCanal fontes = c -> { pedidos.add(c); return site.get(c); };
+
+        assertTrue("o estável desce mesmo no canal beta", ModsRemotos.verificarAgora(ctx, CanalDoApp.BETA, fontes));
+        assertEquals(java.util.Arrays.asList(CanalDoApp.BETA, CanalDoApp.ESTAVEL), pedidos);
+        assertNull(ModsRemotos.guardado(ctx, CanalDoApp.BETA));
+        assertEquals(7, ModsRemotos.atual(ctx).numero);
+        assertEquals("1.9.0", acharMod("com.cricri.replay").version);
+
+        // o estável muda no site: o BETA acompanha (antes do conserto ficava parado no 7 para sempre)
+        site.put(CanalDoApp.ESTAVEL, new Site(catalogo(8, null, mod("com.cricri.replay", "1.9.1", "CriCriReplay.dll", "CriCriReplay-1.9.1.dll", dll8)))
+                .com("CriCriReplay-1.9.1.dll", dll8));
+        assertTrue(ModsRemotos.verificarAgora(ctx, CanalDoApp.BETA, fontes));
+        assertEquals(8, ModsRemotos.atual(ctx).numero);
+        assertEquals("1.9.1", acharMod("com.cricri.replay").version);
+
+        // o site ganha o /mods/beta/: vale o beta, e o estável não é mais pedido
+        site.put(CanalDoApp.BETA, new Site(catalogo(1, "beta", mod("com.cricri.replay", "1.10.0-beta1", "CriCriReplay.dll", "CriCriReplay-1.10.0-beta1.dll", dllBeta)))
+                .com("CriCriReplay-1.10.0-beta1.dll", dllBeta));
+        pedidos.clear();
+        assertTrue(ModsRemotos.verificarAgora(ctx, CanalDoApp.BETA, fontes));
+        assertEquals(java.util.Collections.singletonList(CanalDoApp.BETA), pedidos);
+        assertEquals("1.10.0-beta1", acharMod("com.cricri.replay").version);
+
+        // quem voltou para o Estável: só o estável é pedido (nada muda para ele)
+        pedidos.clear();
+        assertTrue(CanalDoApp.trocar(ctx, CanalDoApp.ESTAVEL));
+        assertFalse(ModsRemotos.verificarAgora(ctx, CanalDoApp.ESTAVEL, fontes));
+        assertEquals(java.util.Collections.singletonList(CanalDoApp.ESTAVEL), pedidos);
+        assertEquals("1.9.1", acharMod("com.cricri.replay").version);
+    }
+
     @Test
     public void betaTemPastaENumeroProprios_eVoltarParaOEstavelFunciona() throws Exception {
+        assertTrue(CanalDoApp.trocar(ctx, CanalDoApp.ESTAVEL));   // (08/12) o APK do site começa no beta; aqui a história começa no Estável
         byte[] dllEstavel = "replay 1.9.0".getBytes(StandardCharsets.UTF_8);
         byte[] dllBeta = "replay 1.10.0-beta1".getBytes(StandardCharsets.UTF_8);
         JSONObject cEstavel = catalogo(7, null, mod("com.cricri.replay", "1.9.0", "CriCriReplay.dll", "CriCriReplay-1.9.0.dll", dllEstavel));
@@ -168,6 +218,10 @@ public class CanalDoAppTest {
     /** O site de mentira: o catálogo assinado e os DLLs. */
     private final class Site implements ModsRemotos.Fonte {
         private final Map<String, byte[]> arquivos = new HashMap<>();
+
+        /** Um site sem nada nesse endereço (404 em tudo), como o /mods/beta/ da produção hoje. */
+        Site() {
+        }
 
         Site(JSONObject catalogo) throws Exception {
             byte[] j = json(catalogo);

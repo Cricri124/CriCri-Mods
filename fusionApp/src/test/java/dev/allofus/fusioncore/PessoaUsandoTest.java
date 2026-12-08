@@ -348,7 +348,8 @@ public class PessoaUsandoTest {
         android.content.pm.ShortcutInfo atalho = null;
         for (android.content.pm.ShortcutInfo s : sm.getPinnedShortcuts()) if (s.getId().equals("among_us_mods")) atalho = s;
         assertNotNull("pediu o atalho na tela inicial", atalho);
-        assertEquals("Among Us (mod)", atalho.getShortLabel().toString());
+        // (08/12) no APK do site (CriCri Mods BETA) o atalho diz BETA, para não ficar igual ao do app da Play instalado junto
+        assertEquals("site".equals(BuildConfig.CANAL) ? "Among Us BETA" : "Among Us (mod)", atalho.getShortLabel().toString());
         assertEquals(EntradaRapidaActivity.class.getName(), atalho.getIntent().getComponent().getClassName());
         // only once
         assertTrue(dev.allofus.fusioncore.tools.Atalho.jaOferecido(ctx));

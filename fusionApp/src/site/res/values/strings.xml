@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- (06/12) Sabor site = o APK do site no pacote principal (linha 0.3.x): mesmo nome e ícone do app de sempre, sem selo. Só os textos
-     das boas-vindas que mudam de verdade: aqui os mods vêm do site, não da Play. -->
+<!-- (08/12, pedido do CriCri) Sabor site = o APK do site, agora o CriCri Mods BETA (pacote br.com.cricribr.mods, por cima do 0.3.7):
+     nome e selo BETA para ninguém confundir com o CriCri Mods da Play Store (br.com.cricribr.cricrimods). O ícone com a etiqueta BETA
+     vem de src/iconeBeta/res. Os mods chegam pelo catálogo do site, antes da loja. -->
 <resources>
-    <string name="bv2_item1">Os mods vêm do site do CRICRI BR: a lista é conferida por assinatura e mod novo chega sem precisar atualizar o app.</string>
+    <string name="app_name">CriCri Mods BETA</string>
+    <string name="bv_canal_selo">BETA</string>
+    <string name="bv2_item1">Esta é a versão BETA, do site: os mods novos chegam pelo catálogo do CRICRI BR antes da Play Store, conferidos por assinatura, sem precisar atualizar o app. Pode ter defeito.</string>
+    <!-- Com o da Play instalado junto, o que aparece fora do app também diz BETA: o "Compartilhar" do login, o atalho da tela inicial e o
+         "Abrir com" dos links cricrimods:// (os dois apps atendem o mesmo link). -->
+    <string name="conta_compartilhar_label">Entrar no CriCri Mods BETA</string>
+    <string name="login_passos_nota">Sem o ✓? Toque em ⋮ → Compartilhar → CriCri Mods BETA.</string>
+    <string name="entrada_label">Jogar com mods BETA</string>
+    <string name="atalho_nome">Among Us BETA</string>
+    <string name="atalho_nome_longo">Among Us (mod BETA)</string>
     <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. O app também baixa a lista de mods e os mods do site (sem dados seus).</string>
 </resources>
