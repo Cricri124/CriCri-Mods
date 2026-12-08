@@ -85,3 +85,10 @@ tem, aquele mod não carrega (os outros seguem). Se a libunity do jogo novo não
      vez; no Replay vazio, dizer como aparece a primeira partida.
    - A janelinha (Sobrepor) foi fácil: manter.
    Medir com os testers: tempo do zero até entrar na fila, e em que passo cada um travou.
+
+7. **"Pede microfone só pra avisar" (o CriCri, 08/12 ~02:25, exportando um replay).** Ao tocar em EXPORTAR, o Android mostra o pedido de
+   MICROFONE: é o RECORD_AUDIO que o AudioPlaybackCapture exige para gravar o SOM DO JOGO (`ExportarVideo.Consentimento`; o microfone
+   nunca é aberto). O jogador acha que a voz dele é gravada, e isso vira nota baixa. Hoje o pedido aparece direto, sem explicação; quem
+   nega já exporta sem som (o serviço avisa "sem som" no fim). A FAZER na versão de lançamento: antes do pedido, uma tela curta do app
+   dizendo "O Android chama de microfone, mas o CriCri Mods só grava o SOM DO JOGO no vídeo. Sua voz não é gravada", com os botões
+   "Continuar" e "Exportar sem som" (este nem mostra o pedido do Android). Medir com os testers: quantos negam o pedido.
