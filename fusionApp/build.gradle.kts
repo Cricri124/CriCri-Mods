@@ -146,6 +146,9 @@ android {
         }
         create("stable") {
             dimension = "canal"
+            // (08/12, decisão do CriCri, "a") na Play o pacote é outro: br.com.cricribr.mods está registrado na conta do Android
+            // Developer Console dele (chave do site) e a Play Console é outra conta. O site continua br.com.cricribr.mods.
+            applicationId = "br.com.cricribr.cricrimods"
             versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
             versionName = versaoDoApp
             buildConfigField("String", "CANAL", "\"stable\"")

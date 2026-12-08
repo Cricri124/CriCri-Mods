@@ -41,6 +41,7 @@ public class CanalDoAppNaLojaTest {
         Context ctx = ApplicationProvider.getApplicationContext();
         switch (BuildConfig.CANAL) {
             case "stable":
+                assertEquals("na Play o pacote é o novo (08/12)", "br.com.cricribr.cricrimods", ctx.getPackageName());
                 assertFalse("stable não baixa nada em tempo de execução", BuildConfig.ALLOW_RUNTIME_DOWNLOADS);
                 assertEquals("", BuildConfig.MODS_URL);
                 assertFalse("stable não confere o catálogo do site", ModsRemotos.ligado());

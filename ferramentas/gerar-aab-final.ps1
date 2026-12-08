@@ -55,11 +55,17 @@ if ($Teste) {
   if (-not $r -or $r.StatusCode -ne 200) { throw "o endereco $codigo nao abre: faca o push deste commit para o GitHub publico antes (GPL)." }
   $v = Read-Host "Versao do app [Enter = $Versao]"
   if ($v) { $Versao = $v }
-  $jks = Read-Host "Caminho da chave de upload (upload-cricri.jks)"
+  $padraoJks = "$env:USERPROFILE\chaves\upload-cricri.jks"
+  $jks = Read-Host "Chave de upload [Enter = $padraoJks]"
+  if (-not $jks) { $jks = $padraoJks }
   $jks = $jks.Trim('"', ' ')
   if (-not (Test-Path -LiteralPath $jks)) { throw "nao achei a chave $jks" }
   $apelido = Read-Host "Apelido (alias) da chave [Enter = upload]"
   if (-not $apelido) { $apelido = "upload" }
+  if (-not $env:CRICRI_FAIXA) {
+    $f = Read-Host "AAB do TESTE FECHADO (testers, BETA TESTER)? [Enter = sim / n = producao]"
+    if ($f -notmatch '^[nN]') { $env:CRICRI_FAIXA = "teste-fechado" }
+  }
   $senhaLoja = Ler-Segredo "Senha do arquivo .jks (nao aparece)"
   $senhaChave = Ler-Segredo "Senha da chave (Enter = a mesma)"
   if (-not $senhaChave) { $senhaChave = $senhaLoja }
