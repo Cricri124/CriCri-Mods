@@ -56,6 +56,8 @@ Tudo pela internet vai criptografado (HTTPS). A chave da conta fica criptografad
 O app é para quem tem 13 anos ou mais. Sem anúncios e sem compras.
 
 **11. Apagar os seus dados**
+(08/12: a página `loja/privacidade-app.html` tem a versão completa exigida pela Play: passos, o que sai e o que fica, e por quanto
+tempo. O texto dentro do app continua o curto abaixo até a próxima versão dos termos.)
 Desinstalar o app apaga tudo o que ele guardou no celular. Para apagar os dados da sua conta do CRICRI BR (inclusive a ligação com a Twitch), use o suporte do CRICRI BR ou peça pelo contato abaixo.
 
 **12. Mudanças**
