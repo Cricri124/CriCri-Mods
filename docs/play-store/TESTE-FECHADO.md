@@ -73,3 +73,15 @@ tem, aquele mod não carrega (os outros seguem). Se a libunity do jogo novo não
    precisa achar sozinha 3 coisas: Logar no CRICRI BR, ligar a Twitch na aba Conta e voltar ao Início. A FAZER na versão 2 (dia 7):
    com a fila aberta, o Início mostra SEMPRE o botão "Entrar na fila"; se faltar algo, o botão leva passo a passo ("1 de 2: entrar no
    CRICRI BR", "2 de 2: ligar a Twitch") e volta sozinho para a fila. Medir com os testers: quantos entram na fila sem ajuda.
+
+6. **Do zero até a fila, gravado (08/12, Redmi Android 16, app do site 0.3.7): 9 min e ainda sem terminar.** Detalhe com os tempos em
+   `C:\Users\chris\CriCri-Operacao-2.0\frentes\dificuldades-celular-08-12.md`. Junta com as lições 1 e 5, para a versão de lançamento:
+   - **Achar a fila no jogo:** ~1 min parado em JOGAR/ONLINE; achou "LIVE CRICRI" só aos 6:20. A FAZER: o caminho da fila começa no
+     app (lição 5) e, no jogo, a fila aparece logo na primeira tela.
+   - **Twitch:** escolheu Google e a Twitch respondeu "Você nunca fez login com esta conta"; depois de autorizar, caiu em "Nada foi
+     ligado" e precisou autorizar de novo; "É a sua conta?" confunde. A FAZER: explicar antes ("entre com a conta da Twitch em que você
+     assiste à live") e mostrar na volta o que foi ligado, sem pedir a autorização duas vezes.
+   - **Telas de 1ª vez repetidas** (política, ano, nome aleatório) e **o Replay vazio sem dica**. A FAZER: cada tela de 1ª vez uma só
+     vez; no Replay vazio, dizer como aparece a primeira partida.
+   - A janelinha (Sobrepor) foi fácil: manter.
+   Medir com os testers: tempo do zero até entrar na fila, e em que passo cada um travou.
