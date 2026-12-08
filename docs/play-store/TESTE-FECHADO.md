@@ -49,3 +49,22 @@ menos 12 testadores inscritos SEM interrupção por 14 dias**. Contar com folga:
   os 5 mods rodam com a libunity do próprio jogo 12.1, provado no emulador e no celular dele.
 - O AAB do teste só sai depois que as versões compatíveis estiverem publicadas no catálogo do site (o AAB = produção; decisão de 06/12).
 - Internal app sharing (link rápido) reassina com outra chave: serve para o 1º teste, mas não instala por cima do APK do site.
+
+## Lições das avaliações do Starlight (08/12, 260 lidas: 104 ruins) — conferir com os testers
+
+1. **"Precisa atualizar" sem atualização na Play (60 das ruins).** No nosso Stable não há catálogo nem oferta de APK (o app nunca pede
+   "atualize" por versão mínima). MAS há um caso: quando o Among Us novo não abre o BepInEx com a libunity do próprio jogo, o app mostra
+   `BootstrapActivity.FALHA_SEM_PECA` ("Atualize o CriCri Mods e toque em JOGAR de novo") e para ali — mesmo que a Play ainda não tenha a
+   versão nova para aquele celular. A FAZER: trocar por "A versão nova do CriCri Mods está chegando na Play" + botão "Jogar sem mods"
+   (abre o Among Us normal) e, quando existir, a In-App Updates API da Play (só oferece o que a Play já liberou para o aparelho).
+   Testers: anotar se algum viu "Atualize" sem ter atualização na Play.
+2. **Crash ao entrar ou criar sala (25).** Roteiro dos dias 1–2: entrar numa sala do CRICRI BR, criar uma sala, sala oficial (os mods
+   desligam fora do CRICRI BR). Pedir o relatório pelo botão Mandar a cada queda.
+3. **Conta desconectada / login perdido depois do mod (20).** Conferir: depois de jogar com o mod, abrir o Among Us normal — a conta da
+   Innersloth continua logada? A chave do CRICRI BR continua ligada depois de reiniciar o celular e de uma atualização do app pela Play?
+4. **Conexão: "sem internet", "banido ao entrar" (7).** Anotar a região e a hora; conferir no servidor se foi expulsão do anfitrião
+   (como a "Kicked: null" da América do Norte em 06/12) ou queda de rede.
+
+**Quando o Among Us atualiza (hoje):** o app traz pronta só a interop do jogo 2026.12.1 (7794). Num jogo novo, o BepInEx gera a interop
+no próprio celular na 1ª abertura (demora e usa ~800 MB; o app reabre o jogo sozinho no fim). Se algum mod usar algo que o jogo novo não
+tem, aquele mod não carrega (os outros seguem). Se a libunity do jogo novo não abrir o BepInEx, aparece a mensagem do item 1.
