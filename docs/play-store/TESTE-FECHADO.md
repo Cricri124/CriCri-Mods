@@ -68,3 +68,8 @@ menos 12 testadores inscritos SEM interrupção por 14 dias**. Contar com folga:
 **Quando o Among Us atualiza (hoje):** o app traz pronta só a interop do jogo 2026.12.1 (7794). Num jogo novo, o BepInEx gera a interop
 no próprio celular na 1ª abertura (demora e usa ~800 MB; o app reabre o jogo sozinho no fim). Se algum mod usar algo que o jogo novo não
 tem, aquele mod não carrega (os outros seguem). Se a libunity do jogo novo não abrir o BepInEx, aparece a mensagem do item 1.
+
+5. **Não saber logar (o CriCri, 08/12 ~02h: "ja to vendo nota baixa por nao saberem logar").** Hoje, para entrar na fila, a pessoa
+   precisa achar sozinha 3 coisas: Logar no CRICRI BR, ligar a Twitch na aba Conta e voltar ao Início. A FAZER na versão 2 (dia 7):
+   com a fila aberta, o Início mostra SEMPRE o botão "Entrar na fila"; se faltar algo, o botão leva passo a passo ("1 de 2: entrar no
+   CRICRI BR", "2 de 2: ligar a Twitch") e volta sozinho para a fila. Medir com os testers: quantos entram na fila sem ajuda.
