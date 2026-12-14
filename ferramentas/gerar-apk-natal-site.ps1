@@ -19,7 +19,10 @@ param(
   [string]$Saida = "C:\Users\chris\Downloads\cricriqol\natal-evento\entrega-cliente-14-12\celular-assinar\saida",
   [string]$CertEsperado = "df2256e777fa96b61dbd5484a20d10219ef765fb91326faa3955e5b0840419f1",
   # SO PARA O TESTE DO PROPRIO SCRIPT: a senha de uma chave FALSA vem da variavel CRICRI_SENHA_FALSA (nunca a chave dele)
-  [switch]$TesteComChaveFalsa
+  [switch]$TesteComChaveFalsa,
+  # SO PARA O TESTE DO PROPRIO SCRIPT (com -TesteComChaveFalsa): PIDs de processos FALSOS postos na lista de candidatos, para provar
+  # que os filtros do fim nao fecham o que nao e do build
+  [int[]]$ProvaPidsFalsos = @()
 )
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -88,40 +91,64 @@ $env:KEYSTORE_PASSWORD = $senha
 $env:KEY_PASSWORD = $senha
 $senha = $null
 # O Gradle e o compilador do Kotlin rodam SEM daemon (o daemon herdaria a senha e ficaria vivo). Os processos que o build abre sao
-# anotados pelo PID (filhos do gradlew, de pai em pai) enquanto ele roda; no fim, quem sobrou desses PIDs e fechado. Nunca pelo nome.
+# anotados enquanto ele roda: filho = ParentProcessId do pai E criado depois do inicio do build E depois do pai (no Windows o PPID de
+# um pai morto continua la e o PID e reaproveitado: so o PPID nao basta). No fim so fecha, pelo PID, o java.exe do build (o que pode
+# guardar a senha) com o worktree ou o gradle na linha de comando. Nunca pelo nome, nunca o Roblox (regra fixa do CriCri).
 $filhos = @{}
-function Anotar-Filhos([int]$raizPid) {
-  $todos = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate -ErrorAction SilentlyContinue)
-  $fila = New-Object System.Collections.Generic.Queue[int]; $fila.Enqueue($raizPid)
+function E-Roblox([string]$nome) { return $nome -like "Roblox*" }
+function Anotar-Filhos($raizProc, [datetime]$desde) {
+  $todos = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate, CommandLine -ErrorAction SilentlyContinue)
+  $fila = New-Object System.Collections.Generic.Queue[object]
+  $fila.Enqueue(@{ Id = [int]$raizProc.Id; Criado = $raizProc.StartTime })
   while ($fila.Count -gt 0) {
     $pai = $fila.Dequeue()
     foreach ($x in $todos) {
-      if ($x.ParentProcessId -eq $pai -and $x.ProcessId -ne $raizPid -and -not $filhos.ContainsKey([int]$x.ProcessId)) {
-        $filhos[[int]$x.ProcessId] = @{ Nome = $x.Name; Criado = $x.CreationDate }
-        $fila.Enqueue([int]$x.ProcessId)
-      }
+      if ($x.ParentProcessId -ne $pai.Id -or $x.ProcessId -eq $raizProc.Id -or $filhos.ContainsKey([int]$x.ProcessId)) { continue }
+      if ($x.CreationDate -lt $desde -or $x.CreationDate -lt $pai.Criado) { continue }      # PPID velho de um pai morto: nao e filho
+      if (E-Roblox $x.Name) { Write-Host "Roblox ignorado"; continue }
+      $filhos[[int]$x.ProcessId] = @{ Nome = $x.Name; Criado = $x.CreationDate; Linha = [string]$x.CommandLine }
+      $fila.Enqueue(@{ Id = [int]$x.ProcessId; Criado = $x.CreationDate })
     }
   }
 }
+$inicio = Get-Date
 try {
   $argsGradle = @(":fusionApp:assembleSiteRelease", "-PcricriSourceUrl=$codigo", "-PcricriPermitirDownloads=true",
     "-Pkotlin.compiler.execution.strategy=in-process", "--no-daemon", "--console=plain")
   $proc = Start-Process -FilePath (Join-Path $raiz "gradlew.bat") -ArgumentList $argsGradle -WorkingDirectory $raiz -NoNewWindow -PassThru
   $null = $proc.Handle
-  while (-not $proc.WaitForExit(2000)) { Anotar-Filhos $proc.Id }
+  while (-not $proc.WaitForExit(2000)) { Anotar-Filhos $proc $inicio }
   $saiu = $proc.ExitCode
 } finally {
   Remove-Item Env:KEYSTORE_PASSWORD, Env:KEY_PASSWORD, Env:KEYSTORE_PATH, Env:KEY_ALIAS -ErrorAction SilentlyContinue
   Remove-Item Env:CRICRI_SENHA_FALSA -ErrorAction SilentlyContinue
 }
-# os processos do build que ainda estao vivos (mesmo PID E mesma hora de criacao): fecha pelo PID
-$sobrou = @()
-foreach ($id in $filhos.Keys) {
+# o fim: so o java.exe DO BUILD ainda vivo (mesmo PID, mesma hora de criacao, criado depois do inicio, com o worktree ou o gradle na
+# linha de comando) e fechado pelo PID. Qualquer outra coisa so e mostrada; o Roblox nunca.
+if ($TesteComChaveFalsa) {
+  foreach ($id in $ProvaPidsFalsos) {
+    $x = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction SilentlyContinue
+    if ($x) { $filhos[[int]$id] = @{ Nome = $x.Name; Criado = $x.CreationDate; Linha = [string]$x.CommandLine }; Write-Host "PROVA: processo falso $($x.Name) PID $id posto na lista" }
+  }
+}
+$gradleDir = Join-Path $env:USERPROFILE ".gradle"
+$fechados = @(); $deixados = @()
+foreach ($id in @($filhos.Keys)) {
+  $f = $filhos[$id]
+  if (E-Roblox $f.Nome) { Write-Host "Roblox ignorado"; continue }
   $x = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction SilentlyContinue
-  if ($x -and $x.CreationDate -eq $filhos[$id].Criado) { $sobrou += "$($x.Name) PID $id"; Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+  if (-not $x -or $x.CreationDate -ne $f.Criado) { continue }                                  # ja saiu (ou o PID e de outro)
+  if (E-Roblox $x.Name) { Write-Host "Roblox ignorado"; continue }
+  $linha = [string]$x.CommandLine
+  $doBuild = ($x.Name -ieq "java.exe") -and ($x.CreationDate -ge $inicio) -and
+    ($linha.IndexOf($raiz, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $linha.IndexOf($gradleDir, [StringComparison]::OrdinalIgnoreCase) -ge 0)
+  if ($doBuild) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue; $fechados += "java.exe PID $id" }
+  else { $deixados += "$($x.Name) PID $id" }
 }
 Write-Host ("processos do build anotados: " + $filhos.Count + "; java.exe entre eles: " + @($filhos.Values | Where-Object { $_.Nome -ieq "java.exe" }).Count)
-if ($sobrou.Count -gt 0) { Write-Host ("SOBRARAM processos do build, fechados pelo PID: " + ($sobrou -join ", ")) -ForegroundColor Yellow } else { Write-Host "nenhum processo do build ficou vivo" }
+if ($fechados.Count -gt 0) { Write-Host ("java.exe do build que sobrou, fechado pelo PID: " + ($fechados -join ", ")) -ForegroundColor Yellow }
+if ($deixados.Count -gt 0) { Write-Host ("AVISO: ficaram vivos e NAO foram fechados (nao sao o java do build): " + ($deixados -join ", ") + ". Confira e feche voce, se for o caso.") -ForegroundColor Yellow }
+if ($fechados.Count -eq 0 -and $deixados.Count -eq 0) { Write-Host "nenhum processo do build ficou vivo" }
 if ($saiu -ne 0) { Grande "FALHOU: o build nao saiu (codigo $saiu). Senha errada?" Red; exit 2 }
 $apk = Get-ChildItem -LiteralPath $apkDir -Filter *.apk | Select-Object -First 1
 if (-not $apk) { Grande "FALHOU: nao achei o APK de release" Red; exit 2 }
