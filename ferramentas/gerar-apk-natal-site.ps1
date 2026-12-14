@@ -39,6 +39,13 @@ function Grande([string]$texto, [string]$cor) {
 }
 
 # ---- conferencias antes (nada de senha ainda)
+$chaveReal = [IO.Path]::GetFullPath("$env:USERPROFILE\CriCri-Mods-chave\cricri-mods.jks")
+if ($TesteComChaveFalsa) {
+  $c = [IO.Path]::GetFullPath($Chave)
+  if ($c -ieq $chaveReal -or $c.StartsWith([IO.Path]::GetDirectoryName($chaveReal) + "\", [StringComparison]::OrdinalIgnoreCase)) {
+    throw "MODO TESTE: o -Chave tem que ser uma chave FALSA fora de CriCri-Mods-chave (nunca a chave real)"
+  }
+}
 if (-not (Test-Path -LiteralPath $Chave)) { throw "nao achei a chave $Chave" }
 if (-not (Test-Path -LiteralPath "$Jdk\bin\java.exe")) { throw "nao achei o Java em $Jdk" }
 $apksigner = Get-ChildItem (Join-Path $Sdk "build-tools\*\apksigner.bat") | Sort-Object FullName -Descending | Select-Object -First 1
@@ -80,13 +87,41 @@ $env:KEY_ALIAS = $Apelido
 $env:KEYSTORE_PASSWORD = $senha
 $env:KEY_PASSWORD = $senha
 $senha = $null
+# O Gradle e o compilador do Kotlin rodam SEM daemon (o daemon herdaria a senha e ficaria vivo). Os processos que o build abre sao
+# anotados pelo PID (filhos do gradlew, de pai em pai) enquanto ele roda; no fim, quem sobrou desses PIDs e fechado. Nunca pelo nome.
+$filhos = @{}
+function Anotar-Filhos([int]$raizPid) {
+  $todos = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name, CreationDate -ErrorAction SilentlyContinue)
+  $fila = New-Object System.Collections.Generic.Queue[int]; $fila.Enqueue($raizPid)
+  while ($fila.Count -gt 0) {
+    $pai = $fila.Dequeue()
+    foreach ($x in $todos) {
+      if ($x.ParentProcessId -eq $pai -and $x.ProcessId -ne $raizPid -and -not $filhos.ContainsKey([int]$x.ProcessId)) {
+        $filhos[[int]$x.ProcessId] = @{ Nome = $x.Name; Criado = $x.CreationDate }
+        $fila.Enqueue([int]$x.ProcessId)
+      }
+    }
+  }
+}
 try {
-  & .\gradlew.bat ":fusionApp:assembleSiteRelease" "-PcricriSourceUrl=$codigo" "-PcricriPermitirDownloads=true" --no-daemon --console=plain
-  $saiu = $LASTEXITCODE
+  $argsGradle = @(":fusionApp:assembleSiteRelease", "-PcricriSourceUrl=$codigo", "-PcricriPermitirDownloads=true",
+    "-Pkotlin.compiler.execution.strategy=in-process", "--no-daemon", "--console=plain")
+  $proc = Start-Process -FilePath (Join-Path $raiz "gradlew.bat") -ArgumentList $argsGradle -WorkingDirectory $raiz -NoNewWindow -PassThru
+  $null = $proc.Handle
+  while (-not $proc.WaitForExit(2000)) { Anotar-Filhos $proc.Id }
+  $saiu = $proc.ExitCode
 } finally {
   Remove-Item Env:KEYSTORE_PASSWORD, Env:KEY_PASSWORD, Env:KEYSTORE_PATH, Env:KEY_ALIAS -ErrorAction SilentlyContinue
   Remove-Item Env:CRICRI_SENHA_FALSA -ErrorAction SilentlyContinue
 }
+# os processos do build que ainda estao vivos (mesmo PID E mesma hora de criacao): fecha pelo PID
+$sobrou = @()
+foreach ($id in $filhos.Keys) {
+  $x = Get-CimInstance Win32_Process -Filter "ProcessId = $id" -ErrorAction SilentlyContinue
+  if ($x -and $x.CreationDate -eq $filhos[$id].Criado) { $sobrou += "$($x.Name) PID $id"; Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+}
+Write-Host ("processos do build anotados: " + $filhos.Count + "; java.exe entre eles: " + @($filhos.Values | Where-Object { $_.Nome -ieq "java.exe" }).Count)
+if ($sobrou.Count -gt 0) { Write-Host ("SOBRARAM processos do build, fechados pelo PID: " + ($sobrou -join ", ")) -ForegroundColor Yellow } else { Write-Host "nenhum processo do build ficou vivo" }
 if ($saiu -ne 0) { Grande "FALHOU: o build nao saiu (codigo $saiu). Senha errada?" Red; exit 2 }
 $apk = Get-ChildItem -LiteralPath $apkDir -Filter *.apk | Select-Object -First 1
 if (-not $apk) { Grande "FALHOU: nao achei o APK de release" Red; exit 2 }
