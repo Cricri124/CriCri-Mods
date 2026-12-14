@@ -110,6 +110,27 @@
         "2026.12.1"
       ],
       "sha256": "6d055d8f553a6d619f9bbf00d103e3b995f8be094ba146e14638c18e7f905ab9"
+    },
+    {
+      "id": "com.cricri.natal",
+      "name": "CriCri Natal",
+      "author": "CriCri",
+      "version": "0.1.0",
+      "file": "CriCriNatal.dll",
+      "description": "O evento Natal Roubado: lobby e mapas decorados e a neve das nevascas.",
+      "details": [
+        "Só na região CriCri BR e só enquanto o servidor diz que o evento está no ar.",
+        "Decora o lobby, o Skeld, o Polus e o MIRA (Airship e Fungle ficam como são).",
+        "Nas nevascas, neve na tela; na reunião ela para.",
+        "No celular já vem no modo leve, para pesar menos.",
+        "Não manda nada pela rede do jogo: só pergunta ao site do CRICRI BR, com a chave da sua conta, se o evento está ligado."
+      ],
+      "where": "Na região CriCri BR, durante o evento",
+      "enabledByDefault": true,
+      "gameVersions": [
+        "2026.12.1"
+      ],
+      "sha256": "643ae0cead9e981a2546e7fe8579e80d941ca2215b8c19b25121c2ac841b0312"
     }
   ],
   "removidos": [
