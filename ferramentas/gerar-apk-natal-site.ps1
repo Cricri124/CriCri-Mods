@@ -22,7 +22,7 @@ param(
   [string]$Apelido = "cricri-mods",
   [string]$Jdk = "$env:USERPROFILE\Ghidra\jdk-21.0.12.1+1",
   [string]$Sdk = "$env:USERPROFILE\Android\Sdk",
-  [string]$Saida = "C:\Users\chris\Downloads\cricriqol\natal-evento\entrega-cliente-14-12\celular-assinar\saida",
+  [string]$Saida = "$env:USERPROFILE\Downloads\cricriqol\natal-evento\entrega-cliente-14-12\celular-assinar\saida",
   [string]$CertEsperado = "df2256e777fa96b61dbd5484a20d10219ef765fb91326faa3955e5b0840419f1",
   # SO PARA O TESTE DO PROPRIO SCRIPT: a senha de uma chave FALSA vem da variavel CRICRI_SENHA_FALSA (nunca a chave dele)
   [switch]$TesteComChaveFalsa,

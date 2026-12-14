@@ -75,7 +75,7 @@ tem, aquele mod não carrega (os outros seguem). Se a libunity do jogo novo não
    CRICRI BR", "2 de 2: ligar a Twitch") e volta sozinho para a fila. Medir com os testers: quantos entram na fila sem ajuda.
 
 6. **Do zero até a fila, gravado (08/12, Redmi Android 16, app do site 0.3.7): 9 min e ainda sem terminar.** Detalhe com os tempos em
-   `C:\Users\chris\CriCri-Operacao-2.0\frentes\dificuldades-celular-08-12.md`. Junta com as lições 1 e 5, para a versão de lançamento:
+   o relatório interno de dificuldades no celular (08/12). Junta com as lições 1 e 5, para a versão de lançamento:
    - **Achar a fila no jogo:** ~1 min parado em JOGAR/ONLINE; achou "LIVE CRICRI" só aos 6:20. A FAZER: o caminho da fila começa no
      app (lição 5) e, no jogo, a fila aparece logo na primeira tela.
    - **Twitch:** escolheu Google e a Twitch respondeu "Você nunca fez login com esta conta"; depois de autorizar, caiu em "Nada foi
