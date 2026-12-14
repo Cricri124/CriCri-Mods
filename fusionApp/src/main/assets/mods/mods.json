@@ -127,10 +127,8 @@
       ],
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
-      "gameVersions": [
-        "2026.12.1"
-      ],
-      "sha256": "643ae0cead9e981a2546e7fe8579e80d941ca2215b8c19b25121c2ac841b0312"
+      "gameVersions": [],
+      "sha256": "39520d9dc8921a3185b36185ebeb906cc778105f8583ea21d88f752c6b9da2c8"
     }
   ],
   "removidos": [
