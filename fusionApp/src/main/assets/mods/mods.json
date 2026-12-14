@@ -115,7 +115,7 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados e a neve das nevascas.",
       "details": [
@@ -128,7 +128,7 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "39520d9dc8921a3185b36185ebeb906cc778105f8583ea21d88f752c6b9da2c8"
+      "sha256": "800d70bc51af96f57de7dfe264a791c8bbeb1d46b1f09b09bc0bfa9d34c5bdc8"
     }
   ],
   "removidos": [

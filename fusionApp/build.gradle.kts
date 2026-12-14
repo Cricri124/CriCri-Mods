@@ -195,7 +195,9 @@ android {
             // O que baixa ou não é do sabor (o stable nunca baixa), não do tipo de build.
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // (14/12) -PcricriSemAssinatura=true: o AAB/APK sai SEM assinatura (o CriCri assina depois com a chave dele, pelo
+            // ASSINAR-AAB-NATAL.cmd / jarsigner). Sem a opção, assina como sempre pelo signingConfig "release".
+            signingConfig = if ((project.findProperty("cricriSemAssinatura") as String?) == "true") null else signingConfigs.getByName("release")
             // we don't need minify tbh
             isMinifyEnabled = false
             //noinspection NotShrinkingResources
