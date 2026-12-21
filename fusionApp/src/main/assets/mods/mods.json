@@ -37,7 +37,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.6.3",
+      "version": "0.6.5",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -45,9 +45,11 @@
         "As regiões oficiais continuam lá; você escolhe em qual jogar.",
         "No PROCURAR, as salas vêm na ordem do site: código ultra raro, criador de conteúdo e código raro primeiro, com etiqueta e brilho. Em MAIS, as opções do CRICRI BR da sala.",
         "Em A MINHA CONTA → CONTA CRICRI BR: seu nível, rankings e códigos raros, os seus avisos, o suporte (abrir pedido e responder a equipe) e as dúvidas frequentes, sem sair do jogo.",
+        "O botão ENTRAR NO SITE abre o site do CRICRI BR no navegador já com a sua conta, por um link que vale uma vez só. Não mostre esse link a ninguém.",
         "As Estatísticas do jogo ficaram em cartões, com as abas CRICRI BR e Ranking.",
         "No lobby do CRICRI BR, a aba CRICRI BR mostra as opções da sala: o dono muda no computador, os outros veem em Ver configurações.",
         "Fila da live do CriCri: entre, veja o seu lugar e receba o aviso quando for a sua vez. Ligar a Twitch é opcional, mas algumas filas pedem. Ligar o canal do YouTube também é opcional.",
+        "Botão FILA VIP na fila da live, quando estiver liberado no CRICRI BR: quem é VIP usa ali a sua vez na frente. O CRICRI BR guarda se a sua conta é VIP e se você já usou a vez de hoje.",
         "Modos de jogo (Infecção, Batata quente e outros), quando estiverem liberados no CRICRI BR: o dono da sala escolhe na aba MODOS DE JOGO, e o placar aparece na partida. Quem não tem o mod também joga e lê os avisos no nome.",
         "Lobby Vivo, quando estiver liberado no CRICRI BR: no PROCURAR, toque numa sala em partida e em ESPERAR. Você espera num lobby com quem também quer entrar e vai sozinho para a sala quando a partida acaba.",
         "Placar Bem x Mal do Natal, quando estiver liberado no CRICRI BR: os tripulantes somam para o Bem e os impostores para o Mal. O placar aparece no menu, no tablet do lobby e no fim da partida. O site do CRICRI BR guarda quanto a sua conta somou; o menu busca só os totais, sem a sua conta.",
@@ -56,9 +58,10 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "6d2de5361631c5340396407ca53f2206633b20e3658d9b5887d34152e079a57c",
+      "sha256": "25612d5d5ac676e0c79d5b0db9cc0ae6b9ec3725087bbb172835a9619d76ac95",
       "novidades": [
         "Fila da live com menu novo: dá para ver se ela está aberta, o seu lugar, o motivo da espera e quando é a sua vez.",
+        "Botão FILA VIP na fila da live, quando estiver liberado no CRICRI BR.",
         "Modos de jogo, quando estiverem liberados no CRICRI BR: o dono escolhe na sala e o placar aparece na partida.",
         "Lobby Vivo, quando estiver liberado no CRICRI BR: esperar uma partida acabar e entrar na sala.",
         "Tablet do Natal no lobby: a Lista de Bondades, os presentes que você pegou e os prêmios.",
@@ -140,12 +143,13 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
         "Só na região CriCri BR e só enquanto o servidor diz que o evento está no ar.",
         "Decora o lobby, o Skeld, o Polus e o MIRA (Airship e Fungle ficam como são).",
+        "Quando o Placar Bem x Mal fechar, o lobby muda com quem ganhou.",
         "Nas nevascas, neve na tela e presentes no mapa: ande até um e pegue. Na reunião a neve para.",
         "Quando estiver liberado no CRICRI BR, o impostor pode sabotar um presente na nevasca. Quem abre ganha o prêmio normal e leva um susto curto. Ninguém morre.",
         "No celular já vem no modo leve, para pesar menos.",
@@ -154,11 +158,12 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "8c642deedf631687aea5ff7dcc5491a8d22c01fd6da3a606cb873a4076c5d035",
+      "sha256": "dde44b008cdb93f35926349f51aa011a63d4d904962806355c4d9d72606b144c",
       "novidades": [
         "Na nevasca caem presentes no mapa: ande até um e pegue.",
         "Impostor: botão SABOTAR PRESENTE na nevasca, quando estiver liberado no CRICRI BR.",
-        "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro."
+        "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro.",
+        "O lobby muda com quem ganhar o Placar Bem x Mal."
       ],
       "atualizado": "2026-12-21"
     },
