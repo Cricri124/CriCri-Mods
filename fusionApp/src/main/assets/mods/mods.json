@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.3",
+      "version": "1.9.4",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,11 +22,13 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "59b58429b96759eea0057ac08801e7c2512eaa10df5f92469aa8db00d0abb953",
+      "sha256": "b8cbcf2cf6e26c1c1f6a44d0d03610bb0cadacf2f0b73114f1821c6d7f84de1a",
       "novidades": [
+        "Menu novo: a lista e a página da partida, com capas maiores e as suas partidas salvas.",
+        "Momentos da partida: um toque abre o replay naquele instante.",
+        "Apagou sem querer? O DESFAZER traz a partida de volta por 20 segundos.",
         "A tela de fim da partida agora é a do próprio jogo, dentro do replay.",
-        "Na hora da kill, os bonecos param e andam como na partida.",
-        "O corpo da Víbora some no tempo certo da sala."
+        "Na hora da kill, os bonecos param e andam como na partida."
       ],
       "atualizado": "2026-12-21"
     },
@@ -35,7 +37,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -45,16 +47,19 @@
         "Em A MINHA CONTA → CONTA CRICRI BR: seu nível, rankings e códigos raros, os seus avisos, o suporte (abrir pedido e responder a equipe) e as dúvidas frequentes, sem sair do jogo.",
         "As Estatísticas do jogo ficaram em cartões, com as abas CRICRI BR e Ranking.",
         "No lobby do CRICRI BR, a aba CRICRI BR mostra as opções da sala: o dono muda no computador, os outros veem em Ver configurações.",
+        "Fila da live do CriCri: entre, veja o seu lugar e receba o aviso quando for a sua vez. Ligar a Twitch é opcional, mas algumas filas pedem.",
+        "Modos de jogo (Infecção, Batata quente e outros), quando estiverem liberados no CRICRI BR: o dono da sala escolhe na aba MODOS DE JOGO, e o placar aparece na partida. Quem não tem o mod também joga e lê os avisos no nome.",
         "Pra conta, avisos e suporte aparecerem, ligue a sua conta do CRICRI BR (entre numa sala do CRICRI BR e aceite ligar)."
       ],
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "8584ad30663bdfe14b73a4f7710ada91e4f3c29147e4e7f8652aa33bfe072783",
+      "sha256": "d6d580b41e62ebabac151cc27ee00643ad56d57d7cd585e73a4b008340655a06",
       "novidades": [
+        "Fila da live com menu novo: dá para ver se ela está aberta, o seu lugar, o motivo da espera e quando é a sua vez.",
+        "Modos de jogo, quando estiverem liberados no CRICRI BR: o dono escolhe na sala e o placar aparece na partida.",
         "Tablet do Natal no lobby: a Lista de Bondades, os presentes que você pegou e os prêmios.",
-        "Quem ganhou uma skin do Natal vê ali o que já pode usar.",
-        "Fila da live refeita: você vê o seu lugar e o motivo da espera."
+        "Quem ganhou uma skin do Natal vê ali o que já pode usar."
       ],
       "atualizado": "2026-12-21"
     },
@@ -155,19 +160,19 @@
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
-        "Na tela Personalizar do jogo aparece a aba SKINS CRICRI, com as peças que existem e como ganhar cada uma.",
+        "Na tela Personalizar do jogo, as skins do CriCri aparecem junto com as do jogo, em CORPO e ROUPAS, e cada uma mostra como ganhar.",
         "Só quem tem os mods do CriCri vê essas skins. Quem não tem vê a sua roupa oficial.",
         "As skins não mudam nada na partida: são só aparência.",
         "Precisa da conta do CRICRI BR ligada. O mod fala com o site do CRICRI BR, com a chave da sua conta, para saber as suas skins e guardar a que você vestiu."
       ],
-      "where": "No jogo: Personalizar → SKINS CRICRI",
+      "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "dfee63bded1ecfe8350532d647f8a6997466285dfb061135d8e6b81511c04804"
+      "sha256": "5dffebdb6d87e56a14d75aa104bae946a30587a2c8654ff4c08c9ac32c07e01f"
     }
   ],
   "removidos": [
