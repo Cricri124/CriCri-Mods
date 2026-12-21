@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.0",
+      "version": "1.9.3",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,14 +22,20 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "5ebde16929c916603a66d14bb8db0c95146a9092e3b3dbb58081ff405e99c2c4"
+      "sha256": "59b58429b96759eea0057ac08801e7c2512eaa10df5f92469aa8db00d0abb953",
+      "novidades": [
+        "A tela de fim da partida agora é a do próprio jogo, dentro do replay.",
+        "Na hora da kill, os bonecos param e andam como na partida.",
+        "O corpo da Víbora some no tempo certo da sala."
+      ],
+      "atualizado": "2026-12-21"
     },
     {
       "id": "br.com.cricribr.servidor",
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.5.1",
+      "version": "0.6.0",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -44,14 +50,20 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "a516a7ffb5d6971b3726b5318d25dff9c623255e52d00534fd2f88170d434653"
+      "sha256": "8584ad30663bdfe14b73a4f7710ada91e4f3c29147e4e7f8652aa33bfe072783",
+      "novidades": [
+        "Tablet do Natal no lobby: a Lista de Bondades, os presentes que você pegou e os prêmios.",
+        "Quem ganhou uma skin do Natal vê ali o que já pode usar.",
+        "Fila da live refeita: você vê o seu lugar e o motivo da espera."
+      ],
+      "atualizado": "2026-12-21"
     },
     {
       "id": "br.com.cricribr.otimizacao",
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
@@ -68,7 +80,11 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "7129380e9495a9d4353667b25dfc0d40a01b34796ae20bafbe10446ab69fa7eb"
+      "sha256": "08f9816f54ff071a31200ca429284e1342759f2a535b0473d66cfde0799d34d3",
+      "novidades": [
+        "Correção de segurança: o mod não lê mais comandos de teste guardados em arquivo."
+      ],
+      "atualizado": "2026-12-21"
     },
     {
       "id": "br.com.cricribr.conta",
@@ -115,20 +131,43 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "file": "CriCriNatal.dll",
-      "description": "O evento Natal Roubado: lobby e mapas decorados e a neve das nevascas.",
+      "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
         "Só na região CriCri BR e só enquanto o servidor diz que o evento está no ar.",
         "Decora o lobby, o Skeld, o Polus e o MIRA (Airship e Fungle ficam como são).",
-        "Nas nevascas, neve na tela; na reunião ela para.",
+        "Nas nevascas, neve na tela e presentes no mapa: ande até um e pegue. Na reunião a neve para.",
         "No celular já vem no modo leve, para pesar menos.",
-        "Não manda nada pela rede do jogo: só pergunta ao site do CRICRI BR, com a chave da sua conta, se o evento está ligado."
+        "Não manda nada pela rede do jogo: fala só com o site do CRICRI BR, com a chave da sua conta, sobre o evento e os seus presentes."
       ],
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "800d70bc51af96f57de7dfe264a791c8bbeb1d46b1f09b09bc0bfa9d34c5bdc8"
+      "sha256": "a9e070ffbe01783b0e3a43297cd29bbc0d2e81729ccbc5eb039380dcb264936e",
+      "novidades": [
+        "Na nevasca caem presentes no mapa: ande até um e pegue.",
+        "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro."
+      ],
+      "atualizado": "2026-12-21"
+    },
+    {
+      "id": "br.cricri.progressao",
+      "name": "Skins do CriCri",
+      "author": "CriCri",
+      "version": "0.2.0",
+      "file": "CriCriProgressao.dll",
+      "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
+      "details": [
+        "Na tela Personalizar do jogo aparece a aba SKINS CRICRI, com as peças que existem e como ganhar cada uma.",
+        "Só quem tem os mods do CriCri vê essas skins. Quem não tem vê a sua roupa oficial.",
+        "As skins não mudam nada na partida: são só aparência.",
+        "Precisa da conta do CRICRI BR ligada. O mod fala com o site do CRICRI BR, com a chave da sua conta, para saber as suas skins e guardar a que você vestiu."
+      ],
+      "where": "No jogo: Personalizar → SKINS CRICRI",
+      "enabledByDefault": true,
+      "gameVersions": [],
+      "sha256": "dfee63bded1ecfe8350532d647f8a6997466285dfb061135d8e6b81511c04804"
     }
   ],
   "removidos": [

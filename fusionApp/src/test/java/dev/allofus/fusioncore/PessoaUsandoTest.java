@@ -441,6 +441,17 @@ public class PessoaUsandoTest {
         return ligados == 0 ? "sem mods" : ligados == 1 ? "1 mod ligado" : ligados + " mods ligados";
     }
 
+    // the version of the mod that ships in the app (assets/mods/mods.json)
+    private String versaoNoApp(String id) throws Exception {
+        try (java.io.InputStream in = ctx.getAssets().open("mods/mods.json")) {
+            org.json.JSONArray mods = new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getJSONArray("mods");
+            for (int i = 0; i < mods.length(); i++) {
+                if (id.equals(mods.getJSONObject(i).getString("id"))) return mods.getJSONObject(i).getString("version");
+            }
+        }
+        throw new AssertionError("sem o mod " + id);
+    }
+
     private static View linha(LinearLayout lista, String nome) {
         for (int i = 0; i < lista.getChildCount(); i++) {
             View v = lista.getChildAt(i);
@@ -451,7 +462,8 @@ public class PessoaUsandoTest {
 
     /** Curious: taps a mod to see what it does, who made it and the version; turns it off right there. */
     @Test
-    public void tocarNoMod_mostraOQueEleFaz() {
+    public void tocarNoMod_mostraOQueEleFaz() throws Exception {
+        String versao = versaoNoApp("com.cricri.replay");
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         SelectorActivity tela = abrirApp().get();
@@ -461,7 +473,7 @@ public class PessoaUsandoTest {
         assertTrue(lista.getChildCount() >= 4);
         View replay = lista.getChildAt(0);
         assertEquals("CriCri Replay", ((TextView) replay.findViewById(R.id.mod_name)).getText().toString());
-        assertEquals("CriCri · v1.9.0", ((TextView) replay.findViewById(R.id.mod_autor)).getText().toString());
+        assertEquals("CriCri · v" + versao, ((TextView) replay.findViewById(R.id.mod_autor)).getText().toString());
         linha(lista, "Servidor CRICRI BR");
         // the ones that are part of the app: no switch, "Sempre ligado"
         View otimizacao = linha(lista, "Otimização");
@@ -474,7 +486,7 @@ public class PessoaUsandoTest {
         Dialog folha = tela.ultimaFolha;
         assertNotNull(folha);
         assertTrue(folha.isShowing());
-        assertEquals("por CriCri · versão 1.9.0", ((TextView) folha.findViewById(R.id.sheet_autor)).getText().toString());
+        assertEquals("por CriCri · versão " + versao, ((TextView) folha.findViewById(R.id.sheet_autor)).getText().toString());
         assertTrue(((LinearLayout) folha.findViewById(R.id.sheet_itens)).getChildCount() >= 3);
         assertTrue(temTexto(folha.getWindow().getDecorView(), "Replays"));
         assertTrue(temTexto(folha.getWindow().getDecorView(), "Conferido no Among Us 2026.12.1"));

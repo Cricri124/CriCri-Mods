@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (21/12/2026) -PcricriEnsaio=true: o app da Play para prova no celular, ao lado do da loja. Nunca vai para a Play. -->
+<resources>
+    <string name="app_name">CriCri Mods ENSAIO</string>
+</resources>

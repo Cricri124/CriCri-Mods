@@ -32,6 +32,10 @@ val faixaDaPlay = ((project.findProperty("cricriFaixa") as String?) ?: "").also 
     require(it == "" || it == "teste-fechado") { "cricriFaixa: só teste-fechado ou nada (veio $it)" }
 }
 
+// (21/12) -PcricriEnsaio=true: o MESMO código da Play num pacote ao lado (…cricrimods.ensaio, "CriCri Mods ENSAIO"), para provar no
+// celular sem tirar o app da loja. Só muda o applicationId e o nome na tela. Nunca vai para a Play.
+val ensaioDaPlay = (project.findProperty("cricriEnsaio") as String?) == "true"
+
 // Assinatura: -PcricriAssinatura=<arquivo .properties> com storeFile, storePassword, keyAlias, keyPassword (fora do repositório).
 // Sem ele, as variáveis de ambiente antigas (KEYSTORE_PATH etc.), como o gerar-apk-final.ps1 já faz.
 val assinatura: Properties? = (project.findProperty("cricriAssinatura") as String?)?.let { caminho ->
@@ -154,7 +158,7 @@ android {
             dimension = "canal"
             // (08/12, decisão do CriCri, "a") na Play o pacote é outro: br.com.cricribr.mods está registrado na conta do Android
             // Developer Console dele (chave do site) e a Play Console é outra conta. O site continua br.com.cricribr.mods.
-            applicationId = "br.com.cricribr.cricrimods"
+            applicationId = if (ensaioDaPlay) "br.com.cricribr.cricrimods.ensaio" else "br.com.cricribr.cricrimods"
             versionCode = codigoDaVersao(versaoDoApp, buildDoApp)
             versionName = versaoDoApp
             buildConfigField("String", "CANAL", "\"stable\"")
@@ -225,6 +229,7 @@ android {
         // (07/12) login pela página da Innersloth (Conta.pelaPaginaDaInnersloth): os textos do passo a passo, no Stable sempre e no
         // dev só com -PcricriLoginPlay=true (para provar no celular o mesmo jeito da Play)
         getByName("stable").res.srcDir("src/loginPlay/res")
+        if (ensaioDaPlay) getByName("stable").res.srcDir("src/ensaio/res")
         if (loginPlayNoTeste) getByName("dev").res.srcDir("src/loginPlay/res")
     }
 
