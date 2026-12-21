@@ -39,7 +39,9 @@ public class BoasVindasActivity extends AppCompatActivity {
     // 2 (06/12): Play, mods embutidos, o que o login guarda, moderação com chat ao vivo, pedido de avaliação: quem já aceitou vê uma vez
     // 3 (07/12): os termos juntos (o que os outros jogadores veem, replay da denúncia, Concordo/Discordo, só o dono fala com todas
     // as salas, relatório de erro sem dado pessoal, microfone e Wi-Fi opcionais, contato): quem já aceitou vê uma vez de novo
-    static final int VERSAO = 3;
+    // 4 (21/12): a live (canal do YouTube pelo chat, o que a fila guarda, o chat lido pelo servidor, as ideias do /ia): a política promete
+    // mostrar o texto novo quando ela muda, então quem já aceitou vê uma vez de novo
+    static final int VERSAO = 4;
     private static final String CHAVE = "aceitou_versao";
     private static final String ESTADO_PASSO = "passo";
 
@@ -53,6 +55,13 @@ public class BoasVindasActivity extends AppCompatActivity {
     // (06/12) one picture per page, from what the app already has: its art, the mods' blocks, the key of the account
     static final int[] IMAGENS = { R.drawable.icone_cricri_arte, R.drawable.ic_mod_padrao, R.drawable.ic_mod_conta };
 
+    /** (21/12) quem já tinha aceitado o texto 3 vê uma página só: o que mudou. Os outros veem os 3 passos. Ao subir a VERSAO, trocar os textos bv4. */
+    private static final int[][] SO_O_QUE_MUDOU = {
+            { R.string.bv4_titulo, R.string.bv4_texto, R.string.bv4_item1, R.string.bv4_item2, R.string.bv4_item3, R.string.bv4_item4,
+                    R.string.bv4_item5 },
+    };
+
+    private int[][] passos = PASSOS;
     private int passo;
 
     /** Precisa mostrar? (ainda não concordou com esta versão do texto) */
@@ -82,6 +91,7 @@ public class BoasVindasActivity extends AppCompatActivity {
         Utilities.init(this);
         setContentView(R.layout.activity_boas_vindas);
         Utilities.applyWindowInsets(findViewById(R.id.bv_raiz), 0);
+        if (getSharedPreferences(PREFS, MODE_PRIVATE).getInt(CHAVE, 0) == VERSAO - 1) passos = SO_O_QUE_MUDOU;
         passo = savedInstanceState != null ? savedInstanceState.getInt(ESTADO_PASSO, 0) : 0;
 
         findViewById(R.id.bv_imagem).setClipToOutline(true);
@@ -119,7 +129,7 @@ public class BoasVindasActivity extends AppCompatActivity {
     }
 
     void avancar() {
-        if (passo < PASSOS.length - 1) {
+        if (passo < passos.length - 1) {
             passo++;
             montar(true);
         } else {
@@ -140,14 +150,14 @@ public class BoasVindasActivity extends AppCompatActivity {
     }
 
     private void montar(boolean animar) {
-        int[] p = PASSOS[passo];
-        ((ImageView) findViewById(R.id.bv_imagem)).setImageResource(IMAGENS[passo]);
+        int[] p = passos[passo];
+        ((ImageView) findViewById(R.id.bv_imagem)).setImageResource(IMAGENS[IMAGENS.length - passos.length + passo]);
         ((TextView) findViewById(R.id.bv_titulo)).setText(p[0]);
         ((TextView) findViewById(R.id.bv_texto)).setText(p[1]);
         LinearLayout itens = findViewById(R.id.bv_itens);
         itens.removeAllViews();
         for (int i = 2; i < p.length; i++) itens.addView(item(getString(p[i])));
-        boolean ultimo = passo == PASSOS.length - 1;
+        boolean ultimo = passo == passos.length - 1;
         findViewById(R.id.bv_politica).setVisibility(ultimo ? View.VISIBLE : View.GONE);
         findViewById(R.id.bv_aviso).setVisibility(ultimo || passo == 0 ? View.VISIBLE : View.GONE);
         // no 1º passo o botão fecha o app: diz isso
@@ -157,7 +167,7 @@ public class BoasVindasActivity extends AppCompatActivity {
         pontos();
         ((ScrollView) findViewById(R.id.bv_rolagem)).scrollTo(0, 0);
         View pagina = findViewById(R.id.bv_pagina);
-        pagina.setContentDescription(getString(R.string.bv_passo, passo + 1, PASSOS.length));
+        pagina.setContentDescription(getString(R.string.bv_passo, passo + 1, passos.length));
         if (animar) {
             pagina.setAlpha(0f);
             pagina.setTranslationX(dp(24));
@@ -193,7 +203,8 @@ public class BoasVindasActivity extends AppCompatActivity {
     private void pontos() {
         LinearLayout pontos = findViewById(R.id.bv_pontos);
         pontos.removeAllViews();
-        for (int i = 0; i < PASSOS.length; i++) {
+        pontos.setVisibility(passos.length > 1 ? View.VISIBLE : View.INVISIBLE);
+        for (int i = 0; i < passos.length; i++) {
             View ponto = new View(this);
             boolean atual = i == passo;
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(atual ? 22 : 8), dp(8));

@@ -13,5 +13,5 @@
     <string name="entrada_label">Jogar com mods BETA</string>
     <string name="atalho_nome">Among Us BETA</string>
     <string name="atalho_nome_longo">Among Us (mod BETA)</string>
-    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. O app também baixa a lista de mods e os mods do site (sem dados seus).</string>
+    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, o canal do YouTube, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. O app também baixa a lista de mods e os mods do site (sem dados seus). Na live, a ideia que você mandar com /ia vai para uma IA, sem o seu nome.</string>
 </resources>

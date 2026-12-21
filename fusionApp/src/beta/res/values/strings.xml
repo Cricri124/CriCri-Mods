@@ -4,5 +4,5 @@
     <string name="app_name">CriCri Mods Beta</string>
     <string name="bv_canal_selo">BETA</string>
     <string name="bv2_item1">Esta é a versão Beta, do site: os mods novos chegam pelo catálogo do CRICRI BR antes da loja, conferidos por assinatura. Pode ter defeito. A versão estável fica na Play Store.</string>
-    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. A Beta também baixa a lista de mods e os mods do site (sem dados seus).</string>
+    <string name="bv3_item2">Só se você usar: conectar a conta do CRICRI BR, a Twitch, o canal do YouTube, a fila da live e o aviso de live falam com cricribr.com.br, com a chave da sua conta, por conexão criptografada. A Beta também baixa a lista de mods e os mods do site (sem dados seus). Na live, a ideia que você mandar com /ia vai para uma IA, sem o seu nome.</string>
 </resources>

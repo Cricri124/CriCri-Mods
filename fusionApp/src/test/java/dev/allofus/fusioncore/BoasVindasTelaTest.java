@@ -114,6 +114,47 @@ public class BoasVindasTelaTest {
         TextView mensagem = d.findViewById(android.R.id.message);
         assertNotNull(mensagem);
         assertTrue(mensagem.getText().toString().contains("O QUE SAI DO SEU CELULAR"));
+        // (21/12) a live: o que os Termos do CRICRI BR dizem está também aqui, e sem falar de dinheiro
+        String politica = mensagem.getText().toString();
+        for (String item : new String[]{ "Canal do YouTube pelo chat da live", "Fila da live (opcional)", "Chat da live no YouTube", "Ideias com /ia", "Anthropic", "30 dias", "14 dias" })
+            assertTrue("falta na política: " + item, politica.contains(item));
+        assertFalse(politica.toLowerCase().contains("pagamento"));
+    }
+
+    /** A política promete: "Se esta política mudar, o app mostra o texto novo antes de você continuar." */
+    @Test
+    public void quemAceitouOTextoAnteriorVeONovoUmaVez() {
+        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", 3).commit();
+        assertTrue(BoasVindasActivity.precisa(ctx));
+        BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
+        // uma página só, com o que mudou, a política inteira no botão e a saída sem concordar
+        assertEquals(a.getString(R.string.bv4_titulo), texto(a, R.id.bv_titulo));
+        assertEquals(5, ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildCount());
+        assertEquals(View.VISIBLE, a.findViewById(R.id.bv_politica).getVisibility());
+        assertEquals("Sair", texto(a, R.id.bv_voltar));
+        assertEquals(a.getString(R.string.bv_comecar), texto(a, R.id.bv_proximo));
+        foto(a, "boas-vindas-" + BuildConfig.CANAL + "-mudou");
+        a.findViewById(R.id.bv_proximo).performClick();
+        assertTrue(a.isFinishing());
+        assertFalse(BoasVindasActivity.precisa(ctx));
+    }
+
+    /** Quem nunca aceitou, ou aceitou um texto bem mais velho, vê os 3 passos. */
+    @Test
+    public void quemAceitouUmTextoMaisVelhoVeOsTresPassos() {
+        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", 2).commit();
+        BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
+        assertEquals(a.getString(R.string.bv1_titulo), texto(a, R.id.bv_titulo));
+    }
+
+    /** Sair da página "O que mudou" sem concordar fecha o app e não conta como aceito. */
+    @Test
+    public void sairDaPaginaDoQueMudouNaoConcorda() {
+        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", 3).commit();
+        BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
+        a.findViewById(R.id.bv_voltar).performClick();
+        assertTrue(a.isFinishing());
+        assertTrue(BoasVindasActivity.precisa(ctx));
     }
 
     @Test
