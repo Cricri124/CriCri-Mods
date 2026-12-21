@@ -180,14 +180,16 @@ public class PessoaUsandoTest {
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Entra como convidado"));
         assertTrue(texto(tela, R.id.game_status).startsWith("Pronto pra jogar"));
 
-        // first "Entrar": the steps first (the step people miss is "Compartilhar")
+        // (21/12) first "Entrar": the sheet with the 3 steps (the step people miss is the ✓)
         tela.findViewById(R.id.conta_entrar).performClick();
         esperar(100);
         Dialog como = ShadowDialog.getLatestDialog();
         assertNotNull(como);
-        assertTrue(temTexto(como.getWindow().getDecorView(), "Compartilhar"));
+        assertTrue(como.isShowing());
+        assertEquals("Entrar com o Google", ((TextView) como.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals("pela conta não há jogo para abrir como convidado", View.GONE, como.findViewById(R.id.login_folha_convidado).getVisibility());
         foto(como.getWindow().getDecorView(), "dialogo-como-entrar");
-        ((androidx.appcompat.app.AlertDialog) como).getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        como.findViewById(R.id.login_folha_entrar).performClick();
         esperar(100);
         Intent google = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
         assertNotNull("abre o navegador", google);
@@ -205,8 +207,10 @@ public class PessoaUsandoTest {
                 .putExtra(Intent.EXTRA_TEXT, "Among Us Account Management https://accounts.innersloth.com/?store=google&token="
                         + tokenFalso("Jogador Teste", 3600));
         ActivityController<ContaActivity> conta = Robolectric.buildActivity(ContaActivity.class, compartilhado).setup();
-        esperar(100);
-        assertTrue("a tela de compartilhar fecha sozinha", conta.get().isFinishing());
+        assertEquals("Entrou como Jogador Teste", ((TextView) conta.get().findViewById(R.id.entrou_titulo)).getText().toString());
+        assertEquals("veio da conta: volta para o app", "Voltando para o app…", ((TextView) conta.get().findViewById(R.id.entrou_texto)).getText().toString());
+        esperar(ContaActivity.LER_MS + 100);
+        assertTrue("a tela Entrou fecha sozinha", conta.get().isFinishing());
         Conta.Login login = Conta.carregar(ctx);
         assertNotNull(login);
         assertEquals("Jogador Teste", login.nome);
@@ -261,7 +265,10 @@ public class PessoaUsandoTest {
         Intent usar = new Intent(Conta.ACAO_USAR).setData(android.net.Uri.parse(
                 "https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         ActivityController<ContaActivity> conta = Robolectric.buildActivity(ContaActivity.class, usar).setup();
-        esperar(100);
+        assertEquals("Entrou como Fulano", ((TextView) conta.get().findViewById(R.id.entrou_titulo)).getText().toString());
+        assertEquals("Abrindo o Among Us…", ((TextView) conta.get().findViewById(R.id.entrou_texto)).getText().toString());
+        assertFalse("dá tempo de ler", conta.get().isFinishing());
+        esperar(ContaActivity.LER_MS + 100);
         assertTrue(conta.get().isFinishing());
         assertTrue(Conta.carregar(ctx).valido());
         Intent depois = ((ShadowActivity) Shadow.extract(conta.get())).getNextStartedActivity();
@@ -291,8 +298,11 @@ public class PessoaUsandoTest {
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
         assertTrue(pergunta.isShowing());
-        assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Fulano"));
+        assertEquals("Entrar de novo com o Google", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals(View.VISIBLE, pergunta.findViewById(R.id.login_folha_convidado).getVisibility());
         assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Jogar como convidado"));
+        assertTrue("diz o que o convidado perde", temTexto(pergunta.getWindow().getDecorView(), "não entra no CRICRI BR"));
+        assertEquals("voltou sem o ✓: mostra o outro jeito", View.VISIBLE, pergunta.findViewById(R.id.login_folha_dica).getVisibility());
         assertNull("não reabre a aba sozinha", ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity());
     }
 
@@ -551,8 +561,9 @@ public class PessoaUsandoTest {
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
-        assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Fulano"));
-        foto(pergunta.getWindow().getDecorView(), "dialogo-icone-login-vencido");
+        assertEquals("Entrar de novo com o Google", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals(View.VISIBLE, pergunta.findViewById(R.id.login_folha_convidado).getVisibility());
+        foto(pergunta.getWindow().getDecorView(), "folha-icone-login-vencido");
     }
 
     /** Small phone: the main labels fit (no "..." on JOGAR or on the account button). */

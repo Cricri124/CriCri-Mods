@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (21/12, login fácil; protótipo aprovado 14/12, folha 02) A folha que explica o login antes de abrir o navegador: 3 passos, com o
+     desenho de onde fica o ✓. "Jogar como convidado" é um link pequeno e diz o que se perde. Quem mostra: FolhaDoLogin. -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="21dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="21dp"
+        android:paddingBottom="20dp">
+        <View
+            android:layout_width="47dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_alca"
+            android:importantForAccessibility="no" />
+        <TextView
+            android:id="@+id/login_folha_titulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:text="@string/login_folha_de_novo"
+            android:textColor="@color/cricri_texto"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/login_folha_dura"
+            android:textColor="@color/cricri_secundario"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_marca_passo"
+                android:backgroundTint="@color/cricri_accent"
+                android:gravity="center"
+                android:text="1"
+                android:textColor="@color/cricri_sobre_accent"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/login_folha_passo1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:minHeight="30dp"
+                android:text="@string/login_folha_passo1"
+                android:textColor="@color/cricri_texto"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_marca_passo"
+                android:backgroundTint="@color/cricri_passo_neutro"
+                android:gravity="center"
+                android:text="2"
+                android:textColor="@color/cricri_texto"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="30dp"
+                    android:text="@string/login_folha_passo2"
+                    android:textColor="@color/cricri_texto"
+                    android:textSize="15sp" />
+                <!-- o desenho da barra do navegador: é assim que ela aparece (Conta.abrirLogin pinta a barra e o ✓ iguais) -->
+                <FrameLayout
+                    android:id="@+id/login_folha_desenho"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:contentDescription="@string/login_folha_desenho">
+                    <LinearLayout
+                        android:layout_width="207dp"
+                        android:layout_height="30dp"
+                        android:background="@drawable/bg_barra_navegador"
+                        android:gravity="center_vertical"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="7dp">
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:src="@drawable/ic_fechar_aba" />
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:maxLines="1"
+                            android:text="@string/login_folha_endereco"
+                            android:textColor="@color/cricri_navegador_texto"
+                            android:textSize="10dp" />
+                        <ImageView
+                            android:layout_width="23dp"
+                            android:layout_height="23dp"
+                            android:src="@drawable/ic_usar_login_azul" />
+                    </LinearLayout>
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginStart="199dp"
+                        android:layout_marginTop="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_seta_login" />
+                </FrameLayout>
+                <TextView
+                    android:id="@+id/login_folha_dica"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/login_folha_dica"
+                    android:textColor="@color/cricri_secundario"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_marca_passo"
+                android:backgroundTint="@color/cricri_passo_neutro"
+                android:gravity="center"
+                android:text="3"
+                android:textColor="@color/cricri_texto"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/login_folha_passo3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:minHeight="30dp"
+                android:text="@string/login_folha_passo3"
+                android:textColor="@color/cricri_texto"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/login_folha_entrar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:minHeight="56dp"
+            android:text="@string/login_folha_entrar"
+            android:textAllCaps="false"
+            android:textColor="@color/cricri_sobre_accent"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/cricri_accent"
+            app:cornerRadius="13dp" />
+        <LinearLayout
+            android:id="@+id/login_folha_convidado"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/entrada_jogar_convidado"
+                android:textColor="@color/cricri_link"
+                android:textSize="14sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:gravity="center"
+                android:text="@string/login_folha_convidado_perde"
+                android:textColor="@color/cricri_secundario"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

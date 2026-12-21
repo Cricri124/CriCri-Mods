@@ -149,7 +149,7 @@ public class TelasFotoTest {
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
-        foto(pergunta.getWindow().getDecorView(), "dialogo-entrar-antes-de-jogar");
+        foto(pergunta.getWindow().getDecorView(), "folha-login-vencido");
     }
 
     /** Without Among Us, first time: no account, no shortcut, no guide over the screen. The one button installs the game. */

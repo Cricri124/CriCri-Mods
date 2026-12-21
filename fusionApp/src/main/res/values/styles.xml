@@ -133,5 +133,16 @@
         <item name="android:elevation">0dp</item>
         <item name="shapeAppearance">@style/CriCri.Shape</item>
     </style>
+    <!-- (21/12, login fácil) a folha do login é um pouco mais clara que as outras e tem o canto de 16 dp (protótipo 02) -->
+    <style name="CriCri.Sheet.Login" parent="CriCri.Sheet">
+        <item name="bottomSheetStyle">@style/CriCri.Sheet.Login.Surface</item>
+    </style>
+    <style name="CriCri.Sheet.Login.Surface" parent="CriCri.Sheet.Surface">
+        <item name="backgroundTint">@color/cricri_tile</item>
+        <item name="shapeAppearance">@style/CriCri.Shape.Login</item>
+    </style>
+    <style name="CriCri.Shape.Login" parent="CriCri.Shape">
+        <item name="cornerSize">16dp</item>
+    </style>
     <style name="Theme.CriCriMods" parent="Theme.CriCriMods.Base" />
 </resources>

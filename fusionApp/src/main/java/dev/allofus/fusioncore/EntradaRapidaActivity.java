@@ -10,16 +10,14 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
 import dev.allofus.fusioncore.hooks.GameRuntime;
 import dev.allofus.fusioncore.tools.Conta;
 
 /**
  * CriCri Mods: the second icon on the home screen ("Jogar com mods"). One tap opens Among Us with the mods.
  *  - game already open: just brings it back (never starts a second one);
- *  - the player uses a Google login and it expired: asks first (sign in again, or play as guest); after the
- *    "Compartilhar" the game opens by itself (ContaActivity sees the flag);
+ *  - the player uses a Google login and it expired: opens the login tab, and after its ✓ the game opens by itself (ContaActivity
+ *    sees the flag); back from the tab without the ✓: the login sheet (FolhaDoLogin: sign in again, or play as guest);
  *  - otherwise: straight into the game, through the home screen's own launch flow (permissions, metadata).
  */
 public class EntradaRapidaActivity extends AppCompatActivity {
@@ -49,14 +47,8 @@ public class EntradaRapidaActivity extends AppCompatActivity {
             finish();
             return;
         }
-        String nome = lembrado.isEmpty() ? getString(R.string.conta_sem_nome) : lembrado;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.entrada_login_title)
-                .setMessage(getString(R.string.entrada_login_format, nome))
-                .setPositiveButton(R.string.conta_entrar_de_novo, (d, w) -> entrarEDepoisJogar())
-                .setNegativeButton(R.string.entrada_jogar_convidado, (d, w) -> abrirInicio(true))
-                .setOnCancelListener(d -> finish())
-                .show();
+        // (21/12) back from a login tab left without the ✓: the sheet with the 3 steps (the drawing shows where the ✓ is)
+        FolhaDoLogin.mostrar(this, true, true, true, this::entrarEDepoisJogar, () -> abrirInicio(true), this::finish);
     }
 
     private void entrarEDepoisJogar() {
@@ -98,7 +90,7 @@ public class EntradaRapidaActivity extends AppCompatActivity {
      * (06/12, ele: "pq nao fazer um sistema automatico que ja da esse comando do V") Login expired: go straight to the
      * login tab on the remembered account, without asking first. He only taps the ✓ and the game starts. The ✓ itself
      * cannot be skipped: the Google token (1 hour) only exists in the browser, on Innersloth's page.
-     * A tab opened in the last 15 minutes and left without the ✓ falls back to the question (with "Jogar como
+     * A tab opened in the last 15 minutes and left without the ✓ falls back to the login sheet (FolhaDoLogin, with "Jogar como
      * convidado"), so closing the tab never loops back into it.
      */
     static boolean abrirLoginDireto(android.app.Activity tela) {

@@ -60,12 +60,11 @@ public class LoginPelaInnerslothTest {
     @Test
     public void oPassoAPassoDaPlayFalaDoBotaoDaInnersloth() {
         Context ctx = ApplicationProvider.getApplicationContext();
-        String texto = ctx.getString(R.string.login_como_texto);
+        String texto = ctx.getString(R.string.login_folha_passo1);
         if (BuildConfig.LOGIN_PELA_INNERSLOTH) {
-            assertTrue(texto, texto.contains("Merge Google Play"));
-            assertEquals("Abrir a página da Innersloth", ctx.getString(R.string.login_abrir));
+            assertTrue(texto, texto.contains("\"Merge Google Play\""));
         } else {
-            assertTrue(texto, texto.startsWith("Escolha sua conta do Google"));
+            assertEquals("Escolha a sua conta do Google", texto);
         }
     }
 

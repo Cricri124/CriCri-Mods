@@ -887,6 +887,7 @@ public class SelectorActivity extends AppCompatActivity {
         }
         // The game may have been installed or updated while we were in the background.
         refresh();
+        aquecerLogin();
         // (22/11) an entry in the queue waiting for the key or the Twitch goes on by itself on the way back
         retomarFilaPendente();
         // (06/12) the live queue link: the step-by-step asks again, or opens again if it was waiting
@@ -926,6 +927,23 @@ public class SelectorActivity extends AppCompatActivity {
             }, 600);
         }
         lancandoAgora = false;
+    }
+
+    // (21/12, "demora carregar") The next tap on JOGAR or "Entrar de novo" opens the login: have the browser ready (tools/AbaDoLogin).
+    // Only for who already signed in on this phone and only while the login is expired.
+    private void aquecerLogin() {
+        Conta.Login login = Conta.carregar(this);
+        boolean vaiPedir = findGame() != null && !GameRuntime.jogoAberto() && Conta.nomeLembrado(this) != null
+                && (login == null || !login.valido());
+        if (vaiPedir) dev.allofus.fusioncore.tools.AbaDoLogin.aquecer(this);
+        else dev.allofus.fusioncore.tools.AbaDoLogin.soltar();
+    }
+
+    // Left without asking for the login (home, another app, the game): the browser is not needed. With the login tab open it stays.
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!Conta.loginFoiPedido(this)) dev.allofus.fusioncore.tools.AbaDoLogin.soltar();
     }
 
     // (06/12, ele: "faça uma tela pra pedir avaliaçao nas regras da playstore") A plain question, the same for everyone: no stars, no
@@ -1133,19 +1151,19 @@ public class SelectorActivity extends AppCompatActivity {
         return tv.resourceId != 0 ? ContextCompat.getColor(this, tv.resourceId) : tv.data;
     }
 
-    // "Entrar": the first time, say what will happen (the step people miss is "Compartilhar"); after that, go.
+    // "Entrar": the first time, say what will happen (the step people miss is the ✓); after that, go.
     private void entrar() {
         if (Conta.nomeLembrado(this) != null) {
             Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
             abrirLoginDoGoogle();
             return;
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.login_como_title)
-                .setView(R.layout.dialog_login_como)
-                .setPositiveButton(R.string.login_abrir, (d, w) -> abrirLoginDoGoogle())
-                .setNegativeButton(R.string.login_cancelar, null)
-                .show();
+        explicarLogin(false);
+    }
+
+    // The sheet with the 3 steps, from the account row (the game does not open by itself after it).
+    private void explicarLogin(boolean dica) {
+        FolhaDoLogin.mostrar(this, Conta.nomeLembrado(this) != null, false, dica, this::abrirLoginDoGoogle, null, null);
     }
 
     private void menuDaConta(View ancora) {
@@ -1163,9 +1181,7 @@ public class SelectorActivity extends AppCompatActivity {
                     entrar();
                     return true;
                 case 1:
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                            .setTitle(R.string.login_como_title).setView(R.layout.dialog_login_como)
-                            .setPositiveButton(R.string.conta_fechar, null).show();
+                    explicarLogin(true);
                     return true;
                 case 2:
                     colarEndereco();
@@ -1613,19 +1629,15 @@ public class SelectorActivity extends AppCompatActivity {
             maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
             return;
         }
-        // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the question only after a tab left open
+        // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the sheet only after a tab left without the ✓
         if (EntradaRapidaActivity.abrirLoginDireto(this)) return;
-        String nome = lembrado.isEmpty() ? getString(R.string.conta_sem_nome) : lembrado;
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.entrada_login_title)
-                .setMessage(getString(R.string.entrada_login_format, nome))
-                .setPositiveButton(R.string.conta_entrar_de_novo, (d, w) -> {
-                    EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, true);
-                    if (abrirLoginDoGoogle()) Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
-                    else EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, false);
-                })
-                .setNegativeButton(R.string.entrada_jogar_convidado, (d, w) -> maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE))
-                .show();
+        FolhaDoLogin.mostrar(this, true, true, true, this::entrarEDepoisJogar, () -> maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE), null);
+    }
+
+    private void entrarEDepoisJogar() {
+        EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, true);
+        if (abrirLoginDoGoogle()) Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+        else EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, false);
     }
 
     // Fallback for browsers whose share sheet doesn't list the app: copy the page's address, then tap here.
@@ -2044,6 +2056,8 @@ public class SelectorActivity extends AppCompatActivity {
         if (requestMetadataIfNeeded(packageName)) {
             return;
         }
+
+        dev.allofus.fusioncore.tools.AbaDoLogin.soltar();   // the game needs the memory; also when playing as a guest after a tab left open
 
         Intent intent = new Intent(this, BootstrapActivity.class);
         intent.putExtra(BootstrapActivity.EXTRA_TARGET_PACKAGE, packageName);

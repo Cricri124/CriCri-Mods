@@ -47,6 +47,8 @@ dependencies {
     implementation("androidx.annotation:annotation:1.10.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.3.0")
+    // (21/12) Custom Tabs: the login tab warmed up before the tap (tools/AbaDoLogin)
+    implementation("androidx.browser:browser:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("com.google.protobuf:protobuf-javalite:4.36.1")
 

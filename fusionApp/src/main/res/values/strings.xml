@@ -148,8 +148,6 @@
     <string name="guia_jogar_titulo">É só tocar em JOGAR</string>
     <string name="guia_jogar_texto">O Among Us abre com os mods ligados.</string>
     <string name="entrada_label">Jogar com mods</string>
-    <string name="entrada_login_title">Entrar antes de jogar?</string>
-    <string name="entrada_login_format">O login de %1$s venceu (dura 1 hora).</string>
     <string name="entrada_jogar_convidado">Jogar como convidado</string>
     <string name="conta_title">Conta</string>
     <string name="conta_convidado_nome">Convidado</string>
@@ -157,7 +155,10 @@
     <string name="conta_valido_format">Login vale até %1$s</string>
     <string name="conta_vencido_curto">O login venceu</string>
     <string name="conta_recusado_curto">O jogo recusou este login</string>
-    <string name="conta_logado_format">Entrou como %1$s. O login vale até %2$s.</string>
+    <string name="entrou_titulo_format">Entrou como %1$s</string>
+    <string name="entrou_abrindo_jogo">Abrindo o Among Us…</string>
+    <string name="entrou_voltando_jogo">Voltando para o jogo…</string>
+    <string name="entrou_voltando_app">Voltando para o app…</string>
     <string name="conta_sem_nome">conta do Google</string>
     <string name="conta_entrar_curto">Entrar</string>
     <string name="conta_entrar_de_novo">Entrar de novo</string>
@@ -167,10 +168,19 @@
     <string name="conta_menu_colar">Colar o endereço da página</string>
     <string name="conta_menu_sair">Sair desta conta</string>
     <string name="conta_sair_feito">Você saiu. O jogo entra como convidado.</string>
-    <string name="login_como_title">Como entrar</string>
-    <string name="login_como_texto">Escolha sua conta do Google. Depois, na página da Innersloth, toque no ✓ lá em cima.</string>
-    <string name="login_passos_nota">Sem o ✓? Toque em ⋮ → Compartilhar → CriCri Mods.</string>
-    <string name="login_abrir">Abrir o Google</string>
+    <!-- (21/12, login fácil; protótipo aprovado 14/12, folha 02) a folha dos 3 passos -->
+    <string name="login_folha_de_novo">Entrar de novo com o Google</string>
+    <string name="login_folha_primeira">Entrar com o Google</string>
+    <string name="login_folha_dura">O login do jogo dura 1 hora. Leva uns 20 segundos:</string>
+    <string name="login_folha_passo1">Escolha a sua conta do Google</string>
+    <string name="login_folha_passo2">Na página da Innersloth, toque no ✓ lá em cima</string>
+    <string name="login_folha_dica">Não viu o ✓? Toque em ⋮ → Compartilhar → CriCri Mods.</string>
+    <string name="login_folha_passo3">O jogo abre sozinho, com o seu nome</string>
+    <string name="login_folha_passo3_app">Pronto: você volta para o app</string>
+    <string name="login_folha_desenho">A barra do navegador, com o ✓ no canto direito</string>
+    <string name="login_folha_endereco" translatable="false">accounts.innersloth.com</string>
+    <string name="login_folha_entrar">ENTRAR COM O GOOGLE</string>
+    <string name="login_folha_convidado_perde">(não entra no CRICRI BR: sem o seu nome, fila e ranking)</string>
     <string name="login_cancelar">Agora não</string>
     <string name="login_lembrete">Na página da Innersloth, toque no ✓ lá em cima</string>
     <string name="login_usar_este">Usar este login</string>
