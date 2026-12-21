@@ -437,6 +437,12 @@
                         android:layout_height="wrap_content"
                         android:text="@string/mods_title"
                         style="@style/CriCri.Text.Section" />
+                    <TextView
+                        android:id="@+id/inicio_em_breve"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/inicio_em_breve"
+                        style="@style/CriCri.Text.Support" />
                     <LinearLayout
                         android:id="@+id/inicio_mods_lista"
                         android:layout_width="match_parent"

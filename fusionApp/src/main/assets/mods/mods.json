@@ -37,7 +37,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -49,15 +49,17 @@
         "No lobby do CRICRI BR, a aba CRICRI BR mostra as opções da sala: o dono muda no computador, os outros veem em Ver configurações.",
         "Fila da live do CriCri: entre, veja o seu lugar e receba o aviso quando for a sua vez. Ligar a Twitch é opcional, mas algumas filas pedem. Ligar o canal do YouTube também é opcional.",
         "Modos de jogo (Infecção, Batata quente e outros), quando estiverem liberados no CRICRI BR: o dono da sala escolhe na aba MODOS DE JOGO, e o placar aparece na partida. Quem não tem o mod também joga e lê os avisos no nome.",
+        "Lobby Vivo, quando estiver liberado no CRICRI BR: no PROCURAR, toque numa sala em partida e em ESPERAR. Você espera num lobby com quem também quer entrar e vai sozinho para a sala quando a partida acaba.",
         "Pra conta, avisos e suporte aparecerem, ligue a sua conta do CRICRI BR (entre numa sala do CRICRI BR e aceite ligar)."
       ],
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "d6d580b41e62ebabac151cc27ee00643ad56d57d7cd585e73a4b008340655a06",
+      "sha256": "5fcab840bd3a7b10bc35aaf4c013843d95788bf5c9bc85fdbbb2cbf42bfa2726",
       "novidades": [
         "Fila da live com menu novo: dá para ver se ela está aberta, o seu lugar, o motivo da espera e quando é a sua vez.",
         "Modos de jogo, quando estiverem liberados no CRICRI BR: o dono escolhe na sala e o placar aparece na partida.",
+        "Lobby Vivo, quando estiver liberado no CRICRI BR: esperar uma partida acabar e entrar na sala.",
         "Tablet do Natal no lobby: a Lista de Bondades, os presentes que você pegou e os prêmios.",
         "Quem ganhou uma skin do Natal vê ali o que já pode usar."
       ],
@@ -136,7 +138,7 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
@@ -149,7 +151,7 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "a9e070ffbe01783b0e3a43297cd29bbc0d2e81729ccbc5eb039380dcb264936e",
+      "sha256": "793a67c1020c0fd738ea7664f31ffb26f5fd5d30f6bfb5428d7aa0b02545a5d3",
       "novidades": [
         "Na nevasca caem presentes no mapa: ande até um e pegue.",
         "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro."
@@ -160,19 +162,20 @@
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
         "Na tela Personalizar do jogo, as skins do CriCri aparecem junto com as do jogo, em CORPO e ROUPAS, e cada uma mostra como ganhar.",
         "Só quem tem os mods do CriCri vê essas skins. Quem não tem vê a sua roupa oficial.",
         "As skins não mudam nada na partida: são só aparência.",
+        "Em breve: cabelo e chapéu ao mesmo tempo.",
         "Precisa da conta do CRICRI BR ligada. O mod fala com o site do CRICRI BR, com a chave da sua conta, para saber as suas skins e guardar a que você vestiu."
       ],
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "5dffebdb6d87e56a14d75aa104bae946a30587a2c8654ff4c08c9ac32c07e01f"
+      "sha256": "f7244c42a0ec6eb597c1225452d8de8faa60adf8265154b4c80c143d8c658911"
     }
   ],
   "removidos": [
