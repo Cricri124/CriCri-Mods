@@ -1,5 +1,10 @@
 # Atualização do CriCri Mods pelo próprio app
 
+> **Antes do próximo APK do site (22/12/2026):** publicar e assinar `interop-7794-5af623fb.json` em `/mods/`. O app acha o interop pronto pelo
+> sha256 do `BepInEx-arm64.zip`, que mudou (`ferramentas/conserto-monomod/LEIA.md`). Sem o arquivo, o celular gera o interop sozinho (2 a 3 GB
+> de memória). O manifesto do site é o publicado hoje com só o campo `bepinex` trocado, não o de
+> `src/interopEmbutido`, que aponta para um zip que o site não tem. Só com o "pode" do CriCri.
+
 A partir da 0.3.6, a tela inicial usa o campo opcional `app` do mesmo catálogo de mods que o app já consulta: `https://cricribr.com.br/mods/catalogo.json`, com `catalogo.json.sig`. Não há API, rota ou consulta nova. O catálogo precisa passar pela validação existente antes de oferecer uma atualização. Versões anteriores à 0.3.6 ignoram esse campo; a primeira instalação da 0.3.6 nelas continua manual.
 
 ## Formato
