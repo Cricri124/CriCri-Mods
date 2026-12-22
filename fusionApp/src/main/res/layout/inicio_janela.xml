@@ -15,17 +15,12 @@
     android:paddingEnd="14dp"
     android:paddingBottom="18dp">
 
-    <!-- (22/12 15h30) O céu numa view só dele, atrás: a cada quadro só ela é redesenhada; o texto e as luzes ficam guardados por cima. -->
+    <!-- (22/12 15h50) O céu é o fundo desta caixa, atrás: a cada quadro só ele é redesenhado; o texto e as luzes (inicio_vidro) ficam
+         guardados numa camada por cima. Uma View solta aqui crescia até o fim da coluna (match_parent dentro de wrap_content). -->
     <FrameLayout
         android:id="@+id/inicio_ceu_caixa"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
-
-    <View
-        android:id="@+id/inicio_ceu"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:id="@+id/inicio_vidro"

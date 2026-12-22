@@ -1084,6 +1084,13 @@ public class SelectorActivity extends AppCompatActivity {
         ouvirARede();
     }
 
+    // (22/12, 40208) Any touch: the sky stopped after 2 minutes without one moves again.
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        if (inicio != null) inicio.tocou();
+    }
+
     // (22/12, 40208) Something in front (the game, the login, another app): the sky of the first screen stops where it is.
     @Override
     protected void onPause() {

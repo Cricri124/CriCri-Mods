@@ -43,9 +43,10 @@ public final class TelaInicial {
     private boolean deitado, maisAberto;
     private EstadoDoInicio estado;
 
-    /** (22/12, 40208) O céu vivo: 15 quadros por segundo; o brilho do JOGAR a cada 8 s; a bateria e as animações do Android são olhadas
-     *  a cada 1 s andando e a cada 2 s parado. */
-    public static final long QUADRO_MS = 66, BRILHO_A_CADA_MS = 8000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500;
+    /** (22/12, 40208) O céu vivo: 12 quadros por segundo; o brilho do JOGAR a cada 8 s; a bateria e as animações do Android são olhadas
+     *  a cada 1 s andando e a cada 2 s parado; 2 minutos sem toque, o céu para onde está (volta no toque ou ao abrir o app de novo). */
+    public static final long QUADRO_MS = 83, BRILHO_A_CADA_MS = 8000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500,
+            PARA_SEM_TOQUE_MS = 2 * 60 * 1000L;
     // (22/12 15h30, medido no Redmi) A 20 quadros por segundo o app ia a 19–31% de um núcleo: cada quadro tem um custo fixo do Android
     // (Vulkan) e o vidro era o fundo do texto, então o texto com contorno era desenhado de novo a cada quadro. Agora o céu é uma view só
     // dele, atrás, e o texto e as luzes ficam guardados numa camada pronta (LAYER_TYPE_HARDWARE) enquanto o céu anda.
@@ -62,8 +63,10 @@ public final class TelaInicial {
     private DesenhoDoMenu.Brilho brilho;
     /** Entre o onResume e o onPause. */
     private boolean aberta;
-    private long proximoBrilho, proximaOlhada;
+    private long proximoBrilho, proximaOlhada, ultimoToque;
     private boolean economia;
+    /** Parado por 2 minutos sem toque (não pelo onPause). */
+    private boolean dormindo;
     private int quadros;
     private final Runnable passo = this::passo;
 
@@ -128,7 +131,7 @@ public final class TelaInicial {
         achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
         achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
         vidro = new DesenhoDoMenu.Vidro(tela);
-        achar(R.id.inicio_ceu).setBackground(vidro);
+        achar(R.id.inicio_ceu_caixa).setBackground(vidro);
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
             achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
         }
@@ -306,8 +309,18 @@ public final class TelaInicial {
         vidro.voltou(agora);
         proximoBrilho = Math.max(proximoBrilho, agora + BRILHO_A_CADA_MS);
         proximaOlhada = 0;
+        ultimoToque = agora;
+        dormindo = false;
         passo();
     }
+
+    /** Qualquer toque na tela (SelectorActivity.onUserInteraction): o céu parado por falta de toque volta a andar. */
+    public void tocou() {
+        ultimoToque = SystemClock.uptimeMillis();
+        if (dormindo && aberta) andar();
+    }
+
+    public boolean dormindo() { return dormindo; }
 
     private void parar() {
         if (raiz != null) raiz.removeCallbacks(passo);
@@ -344,6 +357,12 @@ public final class TelaInicial {
         if (!raiz.isShown()) {
             // outra aba na frente: nada desenha, só confere de novo daqui a pouco
             raiz.postDelayed(passo, ESCONDIDA_MS);
+            return;
+        }
+        if (agora - ultimoToque >= PARA_SEM_TOQUE_MS && !vidro.cadenteNoAr() && !brilho.correndo()) {
+            // 2 minutos sem toque: o céu para onde está, sem nada no meio do caminho, até um toque ou o app abrir de novo
+            dormindo = true;
+            camada(false);
             return;
         }
         quadros++;

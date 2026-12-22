@@ -734,8 +734,8 @@ public class TelaInicialTest {
         int q0 = inicio.quadros();
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int passos = inicio.quadros() - q0;
-        // 15 passos por segundo: uns 45 em 3 s
-        assertTrue("3 s: " + passos + " passos", passos >= 30 && passos <= 3000 / TelaInicial.QUADRO_MS + 2);
+        // 12 passos por segundo: uns 36 em 3 s
+        assertTrue("3 s: " + passos + " passos", passos >= 24 && passos <= 3000 / TelaInicial.QUADRO_MS + 2);
         assertEquals("o texto do vidro fica numa camada pronta enquanto o céu anda", View.LAYER_TYPE_HARDWARE,
                 c.get().findViewById(R.id.inicio_vidro).getLayerType());
         assertFalse("as estrelas andaram", antes.sameAs(desenhar(vidro)));
@@ -756,7 +756,7 @@ public class TelaInicialTest {
         medir(c.get());
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int depois = inicio.quadros() - antesDeVirar;
-        assertTrue("virou: " + depois + " passos em 3 s", depois >= 30 && depois <= 3000 / TelaInicial.QUADRO_MS + 3);
+        assertTrue("virou: " + depois + " passos em 3 s", depois >= 24 && depois <= 3000 / TelaInicial.QUADRO_MS + 3);
     }
 
     /** Bateria em economia ou animações desligadas no Android: o desenho parado da folha 1, sem passos; acabou a economia, anda de novo. */
@@ -841,6 +841,30 @@ public class TelaInicialTest {
         }
         assertTrue("o primeiro boneco aos 5 s: " + primeiro, primeiro >= 4900 && primeiro <= 5200);
         assertTrue("de 12 a 15 s um boneco: " + passagens + " em 40 s", passagens >= 3 && passagens <= 4);
+    }
+
+    /** 2 minutos sem toque: o céu para onde está (sem estrela cadente nem brilho no meio); um toque ou abrir o app de novo, anda. */
+    @Test
+    public void ceuVivo_doisMinutosSemToque_paraEVoltaNoToque() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        TelaInicial inicio = tela.inicio;
+        View caixa = tela.findViewById(R.id.inicio_ceu_caixa);
+        ShadowLooper.idleMainLooper(TelaInicial.PARA_SEM_TOQUE_MS - 5000, TimeUnit.MILLISECONDS);
+        assertFalse("antes dos 2 minutos anda", inicio.dormindo());
+        ShadowLooper.idleMainLooper(8000, TimeUnit.MILLISECONDS);
+        assertTrue("2 minutos sem toque: parou", inicio.dormindo());
+        assertFalse("parou sem estrela cadente no ar", inicio.vidro().cadenteNoAr());
+        assertFalse("parou sem brilho no botão", inicio.brilho().correndo());
+        assertEquals("parado, sem a camada", View.LAYER_TYPE_NONE, tela.findViewById(R.id.inicio_vidro).getLayerType());
+        int q = inicio.quadros();
+        Bitmap a = desenhar(caixa);
+        ShadowLooper.idleMainLooper(5000, TimeUnit.MILLISECONDS);
+        assertEquals("parado, nenhum passo", q, inicio.quadros());
+        assertTrue("e o desenho fica onde estava", a.sameAs(desenhar(caixa)));
+        tela.onUserInteraction();
+        ShadowLooper.idleMainLooper(1000, TimeUnit.MILLISECONDS);
+        assertFalse("um toque: anda de novo", inicio.dormindo());
+        assertTrue(inicio.quadros() > q);
     }
 
     /** Sem tudo pronto (primeira vez: ENTRAR COM O GOOGLE) o céu anda igual, mas o botão grande não brilha. */
