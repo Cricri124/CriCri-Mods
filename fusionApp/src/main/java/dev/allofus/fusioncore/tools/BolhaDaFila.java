@@ -56,8 +56,9 @@ import dev.allofus.fusioncore.R;
  *   de volta o jogo; com a bolha visível o Android deixa o app abrir a tela). Dentro do jogo, o mod entra na sala sozinho;</li>
  *   <li>sem a permissão: o aviso fixo mostra a posição, e na vez vira um aviso "É a sua vez!" que abre o jogo ao tocar.</li>
  * </ul>
- * <p>Quem liga é o mod do jogo ({@link #ligar(String)}, pela ponte do Unity) quando a pessoa está na fila; o serviço para sozinho quando
- * ela sai da fila ou entra na sala. A chave nunca vai para log, URL nem erro.</p>
+ * <p>Quem liga é o app, quando a pessoa entra na fila por ele ({@link #naFila}), e o mod do jogo ({@link #ligar(String)}, pela ponte do
+ * Unity); o serviço para sozinho quando ela sai da fila ou entra na sala. Se o Android fechar o jogo por falta de memória, o serviço volta
+ * sozinho e abre o jogo na vez. A chave nunca vai para log, URL nem erro.</p>
  */
 public final class BolhaDaFila extends Service {
     private static final String TAG = "CriCriFila";
@@ -101,6 +102,10 @@ public final class BolhaDaFila extends Service {
     private String subiu;
     private long subiuAte;
     private int falhas;
+    private final Runnable abrirDeNovo = this::abrirSozinho;
+    /** O jogo que cai ao abrir leva o serviço junto e ele volta: não reabre sozinho de novo nestes 2 min (o aviso para tocar continua). */
+    static final long NAO_INSISTE_MS = 120_000;
+    private long abriuAntes;
 
     // ---------------- o que o mod chama (ponte do Unity: AndroidJavaClass.CallStatic) ----------------
 
@@ -117,6 +122,11 @@ public final class BolhaDaFila extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "ligar: " + t.getClass().getSimpleName());
         }
+    }
+
+    /** (22/12) O app viu que a pessoa está na fila (acabou de entrar, ou abriu o app já na fila): liga sem esperar o jogo abrir. */
+    static void naFila() {
+        ligar(dev.allofus.fusioncore.BuildConfig.SITE_URL);
     }
 
     public static void desligar() {
@@ -162,6 +172,10 @@ public final class BolhaDaFila extends Service {
     private static synchronized void ouvirTelas(Context app) {
         if (ouvindoTelas || !(app instanceof Application)) return;
         ouvindoTelas = true;
+        // a tela que já estava na frente não passa pelo onActivityResumed: sem isto a bolha aparecia por cima do próprio jogo
+        android.app.ActivityManager.RunningAppProcessInfo eu = new android.app.ActivityManager.RunningAppProcessInfo();
+        android.app.ActivityManager.getMyMemoryState(eu);
+        if (eu.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) telasDoAppNaFrente = 1;
         ((Application) app).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityResumed(Activity a) { telasDoAppNaFrente++; }
             @Override public void onActivityPaused(Activity a) { telasDoAppNaFrente = Math.max(0, telasDoAppNaFrente - 1); }
@@ -183,6 +197,7 @@ public final class BolhaDaFila extends Service {
         fundo.start();
         rede = new Handler(fundo.getLooper());
         comecou = System.currentTimeMillis();
+        abriuAntes = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("abriu", 0);
         canais();
     }
 
@@ -202,9 +217,10 @@ public final class BolhaDaFila extends Service {
         String b = intent != null ? intent.getStringExtra("base") : null;
         if (b == null) b = getSharedPreferences(PREFS, MODE_PRIVATE).getString("base", PRODUCAO);
         base = TESTE.equals(b) ? TESTE : PRODUCAO;
+        if (getApplicationContext() instanceof Application) ouvirTelas(getApplicationContext());
         rede.removeCallbacksAndMessages(null);
         rede.post(this::perguntar);
-        return START_NOT_STICKY;
+        return START_STICKY;   // (22/12) o jogo morre por falta de memória e leva este serviço junto: o Android liga só o serviço de novo
     }
 
     @Override
@@ -212,6 +228,8 @@ public final class BolhaDaFila extends Service {
         chamado = false;
         rede.removeCallbacksAndMessages(null);
         fundo.quitSafely();
+        tela.removeCallbacks(abrirDeNovo);
+        tirarAvisoDaVez();
         tela.post(this::tirarBolha);
         super.onDestroy();
     }
@@ -278,7 +296,7 @@ public final class BolhaDaFila extends Service {
 
     // ---------------- mostrar (na linha da tela) ----------------
 
-    private void mostrar(JSONObject f) {
+    void mostrar(JSONObject f) {
         String estado = f.optString("estado");
         String nick = limpo(f.optString("nick", "CriCri"), 24);
         int posicao = f.isNull("posicao") ? -1 : f.optInt("posicao", -1);
@@ -316,10 +334,9 @@ public final class BolhaDaFila extends Service {
 
         naVez = estado.equals("chamado");
         chamado = naVez || estado.equals("embarque");
-        if (!estado.equals(estadoAntes)) {
-            if (estado.equals("embarque") || estado.equals("chamado")) vez(t1, t2);
-            estadoAntes = estado;
-        }
+        boolean mudou = !estado.equals(estadoAntes);
+        estadoAntes = estado;
+        if (mudou && !chamado) tirarAvisoDaVez();   // a vez passou: o aviso antigo não pode ficar chamando
 
         boolean jogoNaFrente = telasDoAppNaFrente > 0;
         if (podeSobrepor(this) && !jogoNaFrente) {
@@ -337,10 +354,17 @@ public final class BolhaDaFila extends Service {
         } else if (bolha != null) {
             bolha.setVisibility(View.GONE);
         }
+        if (mudou && chamado) vez();   // depois da bolha: é com ela na tela que o Android deixa abrir o jogo
+    }
+
+    private void tirarAvisoDaVez() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(ID_VEZ);
     }
 
     // Embarque ou vez: vibra, avisa e abre o jogo (ou traz de volta).
-    private void vez(String t1, String t2) {
+    private void vez() {
+        boolean jogoNaFrente = telasDoAppNaFrente > 0;
         try {
             Vibrator v = getSystemService(Vibrator.class);
             if (v != null && Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(new long[] {0, 250, 150, 250}, -1));
@@ -348,20 +372,30 @@ public final class BolhaDaFila extends Service {
         }
 
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm != null) {
+        if (nm != null && !jogoNaFrente) {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL_VEZ) : new Notification.Builder(this);
             b.setSmallIcon(R.drawable.ic_notificacao).setColor(getColor(R.color.cricri_accent))
-                    .setContentTitle(t1).setContentText(t2).setAutoCancel(true).setContentIntent(abrirJogo());
+                    .setContentTitle(getString(naVez ? R.string.fila_vez_titulo : R.string.fila_proxima_titulo))
+                    .setContentText(getString(naVez ? R.string.fila_vez_texto : R.string.fila_proxima_texto)).setAutoCancel(true).setContentIntent(abrirJogo());
             nm.notify(ID_VEZ, b.build());
         }
 
-        // Com a bolha visível o Android deixa abrir a tela do jogo daqui (sem ela, a pessoa toca no aviso).
-        if (telasDoAppNaFrente == 0 && podeSobrepor(this)) {
-            try {
-                startActivity(new Intent(this, EntradaRapidaActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable t) {
-                Log.w(TAG, "abrir o jogo: " + t.getClass().getSimpleName());
-            }
+        // Com a bolha visível o Android deixa abrir a tela do jogo daqui (sem ela, a pessoa toca no aviso). A bolha que acabou de nascer
+        // leva um instante para contar como visível: por isso a segunda tentativa.
+        tela.removeCallbacks(abrirDeNovo);
+        abrirSozinho();
+        tela.postDelayed(abrirDeNovo, 1500);
+    }
+
+    private void abrirSozinho() {
+        if (!chamado || telasDoAppNaFrente > 0 || !podeSobrepor(this)) return;
+        long agora = System.currentTimeMillis();
+        if (Math.abs(agora - abriuAntes) < NAO_INSISTE_MS) return;
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("abriu", agora).apply();
+        try {
+            startActivity(new Intent(this, EntradaRapidaActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            Log.w(TAG, "abrir o jogo: " + t.getClass().getSimpleName());
         }
     }
 
