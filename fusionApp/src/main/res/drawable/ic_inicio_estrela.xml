@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) Meu nível e o selo VIP. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="m22 4 5.5 11.6 12.7 1.7-9.3 8.8 2.3 12.600L22 32.500l-11.2 6.2 2.3-12.6-9.3-8.8 12.7-1.700z"
+        android:fillColor="#FFD23E"
+        android:strokeColor="#101010"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+</vector>

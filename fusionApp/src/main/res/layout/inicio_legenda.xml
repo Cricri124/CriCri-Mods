@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, folha 1) A linha embaixo do botão grande: o que ele faz, ou o outro caminho ("Jogar sem conta"), que é um link de 48 dp. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inicio_legenda"
+    style="@style/CriCri.Inicio.Texto"
+    android:layout_width="match_parent"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:gravity="center"
+    android:textColor="#CFE0DD"
+    android:textSize="14.5sp" />

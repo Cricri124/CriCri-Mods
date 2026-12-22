@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) CONTA. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="M10,11h24a4,4 0 0,1 4,4v19a4,4 0 0,1 -4,4h-24a4,4 0 0,1 -4,-4v-19a4,4 0 0,1 4,-4z"
+        android:fillColor="#EAF1F6"
+        android:strokeColor="#101010"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M17 4h10v9H17z"
+        android:fillColor="#8D979F"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M11.8,23a4.2,4.2 0 1,0 8.4,0a4.2,4.2 0 1,0 -8.4,0z"
+        android:fillColor="#3F8DDB"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.2" />
+    <path
+        android:pathData="M9.8 33.500c.6-4.5 11.8-4.5 12.4 0z"
+        android:fillColor="#3F8DDB"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.2"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M26 21h8M26 27h8M26 33h5"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+</vector>

@@ -46,12 +46,15 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import dev.allofus.fusioncore.inicio.EstadoDoInicio;
+import dev.allofus.fusioncore.inicio.TelaInicial;
 import dev.allofus.fusioncore.tools.Atalho;
 import dev.allofus.fusioncore.tools.AtualizacaoDoApp;
 import dev.allofus.fusioncore.hooks.GameRuntime;
 import dev.allofus.fusioncore.tools.ChaveBr;
 import dev.allofus.fusioncore.tools.Conta;
 import dev.allofus.fusioncore.tools.CrashDetector;
+import dev.allofus.fusioncore.tools.FilaBr;
 import dev.allofus.fusioncore.tools.GlobalMetadata;
 import dev.allofus.fusioncore.tools.Guia;
 import dev.allofus.fusioncore.tools.ModsManager;
@@ -273,19 +276,12 @@ public class SelectorActivity extends AppCompatActivity {
         // que, no Robolectric, pode apontar para o Application/cache de outro teste.
         atualizacao = new ViewModelProvider(this,
                 new ViewModelProvider.AndroidViewModelFactory(getApplication())).get(AtualizacaoNaTela.class);
+        inicio = new TelaInicial(this, findViewById(R.id.painel_inicio));
+        montarInicio();
         atualizacao.mudancas.observe(this, ignorado -> {
             mostrarAtualizacao();
             continuarAtualizacao();
         });
-        findViewById(R.id.atualizacao_atualizar).setOnClickListener(v -> atualizarApp());
-        findViewById(R.id.atualizacao_depois).setOnClickListener(v -> {
-            if (atualizacao.oferta == null || atualizacao.ocupada()) return;
-            AtualizacaoDoApp.adiar(this, atualizacao.oferta);
-            atualizacao.apk = null;
-            atualizacao.pronto = false;
-            refresh();
-        });
-
         View root = findViewById(R.id.selector_root);
         Utilities.applyWindowInsets(root, 0);
         MaterialButtonToggleGroup nav = findViewById(R.id.navegacao);
@@ -298,10 +294,8 @@ public class SelectorActivity extends AppCompatActivity {
             botao.setEllipsize(null);
         }
         nav.addOnButtonCheckedListener((grupo, id, marcado) -> { if (marcado) mudarAba(id); });
-        findViewById(R.id.inicio_nivel).setOnClickListener(v -> abrirNivel());
         findViewById(R.id.conta_nivel).setOnClickListener(v -> abrirNivel());
-        findViewById(R.id.ajustes_button).setOnClickListener(v -> startActivity(
-                new Intent(this, GameSettingsActivity.class).putExtra(GameSettingsActivity.EXTRA_PACKAGE_NAME, BuildConfig.TARGET_PACKAGE)));
+        findViewById(R.id.ajustes_button).setOnClickListener(v -> abrirAjustes());
         findViewById(R.id.mods_procurar).setOnClickListener(v -> {
             filtrarMods();
             android.view.inputmethod.InputMethodManager teclado = getSystemService(android.view.inputmethod.InputMethodManager.class);
@@ -324,7 +318,7 @@ public class SelectorActivity extends AppCompatActivity {
             getIntent().removeExtra(EXTRA_ABA_CONTA);
         }
         nav.check(aba);
-        colocarBlocos();
+        mudarAba(aba);
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 if (telaLigando != null) cancelarLigando();
@@ -337,15 +331,7 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.install_game_button).setOnClickListener(v -> openGameStorePage());
         findViewById(R.id.about_button).setOnClickListener(v -> showAbout());
         findViewById(R.id.avisos_button).setOnClickListener(v -> abrirCentralDeAvisos());
-        findViewById(R.id.about_link).setOnClickListener(v -> showAbout());
-        findViewById(R.id.tutorial_link).setOnClickListener(v -> mostrarGuia());
-        // (06/12) "Avaliar na Play Store": always there in the Play builds, no condition
-        View avaliar = findViewById(R.id.avaliar_link);
-        avaliar.setVisibility(dev.allofus.fusioncore.tools.PedidoDeAvaliacao.daPlay() ? View.VISIBLE : View.GONE);
-        avaliar.setOnClickListener(v -> abrirPaginaNaLoja());
         findViewById(R.id.conta_entrar).setOnClickListener(v -> entrar());
-        findViewById(R.id.conta_mais).setOnClickListener(this::menuDaConta);
-        findViewById(R.id.atalho_button).setOnClickListener(v -> pedirAtalho());
 
         CrashDetector.init(this);
         lancandoAgora = jogarSePedido(getIntent());
@@ -376,36 +362,209 @@ public class SelectorActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
     }
 
+    // ---- (22/12, ele aprovou a folha 1: "Pode fazer") The new first screen (inicio/TelaInicial paints it, inicio/EstadoDoInicio decides
+    // what it says). Every touch calls what the app already did; MODS and CONTA open the screens of before. ----
+
+    TelaInicial inicio;
+    private FilaBr.Consulta filaVista;
+    private boolean vendoSeAbriu;
+    private android.net.ConnectivityManager.NetworkCallback ouvindoARede;
+
+    private void montarInicio() {
+        inicio.montar();
+        inicio.achar(R.id.atualizacao_atualizar).setOnClickListener(v -> atualizarApp());
+        inicio.achar(R.id.atualizacao_depois).setOnClickListener(v -> {
+            if (atualizacao.oferta == null || atualizacao.ocupada()) return;
+            AtualizacaoDoApp.adiar(this, atualizacao.oferta);
+            atualizacao.apk = null;
+            atualizacao.pronto = false;
+            refresh();
+        });
+        inicio.achar(R.id.inicio_avisos).setOnClickListener(v -> abrirCentralDeAvisos());
+        inicio.achar(R.id.inicio_ajuda).setOnClickListener(v -> {
+            if (findGame() != null) mostrarGuia();
+            else new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.inicio_ajuda_sem_jogo_titulo)
+                    .setMessage(R.string.inicio_ajuda_sem_jogo)
+                    .setPositiveButton(R.string.guia_entendi, null)
+                    .show();
+        });
+        inicio.achar(R.id.inicio_jogar).setOnClickListener(v -> {
+            if (findGame() == null) openGameStorePage();
+            else jogar();
+        });
+        inicio.achar(R.id.inicio_legenda).setOnClickListener(v -> {
+            if (inicio.estado().link == EstadoDoInicio.Link.JOGAR_SEM_CONTA) jogarSemConta();
+            else if (inicio.estado().link == EstadoDoInicio.Link.ENTRAR) entrar();
+        });
+        inicio.achar(R.id.inicio_acao).setOnClickListener(v -> {
+            if (inicio.estado().acao == EstadoDoInicio.Acao.ENTRAR_NA_FILA && filaVista != null && filaVista.live != null) {
+                entrarNaFila(filaVista.live.id, false);
+                return;
+            }
+            // TENTAR DE NOVO and VER SE ABRIU: ask again, and say so when nothing changed (a tap never looks dead)
+            if (semInternet()) Toast.makeText(this, R.string.inicio_ainda_sem_internet, Toast.LENGTH_SHORT).show();
+            vendoSeAbriu = inicio.estado().acao == EstadoDoInicio.Acao.VER_A_FILA;
+            refresh();
+        });
+        inicio.achar(R.id.inicio_mods).setOnClickListener(v -> abrirAba(R.id.nav_mods));
+        inicio.achar(R.id.inicio_conta).setOnClickListener(v -> abrirAba(R.id.nav_conta));
+        inicio.achar(R.id.inicio_aviso_fila).setOnClickListener(v -> {
+            if (inicio.estado().avisoDaFila == EstadoDoInicio.AvisoDaFila.CONTA_CAIU) abrirAba(R.id.nav_conta);
+            else populateLive();
+        });
+        inicio.achar(R.id.inicio_op_assistir).setOnClickListener(v -> {
+            FilaBr.Live live = liveComLink();
+            if (live != null) abrirNoNavegador(live.url);
+        });
+        inicio.achar(R.id.inicio_op_atalho).setOnClickListener(v -> pedirAtalho());
+        inicio.achar(R.id.inicio_op_live).setOnClickListener(v -> mostrarGuiaDaLive());
+        inicio.achar(R.id.inicio_op_nivel).setOnClickListener(v -> abrirNivel());
+        inicio.achar(R.id.inicio_op_ajustes).setOnClickListener(v -> abrirAjustes());
+        inicio.achar(R.id.inicio_op_sobre).setOnClickListener(v -> showAbout());
+    }
+
+    private void abrirAba(int id) { ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(id); }
+
+    private FilaBr.Live liveComLink() {
+        if (filaVista == null || !ChaveBr.temChave(this)) return null;
+        FilaBr.Live live = filaVista.live != null ? filaVista.live : filaVista.pausada;
+        return live != null && live.url != null ? live : null;
+    }
+
+    /** What the first screen says, from what the app knows now (no request here). */
+    private void pintarInicio() {
+        PackageInfo jogo = findGame();
+        Conta.Login login = Conta.carregar(this);
+        EstadoDoInicio.Dados d = new EstadoDoInicio.Dados();
+        d.temJogo = jogo != null;
+        d.semInternet = semInternet();
+        d.loginValido = login != null && login.valido();
+        d.jaEntrou = login != null || Conta.nomeLembrado(this) != null;
+        d.loginRecusado = login == null && Conta.recusado(this) != null;
+        d.escolheuSemConta = EntradaRapidaActivity.prefereConvidado(this);
+        d.contaBr = ChaveBr.temChave(this);
+        if (d.loginValido) {
+            d.nome = login.nome;
+            d.minutosDoLogin = (login.expiraEmMs - System.currentTimeMillis()) / 60_000L;
+        }
+        d.modsLigados = modsLigados();
+        d.modsTestados = jogo == null || modsConferidos(jogo.versionName);
+        if (filaVista != null) {
+            FilaBr.Live live = filaVista.live != null ? filaVista.live : filaVista.pausada;
+            d.respostaDaFila = filaVista.status;
+            if (live != null) {
+                d.fila = filaVista.live != null ? EstadoDoInicio.Fila.ABERTA : EstadoDoInicio.Fila.PAUSADA;
+                d.aoVivo = live.aoVivo;
+                d.naFila = live.euNaFila;
+                d.pessoasNaFila = live.naFila;
+                d.dono = live.nick;
+                d.vip = filaVista.vip;
+                d.meuLugar = filaVista.meuLugar;
+            }
+        }
+        d.entrando = entrandoNaFila;
+        inicio.pintar(new EstadoDoInicio(d), jogo == null ? null : getPackageManager().getApplicationIcon(jogo.applicationInfo));
+        // the shortcut leaves the list once it is on the home screen; "Assistir" is there only while there is a live to watch
+        inicio.achar(R.id.inicio_op_atalho).setVisibility(
+                jogo != null && Atalho.suportado(this) && !atalhoNaTelaInicial() ? View.VISIBLE : View.GONE);
+        inicio.achar(R.id.inicio_op_assistir).setVisibility(liveComLink() != null ? View.VISIBLE : View.GONE);
+    }
+
+    private int modsLigados() {
+        int ligados = 0;
+        for (ModsManager.Mod mod : catalogo) {
+            // (06/12) every mod that runs and is on the list: the "Sempre ligado" ones count too
+            if (mod.hidden ? mod.listed : ModsManager.isEnabled(this, mod)) ligados++;
+        }
+        return ligados;
+    }
+
+    private boolean semInternet() {
+        try {
+            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+            return cm != null && cm.getActiveNetwork() == null;
+        } catch (RuntimeException e) {
+            return false;   // when the phone does not say, the screen does not claim it is offline
+        }
+    }
+
+    /** The Wi-Fi came back (or left) with the screen open: SEM INTERNET goes away by itself. */
+    private void ouvirARede() {
+        if (ouvindoARede != null) return;
+        android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+        if (cm == null) return;
+        ouvindoARede = new android.net.ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(android.net.Network rede) { mudou(); }
+            @Override public void onLost(android.net.Network rede) { mudou(); }
+            private void mudou() {
+                runOnUiThread(() -> {
+                    if (isDestroyed() || isFinishing() || inicio.estado() == null) return;
+                    boolean antes = inicio.estado().situacao == EstadoDoInicio.Situacao.SEM_INTERNET;
+                    if (antes != semInternet()) refresh();
+                });
+            }
+        };
+        try { cm.registerDefaultNetworkCallback(ouvindoARede); }
+        catch (RuntimeException e) { ouvindoARede = null; }
+    }
+
+    private void pararDeOuvirARede() {
+        if (ouvindoARede == null) return;
+        try { getSystemService(android.net.ConnectivityManager.class).unregisterNetworkCallback(ouvindoARede); }
+        catch (RuntimeException ignorado) { }
+        ouvindoARede = null;
+    }
+
+    /** This screen does not restart when the phone turns or the Android letter grows: the first screen is laid out again. */
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration nova) {
+        super.onConfigurationChanged(nova);
+        if (inicio == null) return;
+        boolean aberto = inicio.maisAberto();
+        int passoDoGuia = Guia.tirar(this);
+        montarInicio();
+        if (aberto) inicio.mostrarMais(true);
+        mostrarAtualizacao();
+        pintarInicio();
+        desenharSino();
+        // the guide measures where each part is: only after the new layout is on the screen
+        if (passoDoGuia >= 0) findViewById(R.id.painel_inicio).post(() -> mostrarGuia(passoDoGuia));
+    }
+
+    // "Jogar sem conta": the same as the link of the login sheet. From here on JOGAR does not ask, and the screen says what is lost.
+    private void jogarSemConta() {
+        EntradaRapidaActivity.preferirConvidado(this);
+        atualizarResumo(true);
+        maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+    }
+
+    private void abrirAjustes() {
+        startActivity(new Intent(this, GameSettingsActivity.class).putExtra(GameSettingsActivity.EXTRA_PACKAGE_NAME, BuildConfig.TARGET_PACKAGE));
+    }
+
     private void abrirNivel() { startActivity(new Intent(this, NivelContaActivity.class)); }
 
     private void mudarAba(int id) {
         aba = id;
-        findViewById(R.id.painel_inicio).setVisibility(id == R.id.nav_inicio ? View.VISIBLE : View.GONE);
+        boolean noInicio = id == R.id.nav_inicio;
+        findViewById(R.id.painel_inicio).setVisibility(noInicio ? View.VISIBLE : View.GONE);
+        // the bar, the tabs and the JOGAR at the bottom belong to Mods and Conta, which are still the screens of before
+        for (int peca : new int[] { R.id.cabecalho, R.id.navegacao, R.id.scroll, R.id.barra_jogar })
+            findViewById(peca).setVisibility(noInicio ? View.GONE : View.VISIBLE);
+        int cor = noInicio ? android.graphics.Color.BLACK : ContextCompat.getColor(this, R.color.cricri_fundo);
+        findViewById(R.id.selector_root).setBackgroundColor(cor);
+        //noinspection deprecation
+        getWindow().setStatusBarColor(cor);
+        //noinspection deprecation
+        getWindow().setNavigationBarColor(cor);
         findViewById(R.id.painel_mods).setVisibility(id == R.id.nav_mods ? View.VISIBLE : View.GONE);
         findViewById(R.id.secao_conta).setVisibility(id == R.id.nav_conta ? View.VISIBLE : View.GONE);
-        colocarBlocos();
         populateConta();
         if (id == R.id.nav_mods && !modsProntos) populateMods(versaoDoJogo);
         if (id == R.id.nav_conta) populateChaveBr();
-        if (id == R.id.nav_inicio) populateModsDoInicio();
+        if (noInicio) pintarInicio();
         ((android.widget.ScrollView) findViewById(R.id.scroll)).scrollTo(0, 0);
-    }
-
-    // (0.3.7, ele: "coisas essenciais na aba de inicio, como conta, twitch pra logar e jogar comigo, e mods") One account row and
-    // one Twitch block, with one set of code: they live in "Início" and move to "Conta" while that tab is open.
-    private void colocarBlocos() {
-        boolean naConta = aba == R.id.nav_conta;
-        mover(findViewById(R.id.bloco_conta), findViewById(naConta ? R.id.conta_lugar_conta : R.id.inicio_lugar_conta));
-        mover(findViewById(R.id.bloco_twitch), findViewById(naConta ? R.id.conta_lugar_twitch : R.id.inicio_lugar_twitch));
-        // in the numbered card the title is "Among Us" and "Trocar" opens the account's menu
-        findViewById(R.id.conta_linha).setVisibility(naConta ? View.GONE : View.VISIBLE);
-        botaoConectarDoInicio();
-    }
-
-    private static void mover(View bloco, android.view.ViewGroup para) {
-        if (bloco.getParent() == para) return;
-        ((android.view.ViewGroup) bloco.getParent()).removeView(bloco);
-        para.addView(bloco);
     }
 
     private boolean jogarSePedido(Intent intent) {
@@ -442,58 +601,25 @@ public class SelectorActivity extends AppCompatActivity {
         return true;
     }
 
-    // The live card on top: only while a live with the queue open is on the air (asked again on every return to this screen).
+    // The queue of the live in the window: only while there is one (asked again on every return to this screen). Meanwhile the screen keeps
+    // what it last knew.
     private void populateLive() {
-        View bloco = findViewById(R.id.bloco_live);
-        TextView estado = findViewById(R.id.live_estado);
-        View tentar = findViewById(R.id.live_tentar);
         if (findGame() == null || !ChaveBr.temChave(this)) {
-            bloco.setVisibility(View.GONE);
-            tentar.setVisibility(View.GONE);
-            // (0.3.7) with the game and no CRICRI BR account yet: one line saying where the queue shows up
-            estado.setText(R.string.live_fila_aqui);
-            estado.setVisibility(findGame() != null ? View.VISIBLE : View.GONE);
+            filaVista = null;
+            pintarInicio();
             return;
         }
-        if (consultandoLive) return;
+        pintarInicio();
+        if (consultandoLive || semInternet()) return;
         consultandoLive = true;
-        estado.setText(R.string.live_buscando);
-        estado.setVisibility(View.VISIBLE);
-        tentar.setVisibility(View.GONE);
-        tentar.setOnClickListener(v -> populateLive());
-        dev.allofus.fusioncore.tools.FilaBr.consultarAoVivo(this, consulta -> {
+        FilaBr.consultarAoVivo(this, consulta -> {
             consultandoLive = false;
             if (isDestroyed() || isFinishing()) return;
-            if (!ChaveBr.temChave(this)) { bloco.setVisibility(View.GONE); estado.setText(R.string.live_fila_aqui); return; }
-            dev.allofus.fusioncore.tools.FilaBr.Live live = consulta.live;
-            if (live == null) {
-                bloco.setVisibility(View.GONE);
-                estado.setText(consulta.status == 200 ? R.string.live_sem_fila
-                        : consulta.status == 401 || consulta.status == 403 ? R.string.nivel_recusado
-                        : consulta.status == 404 ? R.string.nivel_indisponivel
-                        : consulta.status == 429 ? R.string.nivel_aguarde : R.string.live_sem_conexao);
-                tentar.setVisibility(View.VISIBLE);
-                return;
-            }
-            estado.setVisibility(View.GONE);
-            bloco.setVisibility(View.VISIBLE);
-            // (25/11) with the queue open and the live not on the air (a test, or before going live): FILA ABERTA instead of AO VIVO
-            String quem = live.nick.isEmpty() ? "CriCri" : live.nick;
-            ((TextView) findViewById(R.id.live_selo)).setText(live.aoVivo ? R.string.live_ao_vivo : R.string.live_selo_fila_aberta);
-            ((TextView) findViewById(R.id.live_titulo)).setText(live.aoVivo ? getString(R.string.live_titulo, quem)
-                    : getString(R.string.live_titulo_fila_aberta, quem));
-            ((TextView) findViewById(R.id.live_na_fila)).setText(live.euNaFila ? getString(R.string.live_voce_na_fila)
-                    : live.naFila > 0 ? getString(R.string.live_na_fila, live.naFila) : getString(R.string.live_fila_vazia));
-            MaterialButton entrar = findViewById(R.id.live_entrar);
-            entrar.setText(live.euNaFila ? R.string.live_abrir_jogo : R.string.live_entrar);
-            // already in the queue: the game (JOGAR asks for the login first when it expired)
-            entrar.setOnClickListener(v -> {
-                if (live.euNaFila) jogar();
-                else entrarNaFila(live.id, false);
-            });
-            View assistir = findViewById(R.id.live_assistir);
-            assistir.setVisibility(live.url != null ? View.VISIBLE : View.GONE);
-            assistir.setOnClickListener(v -> abrirNoNavegador(live.url));
+            filaVista = ChaveBr.temChave(this) ? consulta : null;
+            pintarInicio();
+            if (vendoSeAbriu && inicio.estado().situacao == EstadoDoInicio.Situacao.FILA_PAUSADA)
+                Toast.makeText(this, R.string.inicio_ainda_em_pausa, Toast.LENGTH_SHORT).show();
+            vendoSeAbriu = false;
         });
     }
 
@@ -520,13 +646,12 @@ public class SelectorActivity extends AppCompatActivity {
             return;
         }
         entrandoNaFila = true;
-        View botao = findViewById(R.id.live_entrar);
-        botao.setEnabled(false);
+        pintarInicio();   // ENTRANDO…, and a second tap does nothing
         if (!automatico) Toast.makeText(this, R.string.live_entrando, Toast.LENGTH_SHORT).show();
-        dev.allofus.fusioncore.tools.FilaBr.entrar(this, id, r -> {
+        FilaBr.entrar(this, id, r -> {
             entrandoNaFila = false;
-            botao.setEnabled(true);
             if (isDestroyed() || isFinishing()) return;
+            pintarInicio();
             if (r.ok) {
                 esquecerFilaPendente();
                 Toast.makeText(this, R.string.live_entrou, Toast.LENGTH_SHORT).show();
@@ -949,10 +1074,17 @@ public class SelectorActivity extends AppCompatActivity {
         else dev.allofus.fusioncore.tools.AbaDoLogin.soltar();
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        ouvirARede();
+    }
+
     // Left for home, another app or the game: the browser is not needed. Left to open the login tab: it stays.
     @Override
     protected void onStop() {
         super.onStop();
+        pararDeOuvirARede();
         dev.allofus.fusioncore.tools.AbaDoLogin.saiuDaTela();
     }
 
@@ -1003,19 +1135,28 @@ public class SelectorActivity extends AppCompatActivity {
     // First-run guide (also from "Como usar o app" at the bottom). (11/11, ele: "menos texto, menos complexidade") Two steps, not four:
     // the account is optional, and JOGAR. The game's line and the mods' rows say what they are on the screen itself; "gráficos e
     // FPS ficam dentro do jogo" is in the details of the Otimização mod ("Onde fica").
-    private void mostrarGuia() {
+    private void mostrarGuia() { mostrarGuia(0); }
+
+    private void mostrarGuia(int passo) {
         // without the game the one thing to do is on the button; the guide waits for the game (it is not marked as seen)
         if (findGame() == null) return;
-        // (0.3.7, ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo") three steps over the real
-        // blocks of "Início"; a step that is already done says "Feito"
-        if (aba != R.id.nav_inicio) ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_inicio);
+        // (0.3.7, ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo") three steps over the real parts of
+        // the first screen; a step that is already done says "Feito". (22/12) The new screen: the big button, CONTA and the window, where
+        // ENTRAR NA FILA shows up. The Twitch left the guide (the live is on YouTube now); it is still in CONTA for who needs it.
+        if (aba != R.id.nav_inicio) abrirAba(R.id.nav_inicio);
+        inicio.mostrarMais(false);
         Conta.Login login = Conta.carregar(this);
+        // on a small phone with big letters the window takes the screen: its title stands for it, and the panel fits under it
+        View janela = inicio.achar(R.id.inicio_janela);
+        if (janela.getHeight() > findViewById(R.id.painel_inicio).getHeight() * 0.45f
+                && getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE)
+            janela = inicio.achar(R.id.inicio_titulo);
         Guia.mostrar(this, java.util.Arrays.asList(
-                new Guia.Passo(findViewById(R.id.bloco_conta), R.string.guia_google_titulo, R.string.guia_google_texto)
+                new Guia.Passo(inicio.achar(R.id.inicio_jogar), R.string.guia_google_titulo, R.string.guia_google_texto)
                         .feito(login != null && login.valido()),
-                new Guia.Passo(findViewById(R.id.bloco_twitch), R.string.guia_twitch_titulo, R.string.guia_twitch_texto)
-                        .feito(twitchLigada).comCabecalho(findViewById(R.id.inicio_jogar_titulo)),
-                new Guia.Passo(findViewById(R.id.bloco_fila), R.string.guia_fila_titulo, R.string.guia_fila_texto)));
+                new Guia.Passo(inicio.achar(R.id.inicio_conta), R.string.guia_br_titulo, R.string.guia_br_texto)
+                        .feito(ChaveBr.temChave(this)),
+                new Guia.Passo(janela, R.string.guia_fila_titulo, R.string.guia_fila_texto)), passo);
     }
 
     private void refresh() {
@@ -1034,38 +1175,17 @@ public class SelectorActivity extends AppCompatActivity {
         versaoDoJogo = gameVersion;
         catalogo = ModsManager.catalog(this);
 
-        ImageView icon = findViewById(R.id.game_icon);
-        TextView status = findViewById(R.id.game_status);
-        if (game != null) {
-            icon.setImageDrawable(getPackageManager().getApplicationIcon(game.applicationInfo));
-            boolean conferido = modsConferidos(gameVersion);
-            // (11/11, ele: "menos texto") the version number left this line: it is in "Sobre" (the i up there) and, for a mod that
-            // was not checked on it, in that mod's details
-            status.setText(conferido ? R.string.jogo_pronto : R.string.jogo_nao_conferido);
-            status.setTextColor(ContextCompat.getColor(this, conferido ? R.color.cricri_ok : R.color.cricri_warning));
-            Log.i(TAG, "Among Us installed: " + gameVersion);
-        } else {
-            icon.setImageResource(R.drawable.ic_jogo_ausente);
-            status.setText(R.string.game_not_installed);
-            status.setTextColor(ContextCompat.getColor(this, R.color.cricri_erro));
-        }
+        if (game != null) Log.i(TAG, "Among Us installed: " + gameVersion);
         // without the game, the one action becomes installing it: no account, no shortcut and no guide to offer yet
         findViewById(R.id.play_button).setVisibility(game != null ? View.VISIBLE : View.GONE);
-        // the shortcut button is there only while there is something to do: it leaves once the shortcut is on the home screen
-        findViewById(R.id.atalho_button).setVisibility(
-                game != null && Atalho.suportado(this) && !atalhoNaTelaInicial() ? View.VISIBLE : View.GONE);
         findViewById(R.id.install_game_button).setVisibility(game != null ? View.GONE : View.VISIBLE);
         findViewById(R.id.secao_conta).setVisibility(aba == R.id.nav_conta ? View.VISIBLE : View.GONE);
-        findViewById(R.id.tutorial_link).setVisibility(game != null ? View.VISIBLE : View.GONE);
-        // (0.3.7) the essentials of "Início" (account, Twitch and queue, mods) come with the game; without it, only installing
-        findViewById(R.id.inicio_essencial).setVisibility(game != null ? View.VISIBLE : View.GONE);
 
         populateConta();
         if (aba != R.id.nav_mods) populateChaveBr();
         populateLive();
         modsProntos = false;
         if (aba == R.id.nav_mods) populateMods(gameVersion);
-        if (aba == R.id.nav_inicio) populateModsDoInicio();
         atualizarResumo(game != null);
     }
 
@@ -1091,22 +1211,20 @@ public class SelectorActivity extends AppCompatActivity {
         return true;
     }
 
-    // The line above JOGAR: who the game logs in as and how many mods are on.
+    // The line above the JOGAR of Mods and Conta: who the game logs in as and how many mods are on. The first screen says the same in its
+    // own way, so it is painted along.
     private void atualizarResumo(boolean temJogo) {
         TextView resumo = findViewById(R.id.jogar_resumo);
         if (!temJogo) {
             resumo.setText(R.string.resumo_sem_jogo);
+            pintarInicio();
             return;
         }
         Conta.Login login = Conta.carregar(this);
         String quem = login != null && login.valido()
                 ? (login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome)
                 : getString(R.string.resumo_convidado);
-        int ligados = 0;
-        for (ModsManager.Mod mod : catalogo) {
-            // (06/12) every mod that runs and is on the list: the "Sempre ligado" ones count too
-            if (mod.hidden ? mod.listed : ModsManager.isEnabled(this, mod)) ligados++;
-        }
+        int ligados = modsLigados();
         String mods = ligados == 0 ? getString(R.string.resumo_sem_mods)
                 : ligados == 1 ? getString(R.string.resumo_um_mod)
                 : getString(R.string.resumo_mods_format, ligados);
@@ -1123,6 +1241,7 @@ public class SelectorActivity extends AppCompatActivity {
         } else {
             jogar.setText(Conta.nomeLembrado(this) != null ? jogarEm2Linhas(R.string.jogar_entrar_de_novo) : getString(R.string.play));
         }
+        pintarInicio();
     }
 
     // "JOGAR" big and, under it, what else this tap does.
@@ -1187,21 +1306,18 @@ public class SelectorActivity extends AppCompatActivity {
     // "Conta": who the game will log in as. The token itself is never shown.
     private void populateConta() {
         Conta.Login login = Conta.carregar(this);
-        TextView avatar = findViewById(R.id.conta_avatar);
-        TextView nome = findViewById(R.id.conta_nome);
         TextView status = findViewById(R.id.conta_status);
         MaterialButton entrar = findViewById(R.id.conta_entrar);
         String[] recusado = login == null ? Conta.recusado(this) : null;
         // The last account, kept after its login expires: "Entrar de novo" goes straight back to it.
         String lembrado = Conta.nomeLembrado(this);
-        boolean naConta = aba == R.id.nav_conta;
         int corStatus = R.color.cricri_warning;
-        String nomeConta;
+        boolean temConta;
         entrar.setVisibility(View.VISIBLE);
         if (login != null && login.valido()) {
-            nomeConta = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
+            temConta = true;
             String hora = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(login.expiraEmMs));
-            status.setText(getString(naConta ? R.string.conta_passo_format : R.string.conta_valido_format, hora));
+            status.setText(getString(R.string.conta_passo_format, hora));
             corStatus = 0;
             // (11/11, ele: "menos complexidade") a login that is valid asks for nothing: the action is JOGAR. "Renovar" left the
             // screen and lives in the ⋮ of the account ("Renovar o login").
@@ -1215,28 +1331,25 @@ public class SelectorActivity extends AppCompatActivity {
                 entrar.setVisibility(View.VISIBLE);
             }
         } else if (recusado != null) {
-            nomeConta = recusado[0].isEmpty() ? getString(R.string.conta_sem_nome) : recusado[0];
+            temConta = true;
             String motivo = recusado[1].trim();
             status.setText(motivo.isEmpty() || motivo.length() > 40 ? getString(R.string.conta_recusado_curto)
                     : getString(R.string.conta_recusado_format, motivo));
             entrar.setText(R.string.conta_entrar_de_novo);
         } else if (login != null || lembrado != null) {
-            String n = login != null ? login.nome : lembrado;
-            nomeConta = n.isEmpty() ? getString(R.string.conta_sem_nome) : n;
+            temConta = true;
             status.setText(R.string.conta_vencido_curto);
             entrar.setText(R.string.conta_entrar_de_novo);
         } else {
-            nomeConta = null;
-            status.setText(naConta ? R.string.conta_passo_convidado : R.string.conta_convidado_status);
+            temConta = false;
+            status.setText(R.string.conta_passo_convidado);
             corStatus = 0;
             entrar.setText(R.string.conta_entrar_curto);
         }
-        nome.setText(nomeConta != null ? nomeConta : getString(R.string.conta_convidado_nome));
-        avatar.setText(nomeConta != null && !nomeConta.isEmpty() ? nomeConta.substring(0, 1).toUpperCase() : "?");
         // amber only when something needs doing (expired or refused); otherwise the normal secondary text
         status.setTextColor(corStatus != 0 ? ContextCompat.getColor(this, corStatus) : corSecundaria());
         TextView trocar = findViewById(R.id.conta_trocar);
-        trocar.setText(nomeConta != null ? R.string.conta_trocar : R.string.conta_ajuda);
+        trocar.setText(temConta ? R.string.conta_trocar : R.string.conta_ajuda);
         trocar.setContentDescription(getString(R.string.conta_mais));
         trocar.setOnClickListener(this::menuDaConta);
         pintarPassos();
@@ -1357,26 +1470,16 @@ public class SelectorActivity extends AppCompatActivity {
         populateChaveBr();
     }
 
-    // (0.3.7) The Twitch block in "Início" has no "Conectar" of the CRICRI BR above it: without that account its own button does
-    // the same as the one in "Conta" (in "Conta" it stays hidden: the real one is right there).
-    private void botaoConectarDoInicio() {
-        MaterialButton conectar = findViewById(R.id.twitch_br_conectar);
-        boolean semChaveNoInicio = !ChaveBr.temChave(this) && aba != R.id.nav_conta;
-        conectar.setVisibility(semChaveNoInicio ? View.VISIBLE : View.GONE);
-        // (06/12) "Ligue o CRICRI BR primeiro..." only in "Conta": in "Início" the button below already says it
-        findViewById(R.id.twitch_br_status).setVisibility(semChaveNoInicio ? View.GONE : View.VISIBLE);
-        conectar.setText(dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento() != null
-                ? R.string.chave_br_abrir_de_novo : R.string.twitch_conectar_br);
-        conectar.setOnClickListener(v -> conectarOuAbrirSite());
-    }
-
     // ---- (17/11, ele: "vai ter um guia simples de como jogar em live, ali no login da twitch e pra jogar em live tem que ativar todos os
     // mods") Poucos passos e o botão que liga todos os mods de uma vez, dizendo se falta algum chegar do site. ----
 
     private void mostrarGuiaDaLive() {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.live_guia_titulo)
-                .setMessage(R.string.live_guia_texto)
+                .setMessage(getString(filaVista == null || !ChaveBr.temChave(this) || filaVista.status != 200 ? R.string.live_fila_aqui
+                        : filaVista.live != null ? R.string.inicio_live_agora_aberta
+                        : filaVista.pausada != null ? R.string.inicio_live_agora_pausa : R.string.inicio_live_agora_fechada)
+                        + "\n\n" + getString(R.string.live_guia_texto))
                 .setNegativeButton(R.string.conta_fechar, null)
                 .setPositiveButton(R.string.live_guia_ativar, (d, w) -> ativarTodosOsMods())
                 .show();
@@ -1429,7 +1532,6 @@ public class SelectorActivity extends AppCompatActivity {
         MaterialButton ligar = findViewById(R.id.twitch_br_ligar);
         View bloco = findViewById(R.id.bloco_twitch);
         status.setTextColor(corSecundaria());
-        botaoConectarDoInicio();
         if (!temChave) {
             twitchLigada = false;
             bloco.setAlpha(1f);
@@ -1505,19 +1607,15 @@ public class SelectorActivity extends AppCompatActivity {
     // One tap: the site confirms in this phone's browser and the key arrives by itself. Pasting by hand stays as the fallback.
     private void conectarBr() {
         View botao = findViewById(R.id.chave_br_botao);
-        View doInicio = findViewById(R.id.twitch_br_conectar);
         botao.setEnabled(false);   // two quick taps would open the site twice
-        doInicio.setEnabled(false);
         mostrarLigando();
         Toast.makeText(this, R.string.chave_br_abrindo, Toast.LENGTH_LONG).show();
         dev.allofus.fusioncore.tools.ConectarBr.comecar(this, url -> {
             abrirNoNavegador(url);
             botao.setEnabled(true);
-            doInicio.setEnabled(true);
             if (!isDestroyed()) { populateChaveBr(); mostrarLigando(); }
         }, como -> {
             botao.setEnabled(true);
-            doInicio.setEnabled(true);
             if (isDestroyed()) return;
             if (como == dev.allofus.fusioncore.tools.ConectarBr.CONECTADA) ligandoPronto(); else fecharLigando();
             populateChaveBr();
@@ -1586,7 +1684,6 @@ public class SelectorActivity extends AppCompatActivity {
         // "Conta ligada" on screen: there is nothing to cancel any more
         if (!ChaveBr.temChave(this)) dev.allofus.fusioncore.tools.ConectarBr.cancelar();
         findViewById(R.id.chave_br_botao).setEnabled(true);
-        findViewById(R.id.twitch_br_conectar).setEnabled(true);
         fecharLigando();
         populateChaveBr();
     }
@@ -1648,15 +1745,16 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private void desenharSino() {
-        TextView contagem = findViewById(R.id.avisos_contagem);
-        View sino = findViewById(R.id.avisos_button);
-        if (contagem == null || sino == null) return;
         dev.allofus.fusioncore.tools.CentralDeAvisos.Leitura l = ultimaDoSino;
         int novos = l == null || !l.ok() || !ChaveBr.temChave(this) ? 0
                 : dev.allofus.fusioncore.tools.CentralDeAvisos.naoLidas(this, l.avisos);
-        contagem.setText(novos > 9 ? "9+" : String.valueOf(novos));
+        String quantos = novos > 9 ? "9+" : novos > 0 ? String.valueOf(novos) : "";
+        String leitor = novos > 0 ? getString(R.string.avisos_sino_novos, novos) : getString(R.string.avisos_sino);
+        TextView contagem = findViewById(R.id.avisos_contagem);
+        contagem.setText(quantos);
         contagem.setVisibility(novos > 0 ? View.VISIBLE : View.GONE);
-        sino.setContentDescription(novos > 0 ? getString(R.string.avisos_sino_novos, novos) : getString(R.string.avisos_sino));
+        findViewById(R.id.avisos_button).setContentDescription(leitor);
+        inicio.avisos(quantos, leitor);
     }
 
     private void abrirNoNavegador(String url) {
@@ -1752,11 +1850,7 @@ public class SelectorActivity extends AppCompatActivity {
         }
         // (21/12) never signed in: the button says ENTRAR COM O GOOGLE and the sheet explains it once; as a guest, never asked again here
         if (lembrado == null) {
-            FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, () -> {
-                EntradaRapidaActivity.preferirConvidado(this);
-                atualizarResumo(true);
-                maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
-            }, null);
+            FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, this::jogarSemConta, null);
             return;
         }
         // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the sheet only after a tab left without the ✓
@@ -1835,38 +1929,24 @@ public class SelectorActivity extends AppCompatActivity {
         for (ModsManager.Mod mod : mods) if (mod.listed && !mod.hidden) ordem.add(mod);
         for (ModsManager.Mod mod : mods) if (mod.listed && mod.hidden) ordem.add(mod);
 
-        for (ModsManager.Mod mod : ordem) list.addView(linhaDoMod(inflater, list, mod, gameVersion, false));
+        for (ModsManager.Mod mod : ordem) list.addView(linhaDoMod(inflater, list, mod, gameVersion));
         emBreve(list, inflater);
         filtrarMods();
     }
 
-    // (0.3.7) "Início": the mods the person can switch, one short row each (icon, name, switch). No photo and no description:
-    // those are in the "Mods" tab and in the details, which the row opens as there.
-    private void populateModsDoInicio() {
-        LinearLayout list = findViewById(R.id.inicio_mods_lista);
-        list.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        ModsManager.conhecer(this, catalogo);
-        for (ModsManager.Mod mod : catalogo) {
-            if (mod.listed && !mod.hidden) list.addView(linhaDoMod(inflater, list, mod, versaoDoJogo, true));
-        }
-    }
-
-    private View linhaDoMod(LayoutInflater inflater, LinearLayout list, ModsManager.Mod mod, String gameVersion, boolean compacta) {
+    private View linhaDoMod(LayoutInflater inflater, LinearLayout list, ModsManager.Mod mod, String gameVersion) {
         {
             View row = inflater.inflate(R.layout.item_mod, list, false);
             ((ImageView) row.findViewById(R.id.mod_icone)).setImageResource(icone(mod.icon));
-            if (compacta) row.setPadding(row.getPaddingLeft(), dp(2), row.getPaddingRight(), dp(2));
-            else mostrarFoto(row.findViewById(R.id.mod_foto), row.findViewById(R.id.mod_icone), mod);
+            mostrarFoto(row.findViewById(R.id.mod_foto), row.findViewById(R.id.mod_icone), mod);
             ((TextView) row.findViewById(R.id.mod_name)).setText(mod.name);
             // (11/11, ele: "menos texto") who made it and the version are in the details sheet; the row names the author only when
             // the mod is not the app's own
             TextView autor = row.findViewById(R.id.mod_autor);
             autor.setText(autorEVersao(mod, R.string.mod_autor_format));
             boolean doApp = mod.author.isEmpty() || mod.author.equalsIgnoreCase(getString(R.string.autor_do_app));
-            autor.setVisibility(doApp || compacta ? View.GONE : View.VISIBLE);
+            autor.setVisibility(doApp ? View.GONE : View.VISIBLE);
             ((TextView) row.findViewById(R.id.mod_description)).setText(mod.description);
-            row.findViewById(R.id.mod_description).setVisibility(compacta ? View.GONE : View.VISIBLE);
 
             TextView warning = row.findViewById(R.id.mod_warning);
             if (gameVersion != null && !mod.supportsGame(gameVersion)) {
@@ -1884,8 +1964,6 @@ public class SelectorActivity extends AppCompatActivity {
                 toggle.setContentDescription(mod.name);
                 toggle.setOnCheckedChangeListener((button, checked) -> {
                     ModsManager.setEnabled(this, mod, checked);
-                    // switched in "Início": the list of the "Mods" tab is drawn again when it opens
-                    if (compacta) modsProntos = false;
                     atualizarResumo(gameVersion != null);
                 });
             }
@@ -2123,14 +2201,24 @@ public class SelectorActivity extends AppCompatActivity {
         // the game's version left the home screen (11/11, "menos texto"); it is here for whoever asks "qual a sua versão?"
         PackageInfo jogo = findGame();
         String versoes = BuildConfig.VERSION_NAME + (jogo != null ? " · Among Us " + jogo.versionName : "");
+        // (22/12) the first screen no longer carries the notices: all of them are here, the ones people look for first
+        View v = LayoutInflater.from(this).inflate(R.layout.dialog_sobre, null, false);
+        ((TextView) v.findViewById(R.id.sobre_texto)).setText(getString(R.string.about_text_format, versoes, source));
+        v.findViewById(R.id.sobre_politica).setOnClickListener(x -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.bv_politica_titulo)
+                .setMessage(R.string.politica_privacidade_texto)
+                .setPositiveButton(R.string.about_close, null)
+                .show());
+        // "Licenças" lists every piece of the app and its license (TERCEIROS.txt) and carries the "Ver licença" button, which opens the GPL.
+        v.findViewById(R.id.sobre_licencas).setOnClickListener(x -> showTextAsset(R.string.about_third_party, "legal/TERCEIROS.txt", true));
+        // (06/12) "Avaliar na Play Store": always there in the Play builds, no condition
+        View avaliar = v.findViewById(R.id.avaliar_link);
+        avaliar.setVisibility(dev.allofus.fusioncore.tools.PedidoDeAvaliacao.daPlay() ? View.VISIBLE : View.GONE);
+        avaliar.setOnClickListener(x -> abrirPaginaNaLoja());
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.about_title)
-                .setMessage(getString(R.string.about_text_format, versoes, source))
+                .setView(v)
                 .setPositiveButton(R.string.about_close, null)
-                // (11/11, ele: "menos complexidade") two buttons, side by side: with three the dialog stacked them and the last one fell off
-                // a normal screen. "Licenças" lists every piece of the app and its license (TERCEIROS.txt) and carries the "Ver licença"
-                // button, which opens the GPL text.
-                .setNegativeButton(R.string.about_third_party, (d, w) -> showTextAsset(R.string.about_third_party, "legal/TERCEIROS.txt", true))
                 .show();
     }
 

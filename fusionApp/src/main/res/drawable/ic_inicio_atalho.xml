@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) Pôr o JOGAR na tela do celular. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="M15,4h14a5,5 0 0,1 5,5v26a5,5 0 0,1 -5,5h-14a5,5 0 0,1 -5,-5v-26a5,5 0 0,1 5,-5z"
+        android:fillColor="#39424F"
+        android:strokeColor="#101010"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M16,10h3a2,2 0 0,1 2,2v3a2,2 0 0,1 -2,2h-3a2,2 0 0,1 -2,-2v-3a2,2 0 0,1 2,-2z"
+        android:fillColor="#2CE8C9" />
+    <path
+        android:pathData="M26,10h3a2,2 0 0,1 2,2v3a2,2 0 0,1 -2,2h-3a2,2 0 0,1 -2,-2v-3a2,2 0 0,1 2,-2z"
+        android:fillColor="#FFD23E" />
+    <path
+        android:pathData="M16,20h3a2,2 0 0,1 2,2v3a2,2 0 0,1 -2,2h-3a2,2 0 0,1 -2,-2v-3a2,2 0 0,1 2,-2z"
+        android:fillColor="#FF7A59" />
+    <path
+        android:pathData="M27.5 20.500v7M24 24h7"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+</vector>

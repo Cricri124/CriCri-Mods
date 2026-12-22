@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) MODS. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="M5 14h9.500c-1.5-6.8 9-6.8 7.5 0H31v8.500c6.8-1.5 6.8 9 0 7.500V39H5z"
+        android:fillColor="#FFB42E"
+        android:strokeColor="#101010"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.5 17.500h7"
+        android:strokeColor="#FFE2A6"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round" />
+</vector>

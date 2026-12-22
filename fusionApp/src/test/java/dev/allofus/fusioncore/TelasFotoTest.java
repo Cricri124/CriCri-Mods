@@ -103,7 +103,7 @@ public class TelasFotoTest {
         assertEquals(View.GONE, tela.findViewById(R.id.install_game_button).getVisibility());
 
         // "Renovar o login" is the first item of the account's menu while the login is valid
-        tela.findViewById(R.id.conta_mais).performClick();
+        tela.findViewById(R.id.conta_trocar).performClick();
         PopupMenu menu = ShadowPopupMenu.getLatestPopupMenu();
         assertNotNull(menu.getMenu().findItem(4));
         assertEquals("Renovar o login", menu.getMenu().findItem(4).getTitle().toString());
@@ -160,8 +160,7 @@ public class TelasFotoTest {
         assertFalse("sem o jogo o guia não aparece", Guia.aberto(tela));
         assertFalse("e fica para quando o jogo estiver instalado", Guia.jaVisto(ctx));
         assertEquals(View.GONE, tela.findViewById(R.id.secao_conta).getVisibility());
-        assertEquals(View.GONE, tela.findViewById(R.id.atalho_button).getVisibility());
-        assertEquals(View.GONE, tela.findViewById(R.id.tutorial_link).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_op_atalho).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.play_button).getVisibility());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.install_game_button).getVisibility());
         foto(tela.getWindow().getDecorView(), "sem-jogo-primeira-vez");
@@ -175,7 +174,7 @@ public class TelasFotoTest {
         Guia.marcarVisto(ctx);
         assertTrue(Atalho.pedir(ctx));   // Robolectric's launcher pins it right away
         Activity tela = abrirApp();
-        assertEquals(View.GONE, tela.findViewById(R.id.atalho_button).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_op_atalho).getVisibility());
         foto(tela.getWindow().getDecorView(), "home-com-atalho");
         assertUmaAcaoPrincipal(tela);
     }
@@ -190,18 +189,10 @@ public class TelasFotoTest {
         esperar(50);
         foto(tela.getWindow().getDecorView(), "home-fonte-grande");
         assertUmaAcaoPrincipal(tela);
-        assertCabe(tela.findViewById(R.id.play_button));
         tela.findViewById(R.id.nav_conta).performClick();
         esperar(100);
+        assertCabe(tela.findViewById(R.id.play_button));
         assertCabe(tela.findViewById(R.id.conta_entrar));
-        tela.findViewById(R.id.nav_inicio).performClick();
-        esperar(100);
-        Button atalho = tela.findViewById(R.id.atalho_button);
-        for (int i = 0; i < atalho.getLayout().getLineCount(); i++) {
-            assertEquals("\"" + atalho.getText() + "\" cortado com ...", 0, atalho.getLayout().getEllipsisCount(i));
-        }
-        TextView status = tela.findViewById(R.id.game_status);
-        assertEquals("o estado do jogo cabe em uma linha", 1, status.getLineCount());
     }
 
     /** Guest, and a game update a mod was not checked on: still one main action, and the warning fits one line. */
@@ -209,10 +200,10 @@ public class TelasFotoTest {
     public void convidadoEJogoAtualizado_umaAcaoPrincipal() {
         instalarJogo("2027.1.1");
         Guia.marcarVisto(ctx);
+        EntradaRapidaActivity.preferirConvidado(ctx);
         Activity tela = abrirApp();
         assertUmaAcaoPrincipal(tela);
-        assertEquals("o aviso do jogo cabe em uma linha", 1, ((TextView) tela.findViewById(R.id.game_status)).getLineCount());
-        assertEquals(View.VISIBLE, tela.findViewById(R.id.conta_entrar).getVisibility());
+        assertEquals("MODS: falta", tela.findViewById(R.id.inicio_luz_mods).getContentDescription().toString());
         // while the guide is up its own button is neutral: JOGAR is still the only orange one
         Guia.mostrar(tela, java.util.Collections.singletonList(
                 new Guia.Passo(tela.findViewById(R.id.play_button), R.string.guia_jogar_titulo, R.string.guia_jogar_texto)));
@@ -244,27 +235,28 @@ public class TelasFotoTest {
         esperar(100);
         Dialog sobre = ShadowDialog.getLatestDialog();
         assertNotNull(sobre);
-        TextView mensagem = sobre.findViewById(android.R.id.message);
+        TextView mensagem = sobre.findViewById(R.id.sobre_texto);
         assertTrue(mensagem.getText().toString().startsWith("CriCri Mods " + BuildConfig.VERSION_NAME + " · Among Us 2026.11.3"));
         foto(sobre.getWindow().getDecorView(), "dialogo-sobre");
 
-        // two buttons (three were stacked and the last fell off the screen); "Licenças" lists the pieces and leads to the GPL text
-        androidx.appcompat.app.AlertDialog alerta = (androidx.appcompat.app.AlertDialog) sobre;
-        assertFalse(alerta.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).isShown());
-        assertEquals("Licenças", alerta.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).getText().toString());
-        alerta.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick();
+        // (22/12) the notice comes first, then one row for each: the policy, the licenses (the pieces, leading to the GPL text), the rating
+        assertEquals(ctx.getString(R.string.disclaimer), ((TextView) sobre.findViewById(R.id.sobre_aviso)).getText().toString());
+        assertEquals(View.VISIBLE, sobre.findViewById(R.id.sobre_politica).getVisibility());
+        sobre.findViewById(R.id.sobre_licencas).performClick();
         esperar(100);
         androidx.appcompat.app.AlertDialog licencas = (androidx.appcompat.app.AlertDialog) ShadowDialog.getLatestDialog();
         assertTrue(licencas.isShowing());
         assertEquals("Ver licença", licencas.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).getText().toString());
     }
 
-    /** The end of the page: the two quiet links and Innersloth's notice end above the JOGAR bar, never under it. */
+    /** The end of the page (Mods and Conta): it ends above the JOGAR bar, never under it. */
     @Test
     public void fimDaPagina_oRodapeFicaAcimaDaBarra() {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         Activity tela = abrirApp();
+        tela.findViewById(R.id.nav_mods).performClick();
+        esperar(100);
         android.widget.ScrollView rolagem = tela.findViewById(R.id.scroll);
         rolagem.scrollTo(0, rolagem.getChildAt(0).getHeight());
         esperar(50);
@@ -539,7 +531,7 @@ public class TelasFotoTest {
         return ((TextView) dentro.findViewById(id)).getText().toString();
     }
 
-    /** Every touch target of the home screen is at least 48 dp tall and wide. */
+    /** Every touch target of Conta is at least 48 dp tall and wide. */
     @Test
     public void alvosDeToque_tem48dp() {
         instalarJogo("2026.11.3");
@@ -547,10 +539,10 @@ public class TelasFotoTest {
         chaveBrGuardada();
         Activity tela = abrirApp();
         float dp = tela.getResources().getDisplayMetrics().density;
-        int[] alvos = {R.id.about_button, R.id.atalho_button, R.id.conta_mais, R.id.conta_trocar, R.id.conta_entrar, R.id.chave_br_mais,
-                R.id.tutorial_link, R.id.about_link, R.id.play_button};
+        // the first screen has its own test (TelaInicialTest)
+        int[] alvos = {R.id.about_button, R.id.avisos_button, R.id.conta_trocar, R.id.conta_entrar, R.id.chave_br_mais, R.id.play_button};
         for (int id : alvos) {
-            tela.findViewById(id == R.id.conta_trocar || id == R.id.conta_entrar || id == R.id.chave_br_mais ? R.id.nav_conta : R.id.nav_inicio).performClick();
+            tela.findViewById(R.id.nav_conta).performClick();
             esperar(100);
             View v = tela.findViewById(id);
             String nome = tela.getResources().getResourceEntryName(id);
@@ -721,7 +713,10 @@ public class TelasFotoTest {
     private void assertUmaAcaoPrincipal(Activity tela) {
         java.util.List<String> laranjas = new java.util.ArrayList<>();
         botoesLaranja(tela.getWindow().getDecorView(), androidx.core.content.ContextCompat.getColor(ctx, R.color.cricri_accent), laranjas);
-        assertEquals("botões com a cor de ação na tela: " + laranjas, 1, laranjas.size());
+        // (22/12) na primeira tela a ação é o botão grande, desenhado por código: nenhum laranja disputa com ele
+        boolean noInicio = tela.findViewById(R.id.painel_inicio).isShown();
+        if (noInicio) assertTrue(tela.findViewById(R.id.inicio_jogar).isShown());
+        assertEquals("botões com a cor de ação na tela: " + laranjas, noInicio ? 0 : 1, laranjas.size());
     }
 
     private static void botoesLaranja(View v, int laranja, java.util.List<String> achados) {

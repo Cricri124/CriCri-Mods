@@ -25,6 +25,9 @@ import dev.allofus.fusioncore.BuildConfig;
  * live ou entrar na fila [...] quando loga ja entra na fila automatico"). Com a chave do mod guardada pelo {@link ChaveBr}:
  * GET /api/mod/fila/aovivo (quem está ao vivo com a fila aberta) e POST /api/mod/fila/entrar {id}. As mesmas rotas do mod no jogo.
  *
+ * (22/12, tela inicial nova) Com uma fila aberta ou em pausa, pergunta também GET /api/mod/fila, a rota do mod: o lugar da pessoa e se ela
+ * é VIP (o selo só aparece para quem é).
+ *
  * Só HTTPS, a chave só no cabeçalho, nunca no endereço nem no log.
  */
 public final class FilaBr {
@@ -44,8 +47,20 @@ public final class FilaBr {
 
     public static final class Consulta {
         public final Live live;
+        /** (22/12) Sem nenhuma aberta, a primeira que está em pausa (ou null). */
+        public final Live pausada;
         public final int status;
-        Consulta(Live live, int status) { this.live = live; this.status = status; }
+        /** (22/12) A própria pessoa: VIP da fila, e o lugar dela (0 = não está ou não veio). */
+        public final boolean vip;
+        public final int meuLugar;
+
+        Consulta(Live live, Live pausada, int status, boolean vip, int meuLugar) {
+            this.live = live;
+            this.pausada = pausada;
+            this.status = status;
+            this.vip = vip;
+            this.meuLugar = meuLugar;
+        }
     }
 
     /** Uma live com a fila aberta. */
@@ -58,8 +73,8 @@ public final class FilaBr {
             id = l.optString("id", "");
             nick = limpo(l.optString("nick", ""), 24);
             String u = l.optString("url", "");
-            // só o endereço da própria Twitch
-            url = u.startsWith("https://www.twitch.tv/") ? u : null;
+            // só o endereço da própria Twitch ou (22/12) do YouTube, onde a live é hoje
+            url = u.startsWith("https://www.twitch.tv/") || u.startsWith("https://www.youtube.com/") || u.startsWith("https://youtu.be/") ? u : null;
             aoVivo = l.optBoolean("aoVivo", false);
             euNaFila = l.optBoolean("euNaFila", false);
             naFila = Math.max(0, l.optInt("naFila", 0));
@@ -92,26 +107,36 @@ public final class FilaBr {
     public static void consultarAoVivo(Context context, Fim<Consulta> fim) {
         Context app = context.getApplicationContext();
         fila.execute(() -> {
-            Live achada = null;
-            int status = 0;
+            Consulta c;
             try {
                 Resposta r = pedir(app, "GET", "/api/mod/fila/aovivo", null);
-                status = r == null ? 401 : r.status;
-                if (r != null && r.status == 200) {
+                if (r == null) c = juntar(401, null, null);
+                else if (r.status != 200) c = juntar(r.status, null, null);
+                else {
                     if (new JSONObject(r.corpo).optJSONArray("lives") == null) throw new IOException("Resposta incompleta");
-                    achada = primeiraAoVivo(r.corpo);
-                    if (achada == null) achada = primeiraAberta(r.corpo);
+                    c = juntar(200, r.corpo, null);
+                    if (c.live != null || c.pausada != null) c = juntar(200, r.corpo, minhaVez(app));
                 }
             } catch (Throwable t) {
-                status = 0;
+                c = juntar(0, null, null);
                 Log.w(TAG, "fila aovivo: " + t.getClass().getSimpleName());
             }
-            final Consulta pronto = new Consulta(achada, status);
+            final Consulta pronto = c;
             tela.post(() -> {
                 if (pronto.live != null && pronto.live.euNaFila) BolhaDaFila.naFila();   // entrou pelo site ou pelo chat e abriu o app
                 fim.pronto(pronto);
             });
         });
+    }
+
+    /** As duas respostas viram uma consulta: a fila aberta (ao vivo primeiro) ou, sem nenhuma, a que está em pausa; e o que é da pessoa. */
+    static Consulta juntar(int status, String aoVivo, JSONObject eu) {
+        Live achada = aoVivo == null ? null : primeiraAoVivo(aoVivo);
+        if (achada == null && aoVivo != null) achada = primeiraAberta(aoVivo);
+        Live emPausa = achada != null || aoVivo == null ? null : primeiraEmPausa(aoVivo);
+        JSONObject vip = eu == null ? null : eu.optJSONObject("filaVip"), fila = eu == null ? null : eu.optJSONObject("fila");
+        return new Consulta(achada, emPausa, status, vip != null && vip.optBoolean("vip", false),
+                fila == null ? 0 : Math.max(0, fila.optInt("posicao", 0)));
     }
 
     /** A primeira fila aberta, ao vivo ou não. */
@@ -128,6 +153,33 @@ public final class FilaBr {
             Log.w(TAG, "fila aberta: " + t.getClass().getSimpleName());
         }
         return null;
+    }
+
+    /** (22/12) A primeira fila em pausa: existe, mas agora ninguém entra. */
+    static Live primeiraEmPausa(String corpo) {
+        try {
+            JSONArray lives = new JSONObject(corpo).optJSONArray("lives");
+            for (int i = 0; lives != null && i < lives.length(); i++) {
+                JSONObject l = lives.optJSONObject(i);
+                if (l == null || !l.optBoolean("pausada", false)) continue;
+                Live live = new Live(l);
+                if (!live.id.isEmpty()) return live;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "fila em pausa: " + t.getClass().getSimpleName());
+        }
+        return null;
+    }
+
+    /** GET /api/mod/fila; null quando não veio. O selo e o lugar são um extra: sem eles a fila aparece igual. */
+    private static JSONObject minhaVez(Context app) {
+        try {
+            Resposta r = pedir(app, "GET", "/api/mod/fila", null);
+            return r != null && r.status == 200 ? new JSONObject(r.corpo) : null;
+        } catch (Throwable t) {
+            Log.w(TAG, "fila minha vez: " + t.getClass().getSimpleName());
+            return null;
+        }
     }
 
     /** A primeira live ao vivo com a fila aberta, de um corpo de GET fila/aovivo (também usado pelo aviso de live). */

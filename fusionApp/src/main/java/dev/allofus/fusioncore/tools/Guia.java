@@ -78,13 +78,27 @@ public final class Guia {
     }
 
     /** Shows the guide over the activity; when it ends (finished or skipped) it is marked as seen. */
-    public static void mostrar(Activity activity, List<Passo> passos) {
+    public static void mostrar(Activity activity, List<Passo> passos) { mostrar(activity, passos, 0); }
+
+    /** The same, starting at {@code passo}. */
+    public static void mostrar(Activity activity, List<Passo> passos, int passo) {
         ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
         if (decor.findViewWithTag(GuiaView.TAG) != null || passos.isEmpty()) return;
         GuiaView view = new GuiaView(activity, passos, () -> marcarVisto(activity));
         view.setTag(GuiaView.TAG);
         decor.addView(view, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        view.irPara(0);
+        view.irPara(Math.max(0, Math.min(passo, passos.size() - 1)));
+    }
+
+    /** (22/12) The phone turned and the first screen was laid out again: the guide pointing at the old parts leaves, without counting as
+     *  seen. Returns the step it was at, to show it again there; -1 when there was no guide. */
+    public static int tirar(Activity activity) {
+        ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+        GuiaView view = decor.findViewWithTag(GuiaView.TAG);
+        if (view == null) return -1;
+        if (view.voltar != null) view.voltar.remove();
+        decor.removeView(view);
+        return view.atual;
     }
 
     /** True while the guide is on screen (tests use it). */
@@ -248,10 +262,24 @@ public final class Guia {
             painel.measure(MeasureSpec.makeMeasureSpec(getWidth() - dp(32), MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED);
             int altura = painel.getMeasuredHeight();
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) painel.getLayoutParams();
-            float abaixo = janela.bottom + dp(14);
-            lp.topMargin = abaixo + altura < getHeight() - dp(24)
-                    ? Math.round(abaixo)
-                    : Math.max(dp(24), Math.round(janela.top - dp(14) - altura));
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.leftMargin = lp.rightMargin = dp(16);
+            float abaixo = janela.bottom + dp(14), acima = janela.top - dp(14) - altura;
+            boolean naEsquerda = janela.left > getWidth() - janela.right;
+            int doLado = Math.round(naEsquerda ? janela.left : getWidth() - janela.right) - dp(30);
+            if (abaixo + altura < getHeight() - dp(24)) {
+                lp.topMargin = Math.round(abaixo);
+            } else if (acima >= dp(24) || doLado < dp(220)) {
+                lp.topMargin = Math.max(dp(24), Math.round(acima));
+            } else {
+                // (22/12) the phone lying down: there is no room above or below, the panel goes beside the window
+                painel.measure(MeasureSpec.makeMeasureSpec(doLado, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED);
+                lp.width = doLado;
+                lp.leftMargin = naEsquerda ? dp(16) : Math.round(janela.right) + dp(14);
+                lp.rightMargin = 0;
+                lp.topMargin = Math.max(dp(12), Math.min(getHeight() - painel.getMeasuredHeight() - dp(12),
+                        Math.round(janela.centerY() - painel.getMeasuredHeight() / 2f)));
+            }
             painel.setLayoutParams(lp);
             invalidate();
         }

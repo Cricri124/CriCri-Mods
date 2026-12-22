@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- (22/12, tela inicial nova) inicio/LetraDoMenu: o contorno preto de ENTRAR NA FILA -->
+    <declare-styleable name="LetraDoMenu">
+        <attr name="contorno" format="color" />
+        <attr name="contornoGrossura" format="dimension" />
+        <!-- a largura da letra (0,82 nos títulos), o espaço entre elas e se a linha tem a altura da própria fonte -->
+        <attr name="aperto" format="float" />
+        <attr name="espaco" format="dimension" />
+        <attr name="linhaDaFonte" format="boolean" />
+    </declare-styleable>
+</resources>

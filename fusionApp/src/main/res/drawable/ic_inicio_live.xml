@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) Como jogar na live. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="M15 4l7 7 7-7"
+        android:strokeColor="#101010"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M9,11h26a5,5 0 0,1 5,5v16a5,5 0 0,1 -5,5h-26a5,5 0 0,1 -5,-5v-16a5,5 0 0,1 5,-5z"
+        android:fillColor="#39424F"
+        android:strokeColor="#101010"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M11,16h22a2,2 0 0,1 2,2v12a2,2 0 0,1 -2,2h-22a2,2 0 0,1 -2,-2v-12a2,2 0 0,1 2,-2z"
+        android:fillColor="#D2202A" />
+    <path
+        android:pathData="m19 19.5 8 4.5-8 4.500z"
+        android:fillColor="#FFFFFF" />
+</vector>

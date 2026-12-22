@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, folha 1) A barra de cima: o nosso ícone, o nome, os avisos e a ajuda. Cada botão tem 50x52 de toque e o quadro de 42x38. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inicio_topo"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginEnd="10dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="9.5dp"
+    android:paddingEnd="5.5dp"
+    android:paddingBottom="3dp">
+
+    <ImageView
+        android:id="@+id/inicio_icone"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:importantForAccessibility="no" />
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu
+        android:id="@+id/inicio_nome"
+        style="@style/CriCri.Inicio.Letra"
+        android:layout_width="0dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="4dp"
+        android:layout_weight="1"
+        android:accessibilityHeading="true"
+        android:importantForAccessibility="yes"
+        android:textSize="21sp" />
+
+    <FrameLayout
+        android:id="@+id/inicio_avisos"
+        android:layout_width="50dp"
+        android:layout_height="52dp"
+        android:clipChildren="false"
+        android:foreground="?android:attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_sino" />
+
+        <TextView
+            android:id="@+id/inicio_avisos_numero"
+            style="@style/CriCri.Inicio.Texto"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="1dp"
+            android:layout_marginEnd="-1dp"
+            android:background="@drawable/numero_inicio"
+            android:fontFamily="@font/barlow_black"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:minWidth="19dp"
+            android:minHeight="19dp"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
+            android:textColor="#F5F7FF"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/inicio_ajuda"
+        android:layout_width="50dp"
+        android:layout_height="52dp"
+        android:contentDescription="@string/inicio_ajuda"
+        android:foreground="?android:attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_duvida" />
+    </FrameLayout>
+</LinearLayout>

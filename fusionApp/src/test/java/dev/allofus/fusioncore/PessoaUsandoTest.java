@@ -88,14 +88,14 @@ public class PessoaUsandoTest {
         Activity tela = app.get();
         assertTrue("o guia aparece na primeira vez", Guia.aberto(tela));
 
-        // 0.3.7 (ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo"): três passos sobre os blocos do Início
-        String[] passos = {"guia-1-google", "guia-2-twitch", "guia-3-fila"};
-        String[] titulos = {"Entre com o Google", "Ligue a Twitch", "Jogue com o CriCri"};
+        // (22/12) três passos sobre a tela nova: o botão grande, CONTA e a janela. A Twitch saiu: a live é no YouTube
+        String[] passos = {"guia-1-google", "guia-2-conta", "guia-3-fila"};
+        String[] titulos = {"Entre com o Google", "Ligue a conta do CRICRI BR", "Jogue com o CriCri"};
         for (int i = 0; i < passos.length; i++) {
             esperar(400);
             foto(tela.getWindow().getDecorView(), passos[i]);
             assertTrue("o passo " + (i + 1) + " diz o que fazer", temTexto(tela.getWindow().getDecorView(), titulos[i]));
-            assertFalse("convidado e sem Twitch: nada feito ainda", temTexto(tela.getWindow().getDecorView(), "Feito"));
+            assertFalse("convidado e sem o CRICRI BR: nada feito ainda", temTexto(tela.getWindow().getDecorView(), "Feito"));
             assertTrue("o guia diz em que passo está", temTexto(tela.getWindow().getDecorView(), (i + 1) + " de " + passos.length));
             Button botao = acharBotao(tela.getWindow().getDecorView(), i < passos.length - 1 ? "Próximo" : "Entendi");
             assertNotNull("o botão do passo " + (i + 1) + " existe", botao);
@@ -110,7 +110,7 @@ public class PessoaUsandoTest {
         assertFalse("na segunda vez o guia não volta", Guia.aberto(deNovo.get()));
     }
 
-    /** Already logged in with Google: step 1 of the guide says "Feito"; the others do not. The link in "Início" opens it again. */
+    /** Already logged in with Google: step 1 of the guide says "Feito"; the others do not. The "?" of the first screen opens it again. */
     @Test
     public void guiaDeNovo_oPassoJaFeitoApareceComoFeito() throws Exception {
         instalarJogo("2026.11.3");
@@ -118,10 +118,9 @@ public class PessoaUsandoTest {
         Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
         Activity tela = abrirApp().get();
         assertFalse(Guia.aberto(tela));
-        TextView link = tela.findViewById(R.id.tutorial_link);
-        assertEquals("Como jogar comigo", link.getText().toString());
-        assertEquals(View.VISIBLE, link.getVisibility());
-        link.performClick();
+        View ajuda = tela.findViewById(R.id.inicio_ajuda);
+        assertEquals("Ajuda: como usar o app", ajuda.getContentDescription().toString());
+        ajuda.performClick();
         esperar(400);
         assertTrue(Guia.aberto(tela));
         foto(tela.getWindow().getDecorView(), "guia-1-google-feito");
@@ -143,7 +142,7 @@ public class PessoaUsandoTest {
         acharBotao(tela.getWindow().getDecorView(), "Pular").performClick();
         esperar(100);
         assertFalse(Guia.aberto(tela));
-        tela.findViewById(R.id.play_button).performClick();
+        tela.findViewById(R.id.inicio_jogar).performClick();
         esperar(100);
         Intent proxima = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity();
         Dialog dialogo = ShadowDialog.getLatestDialog();
@@ -161,7 +160,8 @@ public class PessoaUsandoTest {
         foto(tela.getWindow().getDecorView(), "sem-jogo");
         assertEquals(View.GONE, tela.findViewById(R.id.play_button).getVisibility());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.install_game_button).getVisibility());
-        assertEquals(ctx.getString(R.string.game_not_installed), texto(tela, R.id.game_status));
+        assertEquals("INSTALAR O AMONG US", texto(tela, R.id.inicio_jogar_outra));
+        assertEquals("Instale o Among Us pela Play Store e volte aqui.", texto(tela, R.id.inicio_texto));
         assertEquals(ctx.getString(R.string.resumo_sem_jogo), texto(tela, R.id.jogar_resumo));
     }
 
@@ -175,11 +175,10 @@ public class PessoaUsandoTest {
         tela.findViewById(R.id.nav_conta).performClick();
         esperar(100);
         foto(tela.getWindow().getDecorView(), "home-convidado");
-        assertEquals("Convidado", texto(tela, R.id.conta_nome));
         assertEquals("Entrar", ((Button) tela.findViewById(R.id.conta_entrar)).getText().toString());
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Convidado · "));
         assertEquals("o botão grande diz o próximo passo", "ENTRAR COM O GOOGLE", texto(tela, R.id.play_button));
-        assertTrue(texto(tela, R.id.game_status).startsWith("Pronto pra jogar"));
+        assertEquals("JOGO: certo", tela.findViewById(R.id.inicio_luz_jogo).getContentDescription().toString());
 
         // (21/12) first "Entrar": the sheet with the 3 steps (the step people miss is the ✓)
         tela.findViewById(R.id.conta_entrar).performClick();
@@ -220,13 +219,13 @@ public class PessoaUsandoTest {
         app.pause().resume();
         esperar(100);
         foto(tela.getWindow().getDecorView(), "home-logado");
-        assertEquals("Jogador Teste", texto(tela, R.id.conta_nome));
         assertTrue(texto(tela, R.id.conta_status).startsWith("Entrou com o Google · vale até"));
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Jogador Teste · "));
         assertTrue(texto(tela, R.id.jogar_resumo).endsWith("falta ligar o CRICRI BR"));
         assertEquals("JOGAR\ne ligar a conta do CRICRI BR", texto(tela, R.id.play_button));
         tela.findViewById(R.id.nav_inicio).performClick();
-        assertTrue("no Início, a linha curta de sempre", texto(tela, R.id.conta_status).startsWith("Login vale até"));
+        assertEquals("a primeira tela diz o que falta", "FALTA 1 PASSO", texto(tela, R.id.inicio_titulo));
+        assertEquals("falta ligar", texto(tela, R.id.inicio_conta_sub));
 
         // the next "Entrar de novo" goes straight to the same account (no list)
         if (Conta.pelaPaginaDaInnersloth()) {
@@ -313,7 +312,7 @@ public class PessoaUsandoTest {
     }
 
     /** (06/12) After 3 long game sessions, back on the home screen: one plain question (no stars, no reward); "Avaliar" opens the
-     *  app's Play page; the next return does not ask again. "Avaliar na Play Store" is always on the home screen. */
+     *  app's Play page; the next return does not ask again. "Avaliar na Play Store" is always in "Sobre o app". */
     @Test
     public void tresPartidasLongas_pedeAvaliacaoUmaVez() {
         org.junit.Assume.assumeTrue(dev.allofus.fusioncore.tools.PedidoDeAvaliacao.daPlay());
@@ -322,8 +321,6 @@ public class PessoaUsandoTest {
         ctx.getSharedPreferences("cricri_avaliacao", Context.MODE_PRIVATE).edit().putInt("sessoes_boas", 3).commit();
         ActivityController<SelectorActivity> c = abrirApp();
         SelectorActivity tela = c.get();
-        assertEquals(View.VISIBLE, tela.findViewById(R.id.avaliar_link).getVisibility());
-
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
         assertTrue(pergunta.isShowing());
@@ -342,6 +339,10 @@ public class PessoaUsandoTest {
         c.pause().resume();
         esperar(800);
         assertTrue("não pergunta de novo", ShadowDialog.getLatestDialog() == pergunta);
+
+        tela.findViewById(R.id.inicio_op_sobre).performClick();
+        esperar(100);
+        assertEquals(View.VISIBLE, ShadowDialog.getLatestDialog().findViewById(R.id.avaliar_link).getVisibility());
     }
 
     /** Opens the plain game by habit: after the guide, the app offers the "Among Us mods" shortcut once; it opens the
@@ -369,7 +370,9 @@ public class PessoaUsandoTest {
         assertEquals(EntradaRapidaActivity.class.getName(), atalho.getIntent().getComponent().getClassName());
         // only once
         assertTrue(dev.allofus.fusioncore.tools.Atalho.jaOferecido(ctx));
-        assertEquals(View.VISIBLE, tela.findViewById(R.id.atalho_button).getVisibility());
+        tela.findViewById(R.id.inicio_mais).performClick();
+        assertEquals("o Robolectric prende na hora: a linha só some quando o app volta para a tela", View.VISIBLE,
+                tela.findViewById(R.id.inicio_op_atalho).getVisibility());
     }
 
     /** Sharing the error page (Google account that never played) explains what is missing. */
@@ -408,14 +411,15 @@ public class PessoaUsandoTest {
         Activity tela = abrirApp().get();
         tela.findViewById(R.id.nav_conta).performClick();
         esperar(100);
-        assertEquals("Fulano", texto(tela, R.id.conta_nome));
+        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Fulano · "));
 
-        tela.findViewById(R.id.conta_mais).performClick();
+        tela.findViewById(R.id.conta_trocar).performClick();
         PopupMenu menu = ShadowPopupMenu.getLatestPopupMenu();
         assertNotNull(menu);
         ((ShadowPopupMenu) Shadow.extract(menu)).getOnMenuItemClickListener().onMenuItemClick(menu.getMenu().findItem(3));
         esperar(100);
-        assertEquals("Convidado", texto(tela, R.id.conta_nome));
+        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Convidado · "));
+        assertEquals("a primeira tela também", "sem conta", texto(tela, R.id.inicio_conta_sub));
         assertNull(Conta.nomeLembrado(ctx));
         // fora da Play: a lista de contas de novo; na Play (07/12): sempre a página da Innersloth
         assertTrue(Conta.linkLogin(ctx), Conta.pelaPaginaDaInnersloth()
@@ -526,13 +530,14 @@ public class PessoaUsandoTest {
         foto(outra.findViewById(R.id.sheet_nome).getRootView(), "detalhes-otimizacao");
     }
 
-    /** A game update the mod wasn't checked on: the status turns amber and says so. */
+    /** A game update the mod wasn't checked on: the MODS light turns yellow. */
     @Test
     public void jogoAtualizado_avisaQueOModNaoFoiConferido() {
         instalarJogo("2027.1.1");
         Guia.marcarVisto(ctx);
+        EntradaRapidaActivity.preferirConvidado(ctx);   // com um passo faltando, a tela fala do passo; o aviso do mod vem depois
         Activity tela = abrirApp().get();
-        assertTrue(texto(tela, R.id.game_status).contains("ainda não foi conferido"));
+        assertEquals("MODS: falta", tela.findViewById(R.id.inicio_luz_mods).getContentDescription().toString());
         foto(tela.getWindow().getDecorView(), "home-jogo-atualizado");
     }
 
@@ -583,9 +588,9 @@ public class PessoaUsandoTest {
         Activity tela = abrirApp().get();
         esperar(50);
         foto(tela.getWindow().getDecorView(), "celular-pequeno");
-        assertCabe(tela.findViewById(R.id.play_button));
         tela.findViewById(R.id.nav_conta).performClick();
         esperar(100);
+        assertCabe(tela.findViewById(R.id.play_button));
         assertCabe(tela.findViewById(R.id.conta_entrar));
         // the name/status column must keep a readable width (it was squeezed to one word per line by the button)
         float dp = tela.getResources().getDisplayMetrics().density;

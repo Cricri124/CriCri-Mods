@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, folha 1) MODS e CONTA lado a lado: abrem as telas de hoje. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inicio_dupla"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="@dimen/inicio_dupla_cima"
+    android:layout_marginEnd="10dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/inicio_mods"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:foreground="@drawable/toque_inicio"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/inicio_dupla_altura"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/inicio_dupla_esquerda"
+        android:paddingTop="3dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:layout_width="@dimen/inicio_dupla_icone"
+            android:layout_height="@dimen/inicio_dupla_icone"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_pecas" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                style="@style/CriCri.Inicio.Letra"
+                android:layout_width="match_parent"
+                android:text="@string/inicio_mods"
+                android:textColor="#D6FFF9"
+                android:textSize="@dimen/inicio_dupla_titulo" />
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                android:id="@+id/inicio_mods_sub"
+                style="@style/CriCri.Inicio.Pequena"
+                android:layout_width="match_parent"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/barlow_bold"
+                android:importantForAccessibility="no"
+                android:maxLines="2"
+                android:textColor="#E9FFFB"
+                android:textSize="@dimen/inicio_dupla_sub" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/inicio_conta"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="9dp"
+        android:layout_weight="1"
+        android:foreground="@drawable/toque_inicio"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/inicio_dupla_altura"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/inicio_dupla_esquerda"
+        android:paddingTop="3dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:layout_width="@dimen/inicio_dupla_icone"
+            android:layout_height="@dimen/inicio_dupla_icone"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_cracha" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                style="@style/CriCri.Inicio.Letra"
+                android:layout_width="match_parent"
+                android:text="@string/inicio_conta"
+                android:textColor="#D6FFF9"
+                android:textSize="@dimen/inicio_dupla_titulo" />
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                android:id="@+id/inicio_conta_sub"
+                style="@style/CriCri.Inicio.Pequena"
+                android:layout_width="match_parent"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/barlow_bold"
+                android:importantForAccessibility="no"
+                android:maxLines="2"
+                android:textColor="#E9FFFB"
+                android:textSize="@dimen/inicio_dupla_sub" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

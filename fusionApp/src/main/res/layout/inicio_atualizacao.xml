@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A versão nova do app (só fora da Play). O bloco de sempre, agora entre a barra e a janela da tela inicial nova (22/12). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bloco_atualizacao"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="9dp"
+    android:layout_marginEnd="10dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:visibility="gone">
+    <TextView
+        android:id="@+id/atualizacao_titulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/barlow_bold"
+        android:textColor="#F5F7FF"
+        android:textSize="18sp" />
+    <TextView
+        android:id="@+id/atualizacao_texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/atualizacao_texto"
+        android:fontFamily="@font/barlow_semibold"
+        android:textColor="#D5DBE4"
+        android:textSize="15sp" />
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/atualizacao_progresso"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:max="100"
+        android:visibility="gone"
+        app:indicatorColor="@color/cricri_link" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/atualizacao_atualizar"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:minHeight="48dp"
+        android:text="@string/atualizacao_atualizar"
+        android:textAllCaps="false"
+        android:textColor="@color/cricri_link"
+        app:strokeColor="@color/cricri_link" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/atualizacao_depois"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/atualizacao_depois"
+        android:textAllCaps="false"
+        android:textColor="@color/cricri_link" />
+</LinearLayout>

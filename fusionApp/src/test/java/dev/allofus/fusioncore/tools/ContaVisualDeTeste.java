@@ -25,7 +25,7 @@ public final class ContaVisualDeTeste {
     @Implements(FilaBr.class)
     public static class FilaSemRede {
         @Implementation protected static void consultarAoVivo(Context c, FilaBr.Fim<FilaBr.Consulta> fim) {
-            new Handler(Looper.getMainLooper()).post(() -> fim.pronto(new FilaBr.Consulta(null, 200)));
+            new Handler(Looper.getMainLooper()).post(() -> fim.pronto(FilaBr.juntar(200, null, null)));
         }
     }
 

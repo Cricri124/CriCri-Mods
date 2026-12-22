@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) A exclamação da luz amarela. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M14 4v12"
+        android:strokeColor="#101010"
+        android:strokeWidth="5.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M11,23.3a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z"
+        android:fillColor="#101010" />
+</vector>

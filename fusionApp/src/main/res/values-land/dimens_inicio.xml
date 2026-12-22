@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) As medidas da folha 1 deitada. MAIS OPÇÕES tem 46 no desenho; aqui 48, o menor alvo de toque. -->
+<resources>
+    <dimen name="inicio_vidro_cima">16.5dp</dimen>
+    <dimen name="inicio_vidro_lado">14.5dp</dimen>
+    <dimen name="inicio_vidro_baixo">16.5dp</dimen>
+    <dimen name="inicio_titulo">32sp</dimen>
+    <dimen name="inicio_texto">16sp</dimen>
+    <dimen name="inicio_luzes_cima">13dp</dimen>
+    <dimen name="inicio_luz_altura">58dp</dimen>
+    <dimen name="inicio_luz_letra">13sp</dimen>
+    <dimen name="inicio_luz_icone">24dp</dimen>
+    <dimen name="inicio_dupla_cima">10dp</dimen>
+    <dimen name="inicio_dupla_altura">85dp</dimen>
+    <dimen name="inicio_dupla_esquerda">11dp</dimen>
+    <dimen name="inicio_dupla_icone">39dp</dimen>
+    <dimen name="inicio_dupla_titulo">30sp</dimen>
+    <dimen name="inicio_dupla_sub">13.5sp</dimen>
+    <dimen name="inicio_mais_cima">9dp</dimen>
+    <dimen name="inicio_mais_altura">51dp</dimen>
+    <dimen name="inicio_jogar_altura">125dp</dimen>
+    <dimen name="inicio_jogar_letra">58sp</dimen>
+    <dimen name="inicio_jogar_icone">78dp</dimen>
+    <dimen name="inicio_selos_baixo">6dp</dimen>
+    <dimen name="inicio_acao_cima">8dp</dimen>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) Ajustes do jogo. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <path
+        android:pathData="m19 5-1.2 5-3.7 2-4.9-1.6-3.2 5.5 3.7 3.500v4.200l-3.7 3.5 3.2 5.5 4.9-1.6 3.7 2 1.2 5h6.200l1.2-5 3.7-2 4.9 1.6 3.2-5.5-3.7-3.500v-4.200l3.7-3.5-3.2-5.5-4.9 1.6-3.7-2-1.2-5z"
+        android:fillColor="#B9C3CC"
+        android:strokeColor="#101010"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M16.5,21.7a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0z"
+        android:fillColor="#39424F"
+        android:strokeColor="#101010"
+        android:strokeWidth="2.6" />
+</vector>

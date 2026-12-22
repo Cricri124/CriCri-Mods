@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, folha 1) MAIS OPÇÕES: o que é usado pouco. Abre no lugar, com a lista colada no botão. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="@dimen/inicio_mais_cima"
+    android:layout_marginEnd="10dp"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/inicio_mais"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:foreground="@drawable/toque_inicio"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/inicio_mais_altura"
+        android:orientation="horizontal"
+        android:paddingStart="17dp"
+        android:paddingTop="3dp"
+        android:paddingEnd="17dp"
+        android:paddingBottom="10dp">
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            style="@style/CriCri.Inicio.Letra"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/inicio_mais"
+            android:textColor="#E6E8E8"
+            android:textSize="20sp" />
+
+        <ImageView
+            android:id="@+id/inicio_mais_seta"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_seta"
+            app:tint="#E6E8E8" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/inicio_mais_lista"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="3dp"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/inicio_op_assistir"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
+            android:id="@+id/inicio_op_atalho"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
+            android:id="@+id/inicio_op_live"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
+            android:id="@+id/inicio_op_nivel"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
+            android:id="@+id/inicio_op_ajustes"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
+            android:id="@+id/inicio_op_sobre"
+            layout="@layout/item_inicio_opcao" />
+    </LinearLayout>
+</LinearLayout>

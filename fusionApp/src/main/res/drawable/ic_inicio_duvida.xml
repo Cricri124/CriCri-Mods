@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) O ponto de interrogação da ajuda. Desenho nosso, da folha 1 aprovada; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M8.6 10.300c.2-3.2 2.5-5 5.5-5 3.2 0 5.5 1.9 5.5 4.6 0 3.8-4.3 4-4.3 7.1"
+        android:strokeColor="#101010"
+        android:strokeWidth="7"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M11.9,22.3a3.3,3.3 0 1,0 6.6,0a3.3,3.3 0 1,0 -6.6,0z"
+        android:fillColor="#101010" />
+    <path
+        android:pathData="M8.6 10.300c.2-3.2 2.5-5 5.5-5 3.2 0 5.5 1.9 5.5 4.6 0 3.8-4.3 4-4.3 7.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M13.3,22.3a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0z"
+        android:fillColor="#FFFFFF" />
+</vector>

@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, folha 1) A janela da nave: os selos da live, o que falta (ou TUDO PRONTO), as três luzes e, na live, ENTRAR NA FILA.
+     Quem escolhe o que aparece é inicio/EstadoDoInicio; quem pinta é inicio/TelaInicial. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/inicio_janela"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="9dp"
+    android:layout_marginEnd="10dp"
+    android:orientation="vertical"
+    android:paddingStart="14dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="18dp">
+
+    <LinearLayout
+        android:id="@+id/inicio_vidro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/inicio_vidro_lado"
+        android:paddingTop="@dimen/inicio_vidro_cima"
+        android:paddingEnd="@dimen/inicio_vidro_lado"
+        android:paddingBottom="@dimen/inicio_vidro_baixo">
+
+        <LinearLayout
+            android:id="@+id/inicio_selos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/inicio_selos_baixo"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                android:id="@+id/inicio_selo_live"
+                style="@style/CriCri.Inicio.Selo"
+                android:background="@drawable/selo_inicio_vermelho"
+                android:drawableStart="@drawable/bola_ao_vivo"
+                android:textColor="#F5F7FF" />
+
+            <!-- o que sobra da linha: com a letra grande a etiqueta encolhe em vez de sair da janela -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1">
+
+                <dev.allofus.fusioncore.inicio.LetraDoMenu
+                    android:id="@+id/inicio_selo_vip"
+                    style="@style/CriCri.Inicio.Selo"
+                    android:layout_gravity="end"
+                    android:background="@drawable/selo_inicio_dourado"
+                    android:text="@string/inicio_vip"
+                    android:textColor="#241C00"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            android:id="@+id/inicio_titulo"
+            style="@style/CriCri.Inicio.Letra"
+            android:layout_width="match_parent"
+            android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite"
+            android:importantForAccessibility="yes"
+            android:maxLines="2"
+            android:textSize="@dimen/inicio_titulo" />
+
+        <TextView
+            android:id="@+id/inicio_texto"
+            style="@style/CriCri.Inicio.Texto"
+            android:layout_width="match_parent"
+            android:layout_marginTop="7.5dp"
+            android:lineSpacingMultiplier="1.0667"
+            android:textSize="@dimen/inicio_texto" />
+
+        <LinearLayout
+            android:id="@+id/inicio_luzes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/inicio_luzes_cima"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/inicio_luz_jogo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:minHeight="@dimen/inicio_luz_altura"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <ImageView
+                    android:id="@+id/inicio_luz_jogo_icone"
+                    android:layout_width="@dimen/inicio_luz_icone"
+                    android:layout_height="@dimen/inicio_luz_icone"
+                    android:importantForAccessibility="no" />
+
+                <dev.allofus.fusioncore.inicio.LetraDoMenu
+                    android:id="@+id/inicio_luz_jogo_nome"
+                    style="@style/CriCri.Inicio.Pequena"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/barlow_black"
+                    android:importantForAccessibility="no"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/inicio_luz_jogo"
+                    android:textSize="@dimen/inicio_luz_letra"
+                    app:espaco="0.4dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/inicio_luz_conta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:minHeight="@dimen/inicio_luz_altura"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <ImageView
+                    android:id="@+id/inicio_luz_conta_icone"
+                    android:layout_width="@dimen/inicio_luz_icone"
+                    android:layout_height="@dimen/inicio_luz_icone"
+                    android:importantForAccessibility="no" />
+
+                <dev.allofus.fusioncore.inicio.LetraDoMenu
+                    android:id="@+id/inicio_luz_conta_nome"
+                    style="@style/CriCri.Inicio.Pequena"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/barlow_black"
+                    android:importantForAccessibility="no"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/inicio_luz_conta"
+                    android:textSize="@dimen/inicio_luz_letra"
+                    app:espaco="0.4dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/inicio_luz_mods"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:minHeight="@dimen/inicio_luz_altura"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <ImageView
+                    android:id="@+id/inicio_luz_mods_icone"
+                    android:layout_width="@dimen/inicio_luz_icone"
+                    android:layout_height="@dimen/inicio_luz_icone"
+                    android:importantForAccessibility="no" />
+
+                <dev.allofus.fusioncore.inicio.LetraDoMenu
+                    android:id="@+id/inicio_luz_mods_nome"
+                    style="@style/CriCri.Inicio.Pequena"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/barlow_black"
+                    android:importantForAccessibility="no"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/inicio_luz_mods"
+                    android:textSize="@dimen/inicio_luz_letra"
+                    app:espaco="0.4dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/inicio_acao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/inicio_acao_cima"
+            android:layout_marginBottom="-2.4dp"
+            android:foreground="@drawable/toque_inicio"
+            android:minHeight="65dp"
+            android:paddingStart="13dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="13dp"
+            android:paddingBottom="11dp"
+            android:visibility="gone">
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                android:id="@+id/inicio_acao_letra"
+                style="@style/CriCri.Inicio.Letra"
+                android:layout_width="match_parent"
+                android:layout_gravity="center_vertical"
+                android:gravity="center_horizontal"
+                android:maxLines="2"
+                android:textSize="31sp"
+                app:contorno="#000000"
+                app:contornoGrossura="2.6dp" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

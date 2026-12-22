@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova; folha 1 aprovada pelo CriCri) Todos os textos da primeira tela, para quem nunca usou o app: palavras do dia
+     a dia, frases curtas e sempre dizendo o que apertar. inicio/EstadoDoInicio decide qual aparece. -->
+<resources>
+    <string name="inicio_ajuda">Ajuda: como usar o app</string>
+    <string name="inicio_ajuda_sem_jogo_titulo">Primeiro, instale o Among Us</string>
+    <string name="inicio_ajuda_sem_jogo">Toque em INSTALAR O AMONG US. Quando terminar, volte para este app.</string>
+
+    <!-- o título da janela -->
+    <string name="inicio_falta_1">FALTA 1 PASSO</string>
+    <string name="inicio_falta_2">FALTAM 2 PASSOS</string>
+    <string name="inicio_pronto">TUDO PRONTO!</string>
+    <string name="inicio_pode_jogar">PODE JOGAR!</string>
+    <string name="inicio_sem_internet">SEM INTERNET</string>
+    <string name="inicio_fila_abriu">A FILA ABRIU!</string>
+    <string name="inicio_fila_pausa">FILA EM PAUSA</string>
+    <string name="inicio_na_fila">VOCÊ ESTÁ NA FILA</string>
+
+    <!-- o texto da janela -->
+    <string name="inicio_texto_primeira_vez">Entre com a sua conta do Google. Depois é só jogar.</string>
+    <string name="inicio_texto_sem_jogo">Instale o Among Us pela Play Store e volte aqui.</string>
+    <string name="inicio_texto_pronto">Oi, %1$s. Toque em JOGAR.</string>
+    <string name="inicio_texto_pronto_sem_nome">Toque em JOGAR.</string>
+    <plurals name="inicio_texto_vence">
+        <item quantity="one">Oi, %1$s. Seu login vence em %2$d minuto.</item>
+        <item quantity="many">Oi, %1$s. Seu login vence em %2$d minutos.</item>
+        <item quantity="other">Oi, %1$s. Seu login vence em %2$d minutos.</item>
+    </plurals>
+    <string name="inicio_texto_sem_conta">Sem conta: você joga sem o seu nome e as suas roupas.</string>
+    <string name="inicio_texto_vencido">Toque em JOGAR e entre de novo com o Google.</string>
+    <string name="inicio_texto_recusado">O jogo não aceitou o login. Entre de novo com o Google.</string>
+    <string name="inicio_texto_falta_br">Toque em JOGAR e entre numa sala do CRICRI BR. Sua conta liga sozinha.</string>
+    <string name="inicio_texto_mod_nao_testado">Um mod ainda não foi testado nesta versão do jogo. Deu problema? Desligue em MODS.</string>
+    <string name="inicio_texto_sem_mods">Os mods estão desligados. Para ligar, toque em MODS.</string>
+    <string name="inicio_texto_sem_internet">Ligue o Wi-Fi ou os dados do celular.</string>
+    <string name="inicio_comigo">Entre para jogar comigo.</string>
+    <string name="inicio_com_criador">Entre para jogar com %1$s.</string>
+    <plurals name="inicio_esperando">
+        <item quantity="one">%1$d pessoa esperando. %2$s</item>
+        <item quantity="many">%1$d pessoas esperando. %2$s</item>
+        <item quantity="other">%1$d pessoas esperando. %2$s</item>
+    </plurals>
+    <string name="inicio_texto_pausa">Ela já volta. Enquanto isso, jogue uma partida.</string>
+    <string name="inicio_texto_na_fila">Deixe o jogo aberto: na sua vez ele entra na sala sozinho.</string>
+    <string name="inicio_texto_na_fila_lugar">Você é o %1$dº. Deixe o jogo aberto: na sua vez ele entra na sala sozinho.</string>
+    <string name="inicio_texto_na_fila_pausa">A fila está em pausa. Deixe o jogo aberto e espere.</string>
+
+    <!-- as luzes -->
+    <string name="inicio_luz_jogo">JOGO</string>
+    <string name="inicio_luz_conta">CONTA</string>
+    <string name="inicio_luz_mods">MODS</string>
+    <string name="inicio_luz_certo">%1$s: certo</string>
+    <string name="inicio_luz_falta">%1$s: falta</string>
+    <string name="inicio_luz_desligado">%1$s: desligado</string>
+
+    <!-- os selos da live -->
+    <string name="inicio_ao_vivo">AO VIVO</string>
+    <string name="inicio_fila_aberta">FILA ABERTA</string>
+    <string name="inicio_vip">VOCÊ É VIP</string>
+
+    <!-- os botões -->
+    <string name="inicio_jogar">JOGAR</string>
+    <string name="inicio_entrar_google">ENTRAR COM O GOOGLE</string>
+    <string name="inicio_instalar">INSTALAR O AMONG US</string>
+    <string name="inicio_entrar_na_fila">ENTRAR NA FILA</string>
+    <string name="inicio_entrando">ENTRANDO…</string>
+    <string name="inicio_tentar">TENTAR DE NOVO</string>
+    <string name="inicio_ver_se_abriu">VER SE ABRIU</string>
+    <string name="inicio_ainda_sem_internet">Ainda sem internet.</string>
+    <string name="inicio_ainda_em_pausa">A fila ainda está em pausa.</string>
+    <string name="inicio_mods">MODS</string>
+    <string name="inicio_conta">CONTA</string>
+    <string name="inicio_mais">MAIS OPÇÕES</string>
+    <string name="inicio_mais_fechado">fechado</string>
+    <string name="inicio_mais_aberto">aberto</string>
+
+    <!-- embaixo do botão grande -->
+    <string name="inicio_abre_com_mods">Abre o Among Us com os mods</string>
+    <string name="inicio_abre_sem_mods">Abre o Among Us sem os mods</string>
+    <string name="inicio_abre_e_entra">Entra com o Google e abre o Among Us</string>
+    <string name="inicio_abre_e_espera">Abre o jogo e espera a sua vez</string>
+    <string name="inicio_sem_a_fila">Jogar numa sala normal, sem a fila</string>
+    <string name="inicio_abre_a_loja">Abre a Play Store</string>
+    <string name="inicio_jogar_sem_conta">Jogar sem conta</string>
+    <string name="inicio_link_entrar">Entrar com o Google</string>
+
+    <!-- embaixo de MODS e de CONTA -->
+    <string name="inicio_nenhum_ligado">nenhum ligado</string>
+    <string name="inicio_um_ligado">1 ligado</string>
+    <string name="inicio_ligados">%1$d ligados</string>
+    <string name="inicio_conta_falta">falta entrar</string>
+    <string name="inicio_conta_de_novo">login venceu</string>
+    <string name="inicio_conta_sem">sem conta</string>
+    <string name="inicio_conta_ligar">falta ligar</string>
+    <string name="inicio_conta_ok">ligada</string>
+
+    <!-- MAIS OPÇÕES -->
+    <string name="inicio_op_atalho">Pôr o JOGAR na tela do celular</string>
+    <string name="inicio_op_assistir">Assistir à live</string>
+    <string name="inicio_op_live">Como jogar na live</string>
+    <string name="inicio_op_nivel">Meu nível</string>
+    <string name="inicio_op_ajustes">Ajustes do jogo</string>
+    <string name="inicio_op_sobre">Sobre o app</string>
+
+    <!-- quando o servidor não respondeu sobre a fila -->
+    <string name="inicio_fila_sem_resposta">Não deu para ver a fila da live. Toque para tentar de novo.</string>
+    <string name="inicio_fila_espere">Espere um pouco e toque aqui para ver a fila da live.</string>
+    <string name="inicio_fila_conta_caiu">A sua conta do CRICRI BR desligou. Toque para ligar de novo.</string>
+
+    <!-- a primeira linha de "Como jogar na live" -->
+    <string name="inicio_live_agora_aberta">Agora: a fila está ABERTA.</string>
+    <string name="inicio_live_agora_pausa">Agora: a fila está em pausa.</string>
+    <string name="inicio_live_agora_fechada">Agora: nenhuma fila aberta.</string>
+
+    <!-- Sobre o app -->
+    <string name="sobre_politica">Política de privacidade</string>
+    <string name="sobre_licencas">Licenças e código aberto</string>
+</resources>

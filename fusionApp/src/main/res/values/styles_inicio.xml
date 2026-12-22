@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) As letras da folha 1: Barlow Black apertada nos títulos (inicio/LetraDoMenu), SemiBold e Bold no resto. -->
+<resources>
+    <style name="CriCri.Inicio.Letra" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="android:textColor">#F5F7FF</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="CriCri.Inicio.Texto" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/barlow_semibold</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">#D5DBE4</item>
+    </style>
+    <!-- letras pequenas que encolhem em vez de partir a palavra: a Barlow no jeito dela -->
+    <style name="CriCri.Inicio.Pequena" parent="CriCri.Inicio.Texto">
+        <item name="aperto">1</item>
+        <item name="espaco">0dp</item>
+        <item name="linhaDaFonte">true</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <!-- as etiquetas AO VIVO e VOCÊ É VIP -->
+    <style name="CriCri.Inicio.Selo" parent="CriCri.Inicio.Pequena">
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="android:textSize">13sp</item>
+        <item name="espaco">0.3dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">5dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+    </style>
+    <!-- as linhas de toque de Sobre o app -->
+    <style name="CriCri.Sobre.Link" parent="CriCri.Text.Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/cricri_link</item>
+    </style>
+</resources>

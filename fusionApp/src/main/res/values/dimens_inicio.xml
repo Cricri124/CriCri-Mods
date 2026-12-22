@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12, tela inicial nova) As medidas da folha 1 em pé (classe .g do desenho; 1 px de lá = 1 dp). Deitado: values-land. -->
+<resources>
+    <dimen name="inicio_vidro_cima">20.5dp</dimen>
+    <dimen name="inicio_vidro_lado">16.5dp</dimen>
+    <dimen name="inicio_vidro_baixo">17.9dp</dimen>
+    <dimen name="inicio_titulo">39sp</dimen>
+    <dimen name="inicio_texto">18sp</dimen>
+    <dimen name="inicio_luzes_cima">17.6dp</dimen>
+    <dimen name="inicio_luz_altura">76dp</dimen>
+    <dimen name="inicio_luz_letra">15sp</dimen>
+    <dimen name="inicio_luz_icone">31dp</dimen>
+    <dimen name="inicio_dupla_cima">11dp</dimen>
+    <dimen name="inicio_dupla_altura">107dp</dimen>
+    <dimen name="inicio_dupla_esquerda">12dp</dimen>
+    <dimen name="inicio_dupla_icone">44dp</dimen>
+    <dimen name="inicio_dupla_titulo">32sp</dimen>
+    <dimen name="inicio_dupla_sub">15sp</dimen>
+    <dimen name="inicio_mais_cima">11dp</dimen>
+    <dimen name="inicio_mais_altura">55dp</dimen>
+    <dimen name="inicio_jogar_altura">87dp</dimen>
+    <dimen name="inicio_jogar_letra">50sp</dimen>
+    <dimen name="inicio_jogar_icone">58dp</dimen>
+    <dimen name="inicio_selos_baixo">11dp</dimen>
+    <dimen name="inicio_acao_cima">12dp</dimen>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (22/12) Só aparece quando o servidor não respondeu sobre a fila: diz o que houve e o toque resolve. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inicio_aviso_fila"
+    style="@style/CriCri.Inicio.Texto"
+    android:layout_width="match_parent"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginEnd="10dp"
+    android:background="?android:attr/selectableItemBackground"
+    android:accessibilityLiveRegion="polite"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:paddingStart="8dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="6dp"
+    android:textColor="#CFE0DD"
+    android:textSize="14.5sp"
+    android:visibility="gone" />

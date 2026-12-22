@@ -1,0 +1,263 @@
+package dev.allofus.fusioncore.inicio;
+
+import android.app.Activity;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+
+import dev.allofus.fusioncore.R;
+
+/**
+ * A primeira tela nova (22/12, folha 1 aprovada pelo CriCri): põe o layout em pé ou deitado no lugar dele, veste os fundos desenhados por
+ * código e pinta o {@link EstadoDoInicio}. Não decide nada nem abre nada: os toques são ligados pelo SelectorActivity.
+ */
+public final class TelaInicial {
+    private static final int PRETO = 0xFF121212;
+    /** Tablet e tela larga: o conteúdo para de esticar aqui. */
+    private static final int LARGURA_MAXIMA_EM_PE = 480, LARGURA_MAXIMA_DEITADO = 960;
+
+    private final Activity tela;
+    private final ViewGroup lugar;
+    private View raiz;
+    private boolean deitado, maisAberto;
+    private EstadoDoInicio estado;
+
+    public TelaInicial(Activity tela, ViewGroup lugar) {
+        this.tela = tela;
+        this.lugar = lugar;
+    }
+
+    /** Monta (ou monta de novo, quando o celular vira ou a letra do Android muda). Depois disto os toques precisam ser ligados de novo. */
+    public void montar() {
+        lugar.removeAllViews();
+        Configuration c = tela.getResources().getConfiguration();
+        deitado = c.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        raiz = LayoutInflater.from(tela).inflate(R.layout.view_inicio, lugar, false);
+        lugar.setBackground(new DesenhoDoMenu.Parede(tela, deitado));
+        vestir();
+        centralizar(c.screenWidthDp);
+        lugar.addView(raiz);
+        mostrarMais(false);
+    }
+
+    public <T extends View> T achar(int id) { return raiz.findViewById(id); }
+
+    private void vestir() {
+        achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
+        achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
+        achar(R.id.inicio_vidro).setBackground(new DesenhoDoMenu.Vidro(tela));
+        for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
+            achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
+        }
+        // a arte inteira do nosso ícone (o ícone pronto vem com o recorte que cada celular faz)
+        Drawable nosso = tela.getDrawable(R.drawable.icone_cricri_arte);
+        if (nosso != null) this.<ImageView>achar(R.id.inicio_icone).setImageDrawable(new DesenhoDoMenu.Icone(tela, nosso, 7, 0));
+        this.<TextView>achar(R.id.inicio_nome).setText(tela.getString(R.string.app_name).toUpperCase(new java.util.Locale("pt", "BR")));
+        achar(R.id.bloco_atualizacao).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF15181F, 0xFF0B0D10, 3, 11, 0, 0, 0xFF3B424E, 1.5f));
+        achar(R.id.inicio_mods).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
+        achar(R.id.inicio_conta).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
+        achar(R.id.inicio_jogar).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.AGUA));
+        achar(R.id.inicio_mais_lista).setBackground(
+                new DesenhoDoMenu.Caixa(tela, 0xFF15181F, 0xFF0B0D10, 3, 11, 0, 0, 0xFF3B424E, 1.5f).retaEmCima());
+        View pe = raiz.findViewById(R.id.inicio_pe);   // só em pé: deitado, o botão grande fica na coluna da direita
+        if (pe != null) pe.setBackground(new DesenhoDoMenu.Pe(tela));
+
+        Drawable vip = tela.getDrawable(R.drawable.ic_inicio_estrela);
+        if (vip != null) {
+            vip.setBounds(0, 0, dp(16), dp(16));
+            this.<TextView>achar(R.id.inicio_selo_vip).setCompoundDrawablesRelative(vip, null, null, null);
+        }
+
+        opcao(R.id.inicio_op_assistir, R.drawable.ic_inicio_live, R.string.inicio_op_assistir);
+        opcao(R.id.inicio_op_atalho, R.drawable.ic_inicio_atalho, R.string.inicio_op_atalho);
+        opcao(R.id.inicio_op_live, R.drawable.ic_inicio_live, R.string.inicio_op_live);
+        opcao(R.id.inicio_op_nivel, R.drawable.ic_inicio_estrela, R.string.inicio_op_nivel);
+        opcao(R.id.inicio_op_ajustes, R.drawable.ic_inicio_ajustes, R.string.inicio_op_ajustes);
+        opcao(R.id.inicio_op_sobre, R.drawable.ic_inicio_sobre, R.string.inicio_op_sobre);
+        achar(R.id.inicio_op_assistir).setVisibility(View.GONE);
+
+        for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda, R.id.inicio_acao, R.id.inicio_mods, R.id.inicio_conta, R.id.inicio_mais,
+                R.id.inicio_jogar, R.id.inicio_op_assistir, R.id.inicio_op_atalho, R.id.inicio_op_live, R.id.inicio_op_nivel,
+                R.id.inicio_op_ajustes, R.id.inicio_op_sobre }) ehBotao(achar(id));
+        achar(R.id.inicio_mais).setOnClickListener(v -> mostrarMais(!maisAberto));
+    }
+
+    private void opcao(int linha, int icone, int nome) {
+        View v = achar(linha);
+        ((ImageView) v.findViewById(R.id.opcao_icone)).setImageResource(icone);
+        ((TextView) v.findViewById(R.id.opcao_nome)).setText(nome);
+        v.setContentDescription(tela.getString(nome));
+        v.findViewById(R.id.opcao_nome).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    private void centralizar(int larguraDp) {
+        int sobra = Math.max(0, larguraDp - (deitado ? LARGURA_MAXIMA_DEITADO : LARGURA_MAXIMA_EM_PE)) / 2;
+        if (sobra == 0) return;
+        View conteudo = achar(R.id.inicio_conteudo);
+        conteudo.setPadding(dp(sobra), conteudo.getPaddingTop(), dp(sobra), conteudo.getPaddingBottom());
+        View pe = raiz.findViewById(R.id.inicio_pe);
+        if (pe != null) pe.setPadding(dp(sobra + 12), pe.getPaddingTop(), dp(sobra + 12), pe.getPaddingBottom());
+    }
+
+    // ------------------------------------------------------------------ pintar
+
+    /** @param iconeDoJogo o ícone do Among Us INSTALADO neste celular, lido do Android agora (não vem no app); null sem o jogo */
+    public void pintar(EstadoDoInicio e, @Nullable Drawable iconeDoJogo) {
+        estado = e;
+        Resources r = tela.getResources();
+        mostrar(R.id.inicio_selos, e.seloDaLive);
+        this.<TextView>achar(R.id.inicio_selo_live).setText(e.aoVivo() ? R.string.inicio_ao_vivo : R.string.inicio_fila_aberta);
+        mostrar(R.id.inicio_selo_live, e.seloDaLive && (e.aoVivo() || e.situacao != EstadoDoInicio.Situacao.FILA_PAUSADA));
+        mostrar(R.id.inicio_selo_vip, e.seloVip);
+        escrever(R.id.inicio_titulo, r.getString(e.titulo));
+        escrever(R.id.inicio_texto, e.texto(r));
+
+        // na live, no lugar das luzes entra o botão da fila (folha 1, "live")
+        mostrar(R.id.inicio_luzes, !e.seloDaLive);
+        luz(R.id.inicio_luz_jogo, R.id.inicio_luz_jogo_icone, R.id.inicio_luz_jogo_nome, R.string.inicio_luz_jogo, e.jogo);
+        luz(R.id.inicio_luz_conta, R.id.inicio_luz_conta_icone, R.id.inicio_luz_conta_nome, R.string.inicio_luz_conta, e.conta);
+        luz(R.id.inicio_luz_mods, R.id.inicio_luz_mods_icone, R.id.inicio_luz_mods_nome, R.string.inicio_luz_mods, e.mods);
+
+        View acao = achar(R.id.inicio_acao);
+        acao.setVisibility(e.acao == EstadoDoInicio.Acao.NENHUMA ? View.GONE : View.VISIBLE);
+        if (e.acao != EstadoDoInicio.Acao.NENHUMA) {
+            boolean fila = e.acao == EstadoDoInicio.Acao.ENTRAR_NA_FILA;
+            int nome = fila ? (e.entrando() ? R.string.inicio_entrando : R.string.inicio_entrar_na_fila)
+                    : e.acao == EstadoDoInicio.Acao.VER_A_FILA ? R.string.inicio_ver_se_abriu : R.string.inicio_tentar;
+            acao.setBackground(new DesenhoDoMenu.Botao(tela, fila ? DesenhoDoMenu.Cor.VERDE : DesenhoDoMenu.Cor.TEAL));
+            escrever(R.id.inicio_acao_letra, r.getString(nome));
+            acao.setContentDescription(r.getString(nome));
+            acao.setEnabled(!e.entrando());
+        }
+
+        grande(e, iconeDoJogo, r);
+
+        String mods = e.subMods(r), conta = e.subConta(r);
+        escrever(R.id.inicio_mods_sub, mods);
+        escrever(R.id.inicio_conta_sub, conta);
+        achar(R.id.inicio_mods).setContentDescription(r.getString(R.string.inicio_mods) + ", " + mods);
+        achar(R.id.inicio_conta).setContentDescription(r.getString(R.string.inicio_conta) + ", " + conta);
+
+        TextView aviso = achar(R.id.inicio_aviso_fila);
+        int texto = e.avisoDaFila == EstadoDoInicio.AvisoDaFila.SEM_RESPOSTA ? R.string.inicio_fila_sem_resposta
+                : e.avisoDaFila == EstadoDoInicio.AvisoDaFila.ESPERE ? R.string.inicio_fila_espere
+                : e.avisoDaFila == EstadoDoInicio.AvisoDaFila.CONTA_CAIU ? R.string.inicio_fila_conta_caiu : 0;
+        aviso.setVisibility(texto == 0 ? View.GONE : View.VISIBLE);
+        if (texto != 0) aviso.setText(texto);
+    }
+
+    private void grande(EstadoDoInicio e, @Nullable Drawable iconeDoJogo, Resources r) {
+        boolean jogar = e.grande == EstadoDoInicio.Grande.JOGAR;
+        ImageView icone = achar(R.id.inicio_jogar_icone);
+        icone.setVisibility(jogar && iconeDoJogo != null ? View.VISIBLE : View.GONE);
+        icone.setImageDrawable(iconeDoJogo == null ? null : new DesenhoDoMenu.Icone(tela, iconeDoJogo, 12, 2.5f));
+        LetraDoMenu letra = achar(R.id.inicio_jogar_letra);
+        letra.setGravity(iconeDoJogo == null ? Gravity.CENTER_HORIZONTAL : Gravity.END);
+        mostrar(R.id.inicio_jogar_letra, jogar);
+        mostrar(R.id.inicio_jogar_outra, !jogar);
+        int nome = jogar ? R.string.inicio_jogar
+                : e.grande == EstadoDoInicio.Grande.ENTRAR ? R.string.inicio_entrar_google : R.string.inicio_instalar;
+        if (!jogar) escrever(R.id.inicio_jogar_outra, r.getString(nome));
+
+        TextView legenda = achar(R.id.inicio_legenda);
+        boolean link = e.link != EstadoDoInicio.Link.NENHUM;
+        legenda.setText(link ? e.link == EstadoDoInicio.Link.ENTRAR ? R.string.inicio_link_entrar : R.string.inicio_jogar_sem_conta : e.legenda);
+        legenda.setTextColor(link ? 0xFF93F4E2 : 0xFFCFE0DD);
+        legenda.setPaintFlags(link ? legenda.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG : legenda.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
+        // o texto comum tem o lugar do desenho; o link ganha os 48 dp do dedo
+        legenda.setMinHeight(link ? dp(48) : 0);
+        legenda.setPadding(0, link ? 0 : dp(4), 0, link ? 0 : dp(12));
+        legenda.setClickable(link);
+        legenda.setFocusable(link);
+        // deitado, o desenho não tem a frase embaixo do JOGAR: só o link aparece, e a frase fica para o leitor de tela
+        legenda.setVisibility(deitado && !link ? View.GONE : View.VISIBLE);
+        legenda.setImportantForAccessibility(link ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        achar(R.id.inicio_jogar).setContentDescription(link ? r.getString(nome) : r.getString(nome) + ". " + r.getString(e.legenda));
+    }
+
+    private void luz(int caixa, int icone, int nome, int texto, EstadoDoInicio.Luz luz) {
+        boolean certo = luz == EstadoDoInicio.Luz.CERTO, falta = luz == EstadoDoInicio.Luz.FALTA;
+        View v = achar(caixa);
+        v.setBackground(new DesenhoDoMenu.Caixa(tela, certo ? 0xFF12572C : falta ? 0xFFF7C71F : 0xFF2B2F36, 0xFF000000, 2.5f, 9));
+        this.<ImageView>achar(icone).setImageResource(certo ? R.drawable.ic_inicio_certo : falta ? R.drawable.ic_inicio_falta : R.drawable.ic_inicio_cadeado);
+        this.<TextView>achar(nome).setTextColor(certo ? 0xFFDCFFE6 : falta ? 0xFF241C00 : 0xFFAAB2BD);
+        String s = tela.getString(texto);
+        v.setContentDescription(tela.getString(certo ? R.string.inicio_luz_certo : falta ? R.string.inicio_luz_falta : R.string.inicio_luz_desligado, s));
+        v.setFocusable(false);
+        ViewCompat.setScreenReaderFocusable(v, true);
+    }
+
+    /** O número do sino; vazio esconde. */
+    public void avisos(String quantos, String paraOLeitor) {
+        TextView n = achar(R.id.inicio_avisos_numero);
+        n.setText(quantos);
+        n.setVisibility(quantos.isEmpty() ? View.GONE : View.VISIBLE);
+        achar(R.id.inicio_avisos).setContentDescription(paraOLeitor);
+    }
+
+    public EstadoDoInicio estado() { return estado; }
+
+    // ------------------------------------------------------------------ mais opções
+
+    public boolean maisAberto() { return maisAberto; }
+
+    public void mostrarMais(boolean abrir) {
+        maisAberto = abrir;
+        View botao = achar(R.id.inicio_mais), lista = achar(R.id.inicio_mais_lista);
+        lista.setVisibility(abrir ? View.VISIBLE : View.GONE);
+        botao.setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.CINZA, abrir));
+        botao.setPadding(botao.getPaddingLeft(), dp(3), botao.getPaddingRight(), dp(abrir ? 7 : 10));   // aberto, sem a sombra
+        botao.setMinimumHeight(tela.getResources().getDimensionPixelSize(R.dimen.inicio_mais_altura) - dp(abrir ? 3 : 0));
+        achar(R.id.inicio_mais_seta).setRotation(abrir ? 180 : 0);
+        botao.setContentDescription(tela.getString(R.string.inicio_mais));
+        ViewCompat.setStateDescription(botao, tela.getString(abrir ? R.string.inicio_mais_aberto : R.string.inicio_mais_fechado));
+        if (abrir) {
+            ScrollView rolagem = achar(R.id.inicio_rolagem);
+            View bloco = (View) botao.getParent();
+            // a lista toda na tela: o botão sobe até onde der
+            rolagem.post(() -> {
+                if (!maisAberto) return;
+                android.graphics.Rect r = new android.graphics.Rect(0, 0, bloco.getWidth(), bloco.getHeight());
+                rolagem.offsetDescendantRectToMyCoords(bloco, r);
+                rolagem.smoothScrollTo(0, Math.min(r.top - dp(6), Math.max(0, r.bottom + dp(14) - rolagem.getHeight())));
+            });
+        }
+    }
+
+    // ------------------------------------------------------------------ ajuda
+
+    private void escrever(int id, String texto) {
+        TextView t = achar(id);
+        // a mesma frase não é dita de novo pelo leitor de tela a cada volta para o app
+        if (!texto.contentEquals(t.getText())) t.setText(texto);
+    }
+
+    private void mostrar(int id, boolean sim) { achar(id).setVisibility(sim ? View.VISIBLE : View.GONE); }
+
+    private int dp(float v) { return Math.round(v * tela.getResources().getDisplayMetrics().density); }
+
+    /** Estas peças são caixas com desenho: o leitor de tela precisa dizer "botão". */
+    private static void ehBotao(View v) {
+        v.setClickable(true);
+        v.setFocusable(true);
+        v.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
+    }
+}

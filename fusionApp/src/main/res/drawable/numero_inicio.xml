@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- quantos avisos novos: bolinha vermelha de borda branca -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="10dp" />
+    <solid android:color="#DB262E" />
+    <stroke android:width="2dp" android:color="#FFFFFF" />
+</shape>

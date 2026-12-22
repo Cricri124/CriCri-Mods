@@ -40,8 +40,8 @@ public class NavegacaoReworkTest {
         assertEquals(View.VISIBLE,a.findViewById(R.id.painel_inicio).getVisibility());
         assertFalse(a.isFinishing());
     }
-    /** 0.3.7: com o jogo, o Início traz a conta, a Twitch com a fila e os mods com a chave; nada disso é uma segunda cópia. */
-    @Test public void inicioTemContaTwitchFilaEModsSemDuplicar() {
+    /** (22/12) A primeira tela nova só mostra o estado: a conta e a Twitch moram na Conta, os mods nos Mods, e nada é uma segunda cópia. */
+    @Test public void contaETwitchNaConta_modsNosMods() {
         Context c=ApplicationProvider.getApplicationContext();
         android.content.pm.PackageInfo jogo=new android.content.pm.PackageInfo();
         jogo.packageName="com.innersloth.spacemafia"; jogo.versionName="2026.11.3";
@@ -49,73 +49,36 @@ public class NavegacaoReworkTest {
         jogo.applicationInfo.packageName=jogo.packageName; jogo.applicationInfo.sourceDir="/nao/existe.apk";
         ((org.robolectric.shadows.ShadowPackageManager)org.robolectric.shadow.api.Shadow.extract(c.getPackageManager())).installPackage(jogo);
         SelectorActivity a=Robolectric.buildActivity(SelectorActivity.class).setup().get();
-        View inicio=a.findViewById(R.id.painel_inicio);
-        assertEquals(View.VISIBLE,a.findViewById(R.id.inicio_essencial).getVisibility());
-        // a conta do Among Us e o botão Entrar estão no Início
-        assertSame(a.findViewById(R.id.conta_entrar),inicio.findViewById(R.id.conta_entrar));
-        assertEquals(View.VISIBLE,a.findViewById(R.id.conta_entrar).getVisibility());
-        assertEquals("Convidado",((TextView)a.findViewById(R.id.conta_nome)).getText().toString());
-        // sem o CRICRI BR, a Twitch diz o que falta e o botão leva a esse passo
-        assertNotNull(inicio.findViewById(R.id.bloco_twitch));
-        TextView conectar=a.findViewById(R.id.twitch_br_conectar);
-        assertEquals(View.VISIBLE,conectar.getVisibility());
-        assertEquals(a.getString(R.string.twitch_conectar_br),conectar.getText().toString());
-        assertEquals(View.GONE,a.findViewById(R.id.twitch_br_ligar).getVisibility());
-        assertEquals(a.getString(R.string.live_fila_aqui),((TextView)a.findViewById(R.id.live_estado)).getText().toString());
-        assertEquals(View.VISIBLE,a.findViewById(R.id.live_estado).getVisibility());
-        // os mods de ligar e desligar, em linha curta: sem foto e sem descrição
-        LinearLayout curtos=a.findViewById(R.id.inicio_mods_lista);
-        assertTrue(curtos.getChildCount()>0);
-        for(int i=0;i<curtos.getChildCount();i++){
-            View linha=curtos.getChildAt(i);
-            assertEquals(View.GONE,linha.findViewById(R.id.mod_foto).getVisibility());
-            assertEquals(View.GONE,linha.findViewById(R.id.mod_description).getVisibility());
-            assertEquals(View.VISIBLE,linha.findViewById(R.id.mod_switch).getVisibility());
-            assertTrue(linha.findViewById(R.id.mod_switch).getMinimumHeight()>=48*c.getResources().getDisplayMetrics().density-1);
+        View inicio=a.findViewById(R.id.painel_inicio), conta=a.findViewById(R.id.secao_conta);
+        for(int id:new int[]{R.id.conta_entrar,R.id.bloco_twitch,R.id.chave_br_status}){
+            assertNull(inicio.findViewById(id));
+            assertNotNull(conta.findViewById(id));
         }
-        // a chave do Início vale para a aba Mods
-        android.widget.CompoundButton chave=curtos.getChildAt(0).findViewById(R.id.mod_switch);
-        String nome=((TextView)curtos.getChildAt(0).findViewById(R.id.mod_name)).getText().toString();
-        boolean antes=chave.isChecked();
-        chave.setChecked(!antes);
-        a.findViewById(R.id.nav_mods).performClick();
+        assertEquals("falta entrar",((TextView)a.findViewById(R.id.inicio_conta_sub)).getText().toString());
+        // desligar um mod na tela Mods muda o número da primeira tela
+        String antes=((TextView)a.findViewById(R.id.inicio_mods_sub)).getText().toString();
+        a.findViewById(R.id.inicio_mods).performClick();
         LinearLayout lista=a.findViewById(R.id.mods_list);
-        boolean achou=false;
-        for(int i=0;i<lista.getChildCount();i++){
-            View linha=lista.getChildAt(i);
-            if(!nome.equals(((TextView)linha.findViewById(R.id.mod_name)).getText().toString())) continue;
-            achou=true;
-            assertEquals(!antes,((android.widget.CompoundButton)linha.findViewById(R.id.mod_switch)).isChecked());
-            ((android.widget.CompoundButton)linha.findViewById(R.id.mod_switch)).setChecked(antes);
+        assertTrue(lista.getChildCount()>0);
+        android.widget.CompoundButton chave=null;
+        for(int i=0;i<lista.getChildCount()&&chave==null;i++){
+            android.widget.CompoundButton x=lista.getChildAt(i).findViewById(R.id.mod_switch);
+            if(x!=null&&x.getVisibility()==View.VISIBLE&&x.isChecked()) chave=x;
         }
-        assertTrue(achou);
-        // tocar na linha curta abre os detalhes, como na aba Mods
-        a.findViewById(R.id.nav_inicio).performClick();
-        curtos=a.findViewById(R.id.inicio_mods_lista);
-        assertEquals(antes,((android.widget.CompoundButton)curtos.getChildAt(0).findViewById(R.id.mod_switch)).isChecked());
-        curtos.getChildAt(0).performClick();
-        assertNotNull(a.ultimaFolha);
-        assertTrue(a.ultimaFolha.isShowing());
-        a.ultimaFolha.dismiss();
-        // na aba Conta é o mesmo bloco (uma view só), e lá o Conectar é o da conta do CRICRI BR
-        View entrar=a.findViewById(R.id.conta_entrar);
-        a.findViewById(R.id.nav_conta).performClick();
-        assertSame(entrar,a.findViewById(R.id.secao_conta).findViewById(R.id.conta_entrar));
-        assertNull(inicio.findViewById(R.id.conta_entrar));
-        assertNotNull(a.findViewById(R.id.secao_conta).findViewById(R.id.bloco_twitch));
-        assertEquals(View.GONE,a.findViewById(R.id.twitch_br_conectar).getVisibility());
+        assertNotNull(chave);
+        chave.setChecked(false);
+        a.getOnBackPressedDispatcher().onBackPressed();
+        assertNotEquals(antes,((TextView)a.findViewById(R.id.inicio_mods_sub)).getText().toString());
+        a.findViewById(R.id.inicio_conta).performClick();
+        assertEquals(View.VISIBLE,conta.getVisibility());
+        assertEquals(View.VISIBLE,a.findViewById(R.id.conta_entrar).getVisibility());
         // (21/12, folha 01) o CRICRI BR liga sozinho: o botão só existe com um link do site esperando; o outro jeito é um link
         assertEquals(View.GONE,a.findViewById(R.id.chave_br_botao).getVisibility());
         assertEquals(View.VISIBLE,a.findViewById(R.id.chave_br_colar_link).getVisibility());
-        assertEquals("no cartão, a linha da conta vira o título",View.GONE,a.findViewById(R.id.conta_linha).getVisibility());
-        a.getOnBackPressedDispatcher().onBackPressed();
-        assertEquals(View.VISIBLE,a.findViewById(R.id.conta_linha).getVisibility());
-        assertSame(entrar,inicio.findViewById(R.id.conta_entrar));
-        assertEquals(View.VISIBLE,a.findViewById(R.id.twitch_br_conectar).getVisibility());
     }
     @Test public void semJogoOInicioSoPedeParaInstalar() {
         SelectorActivity a=Robolectric.buildActivity(SelectorActivity.class).setup().get();
-        assertEquals(View.GONE,a.findViewById(R.id.inicio_essencial).getVisibility());
+        assertEquals("INSTALAR O AMONG US",((TextView)a.findViewById(R.id.inicio_jogar_outra)).getText().toString());
         assertEquals(View.VISIBLE,a.findViewById(R.id.install_game_button).getVisibility());
     }
     @Test public void contaEstaAUmToqueMesmoSemJogo() {

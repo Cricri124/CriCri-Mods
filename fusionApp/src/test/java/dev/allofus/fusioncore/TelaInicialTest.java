@@ -1,0 +1,762 @@
+package dev.allofus.fusioncore;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.net.ConnectivityManager;
+import android.text.Layout;
+import android.util.Base64;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.json.JSONObject;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowActivity;
+import org.robolectric.shadows.ShadowConnectivityManager;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowPackageManager;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import dev.allofus.fusioncore.inicio.EstadoDoInicio.Situacao;
+import dev.allofus.fusioncore.tools.Atalho;
+import dev.allofus.fusioncore.tools.CentralDeAvisos;
+import dev.allofus.fusioncore.tools.CentralDeAvisosTest;
+import dev.allofus.fusioncore.tools.Conta;
+import dev.allofus.fusioncore.tools.ContaVisualDeTeste;
+import dev.allofus.fusioncore.tools.FilaDeTeste;
+import dev.allofus.fusioncore.tools.Guia;
+import dev.allofus.fusioncore.tools.ModsManager;
+
+/**
+ * (22/12, folha 1 aprovada pelo CriCri) A primeira tela nova: cada situação, cada toque, celular pequeno, letra a 150%, deitado, claro e
+ * escuro, leitor de tela. As fotos vão para build/telas/inicio-CANAL; as "igual-*" têm o tamanho do desenho aprovado (360 dp de largura,
+ * 3 pontos por dp, sem as barras do Android: 77 px em cima e 54 embaixo), para a folha lado a lado.
+ *
+ * O ícone do Among Us não mora aqui: no celular ele vem do jogo instalado. Nos testes é um quadrado de cor; com CRICRI_ICONE_DO_JOGO
+ * apontando para um PNG de fora do projeto, as fotos usam esse PNG.
+ */
+@RunWith(AndroidJUnit4.class)
+@Config(sdk = 35, qualifiers = "w360dp-h756dp-port-xxhdpi",
+        shadows = {FilaDeTeste.SemRede.class, ContaVisualDeTeste.TwitchSemRede.class, CentralDeAvisosTest.ServidorDeTeste.class})
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class TelaInicialTest {
+    private static final String JOGO = "com.innersloth.spacemafia";
+    private static final String DEITADO = "w800dp-h342dp-land-xxhdpi", PEQUENO = "w320dp-h568dp-port-xhdpi",
+            PEQUENO_DEITADO = "w568dp-h320dp-land-xhdpi";
+    private static final String ABERTA = "[{\"id\":\"7\",\"nick\":\"CriCri\",\"aoVivo\":true,\"filaAberta\":true,\"pausada\":false,\"naFila\":20,"
+            + "\"url\":\"https://www.youtube.com/watch?v=abc\"}]";
+    private static final String EM_PAUSA = "[{\"id\":\"7\",\"nick\":\"CriCri\",\"aoVivo\":true,\"filaAberta\":false,\"pausada\":true,\"naFila\":20}]";
+    private static final String ESTOU = "[{\"id\":\"7\",\"nick\":\"CriCri\",\"aoVivo\":true,\"filaAberta\":true,\"pausada\":false,\"naFila\":20,"
+            + "\"euNaFila\":true}]";
+    private static final File TELAS = new File("build/telas/inicio-" + BuildConfig.CANAL);
+
+    private Context ctx;
+
+    @Before
+    public void preparar() {
+        ctx = ApplicationProvider.getApplicationContext();
+        TELAS.mkdirs();
+        BoasVindasActivity.marcarAceito(ctx);
+        FilaDeTeste.semRede(ctx, true);
+        Atalho.marcarOferecido(ctx);
+        Guia.marcarVisto(ctx);
+        FilaDeTeste.limpar();
+        FolhaDoLogin.ultima = null;
+    }
+
+    @After
+    public void limpar() {
+        FilaDeTeste.semRede(ctx, false);
+        ContaVisualDeTeste.limpar();
+        FilaDeTeste.limpar();
+    }
+
+    // ------------------------------------------------------------------ as nove situações
+
+    @Test
+    public void primeiraVez() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.PRIMEIRA_VEZ, tela.inicio.estado().situacao);
+        assertEquals("FALTA 1 PASSO", texto(tela, R.id.inicio_titulo));
+        assertEquals("Entre com a sua conta do Google. Depois é só jogar.", texto(tela, R.id.inicio_texto));
+        assertEquals("ENTRAR COM O GOOGLE", texto(tela, R.id.inicio_jogar_outra));
+        assertEquals("Jogar sem conta", texto(tela, R.id.inicio_legenda));
+        assertEquals("JOGO: certo", rotulo(tela, R.id.inicio_luz_jogo));
+        assertEquals("CONTA: falta", rotulo(tela, R.id.inicio_luz_conta));
+        assertEquals("falta entrar", texto(tela, R.id.inicio_conta_sub));
+        conferir(tela, "igual-a1");
+        // o botão grande abre a folha do login de sempre
+        tela.findViewById(R.id.inicio_jogar).performClick();
+        esperar();
+        assertTrue(FolhaDoLogin.ultima != null && FolhaDoLogin.ultima.isShowing());
+    }
+
+    @Test
+    public void primeiraVez_semConta_jogaENaoECobrado() {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_legenda).performClick();
+        esperar();
+        assertTrue("o jogo abre (ou pede o arquivo que falta)", abriuOJogo(tela));
+        assertTrue(EntradaRapidaActivity.prefereConvidado(ctx));
+        assertEquals(Situacao.SEM_CONTA, tela.inicio.estado().situacao);
+        assertEquals("PODE JOGAR!", texto(tela, R.id.inicio_titulo));
+        assertEquals("JOGAR", texto(tela, R.id.inicio_jogar_letra));
+        assertEquals("Entrar com o Google", texto(tela, R.id.inicio_legenda));
+        conferir(tela, "sem-conta");
+    }
+
+    @Test
+    public void pronto() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        assertEquals(Situacao.PRONTO, tela.inicio.estado().situacao);
+        assertEquals("TUDO PRONTO!", texto(tela, R.id.inicio_titulo));
+        assertEquals("Oi, Teste 1. Toque em JOGAR.", texto(tela, R.id.inicio_texto));
+        assertEquals("7 ligados", texto(tela, R.id.inicio_mods_sub));
+        assertEquals("Teste 1", texto(tela, R.id.inicio_conta_sub));
+        assertEquals("Abre o Among Us com os mods", texto(tela, R.id.inicio_legenda));
+        assertEquals("2", texto(tela, R.id.inicio_avisos_numero));
+        assertEquals("o ícone é o do jogo instalado", View.VISIBLE, tela.findViewById(R.id.inicio_jogar_icone).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_selos).getVisibility());
+        conferir(tela, "igual-a2");
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_jogar).performClick();
+        esperar();
+        assertTrue(abriuOJogo(tela));
+    }
+
+    @Test
+    public void faltaAContaDoCricriBr() throws Exception {
+        instalarJogo();
+        entrou(3600);
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.FALTA_CONTA_BR, tela.inicio.estado().situacao);
+        assertEquals("falta ligar", texto(tela, R.id.inicio_conta_sub));
+        assertEquals("CONTA: falta", rotulo(tela, R.id.inicio_luz_conta));
+        assertEquals("sem a conta, não pergunta da fila", 0, FilaDeTeste.perguntas);
+        conferir(tela, "falta-conta-br");
+    }
+
+    @Test
+    public void loginVencido_oJogarEntraDeNovo() throws Exception {
+        instalarJogo();
+        entrou(3600);
+        Conta.esquecerPedidoDeLogin(ctx);
+        assertTrue(Conta.arquivo(ctx).delete());
+        ContaVisualDeTeste.guardar(ctx);
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.LOGIN_VENCIDO, tela.inicio.estado().situacao);
+        assertEquals("login venceu", texto(tela, R.id.inicio_conta_sub));
+        assertEquals("Entra com o Google e abre o Among Us", texto(tela, R.id.inicio_legenda));
+        conferir(tela, "login-vencido");
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_jogar).performClick();
+        esperar();
+        Intent aba = sombra(tela).getNextStartedActivity();
+        assertNotNull(aba);
+        assertEquals("a página do login, como antes", Intent.ACTION_VIEW, aba.getAction());
+    }
+
+    @Test
+    public void loginRecusado() throws Exception {
+        instalarJogo();
+        try (FileOutputStream f = new FileOutputStream(new File(ctx.getNoBackupFilesDir(), "cricri-conta.recusado"))) {
+            f.write(new JSONObject().put("nome", "Teste 1").put("motivo", "InvalidAuth").toString().getBytes(StandardCharsets.UTF_8));
+        }
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.LOGIN_RECUSADO, tela.inicio.estado().situacao);
+        assertEquals("O jogo não aceitou o login. Entre de novo com o Google.", texto(tela, R.id.inicio_texto));
+        conferir(tela, "login-recusado");
+    }
+
+    @Test
+    public void loginVencendo_avisaAntes() throws Exception {
+        instalarJogo();
+        entrou(7 * 60 + 30);
+        ContaVisualDeTeste.guardar(ctx);
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.PRONTO, tela.inicio.estado().situacao);
+        assertEquals("Oi, Teste 1. Seu login vence em 7 minutos.", texto(tela, R.id.inicio_texto));
+    }
+
+    @Test
+    public void semOJogo() {
+        SelectorActivity tela = abrir();
+        assertEquals(Situacao.SEM_JOGO, tela.inicio.estado().situacao);
+        assertEquals("FALTAM 2 PASSOS", texto(tela, R.id.inicio_titulo));
+        assertEquals("INSTALAR O AMONG US", texto(tela, R.id.inicio_jogar_outra));
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_op_atalho).getVisibility());
+        conferir(tela, "sem-jogo");
+        tela.findViewById(R.id.inicio_ajuda).performClick();
+        esperar();
+        assertTrue(tudoEscrito(ShadowDialog.getLatestDialog().getWindow().getDecorView()).contains("Primeiro, instale o Among Us"));
+        ShadowDialog.getLatestDialog().dismiss();
+        assertFalse("o passo a passo fica para quando tiver o jogo", Guia.aberto(tela));
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_jogar).performClick();
+        esperar();
+        Intent loja = sombra(tela).getNextStartedActivity();
+        assertNotNull(loja);
+        assertTrue(String.valueOf(loja.getData()), String.valueOf(loja.getData()).contains(JOGO));
+    }
+
+    @Test
+    public void filaAberta_entrar() throws Exception {
+        FilaDeTeste.lives = ABERTA;
+        FilaDeTeste.eu = "{\"filaVip\":{\"vip\":true}}";
+        SelectorActivity tela = abrirPronto();
+        assertEquals(Situacao.FILA_ABERTA, tela.inicio.estado().situacao);
+        assertEquals("A FILA ABRIU!", texto(tela, R.id.inicio_titulo));
+        assertEquals("20 pessoas esperando. Entre para jogar comigo.", texto(tela, R.id.inicio_texto));
+        assertEquals("AO VIVO", texto(tela, R.id.inicio_selo_live));
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_selo_vip).getVisibility());
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_luzes).getVisibility());
+        assertEquals("Jogar numa sala normal, sem a fila", texto(tela, R.id.inicio_legenda));
+        assertEquals("Assistir à live entra na lista", View.VISIBLE, tela.findViewById(R.id.inicio_op_assistir).getVisibility());
+        conferir(tela, "igual-a3");
+        tela.findViewById(R.id.inicio_acao).performClick();
+        esperar();
+        assertEquals(1, FilaDeTeste.entradas);
+        assertEquals("ENTRANDO…", texto(tela, R.id.inicio_acao_letra));
+        tela.findViewById(R.id.inicio_acao).performClick();
+        esperar();
+        assertEquals("dois toques, um pedido", 1, FilaDeTeste.entradas);
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_op_assistir).performClick();
+        assertTrue(String.valueOf(sombra(tela).getNextStartedActivity().getData()).startsWith("https://www.youtube.com/"));
+    }
+
+    @Test
+    public void filaAberta_quemNaoEVip_naoVeOSelo() throws Exception {
+        FilaDeTeste.lives = ABERTA.replace("CriCri", "Fulana").replace("\"naFila\":20", "\"naFila\":1");
+        SelectorActivity tela = abrirPronto();
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_selo_vip).getVisibility());
+        assertEquals("1 pessoa esperando. Entre para jogar com Fulana.", texto(tela, R.id.inicio_texto));
+        conferir(tela, "fila-sem-vip");
+    }
+
+    @Test
+    public void filaEmPausa_verSeAbriu() throws Exception {
+        FilaDeTeste.lives = EM_PAUSA;
+        SelectorActivity tela = abrirPronto();
+        assertEquals(Situacao.FILA_PAUSADA, tela.inicio.estado().situacao);
+        assertEquals("VER SE ABRIU", texto(tela, R.id.inicio_acao_letra));
+        conferir(tela, "fila-em-pausa");
+        tela.findViewById(R.id.inicio_acao).performClick();
+        esperar();
+        assertEquals("o toque sempre responde", "A fila ainda está em pausa.", org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        FilaDeTeste.lives = ABERTA;
+        tela.findViewById(R.id.inicio_acao).performClick();
+        esperar();
+        assertEquals(Situacao.FILA_ABERTA, tela.inicio.estado().situacao);
+        assertEquals("ver não é entrar", 0, FilaDeTeste.entradas);
+    }
+
+    @Test
+    public void jaNaFila() throws Exception {
+        FilaDeTeste.lives = ESTOU;
+        FilaDeTeste.eu = "{\"fila\":{\"posicao\":3},\"filaVip\":{\"vip\":false}}";
+        SelectorActivity tela = abrirPronto();
+        assertEquals(Situacao.NA_FILA, tela.inicio.estado().situacao);
+        assertEquals("Você é o 3º. Deixe o jogo aberto: na sua vez ele entra na sala sozinho.", texto(tela, R.id.inicio_texto));
+        assertEquals("não oferece entrar outra vez", View.GONE, tela.findViewById(R.id.inicio_acao).getVisibility());
+        assertEquals("Abre o jogo e espera a sua vez", texto(tela, R.id.inicio_legenda));
+        conferir(tela, "ja-na-fila");
+    }
+
+    @Test
+    public void semInternet_eVoltou() throws Exception {
+        semRede();
+        SelectorActivity tela = abrirPronto();
+        assertEquals(Situacao.SEM_INTERNET, tela.inicio.estado().situacao);
+        assertEquals("TENTAR DE NOVO", texto(tela, R.id.inicio_acao_letra));
+        assertEquals("sem rede, não pergunta", 0, FilaDeTeste.perguntas);
+        conferir(tela, "sem-internet");
+        tela.findViewById(R.id.inicio_acao).performClick();
+        assertEquals("Ainda sem internet.", org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        redeVolta();
+        assertEquals("a internet voltou: a tela muda sozinha", Situacao.PRONTO, tela.inicio.estado().situacao);
+    }
+
+    @Test
+    public void oServidorNaoRespondeu_umaLinhaPequena() throws Exception {
+        FilaDeTeste.status = 500;
+        SelectorActivity tela = abrirPronto();
+        assertEquals("continua pronto para jogar", Situacao.PRONTO, tela.inicio.estado().situacao);
+        assertEquals("Não deu para ver a fila da live. Toque para tentar de novo.", texto(tela, R.id.inicio_aviso_fila));
+        conferir(tela, "fila-sem-resposta");
+        FilaDeTeste.status = 200;
+        tela.findViewById(R.id.inicio_aviso_fila).performClick();
+        esperar();
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_aviso_fila).getVisibility());
+    }
+
+    // ------------------------------------------------------------------ MAIS OPÇÕES e os outros toques
+
+    @Test
+    public void maisOpcoes_abreFechaECadaLinhaFunciona() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        View mais = tela.findViewById(R.id.inicio_mais);
+        assertEquals("fechado", String.valueOf(androidx.core.view.ViewCompat.getStateDescription(mais)));
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_mais_lista).getVisibility());
+        mais.performClick();
+        esperar();
+        assertEquals("aberto", String.valueOf(androidx.core.view.ViewCompat.getStateDescription(mais)));
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_mais_lista).getVisibility());
+        ShadowLooper.idleMainLooper(3, TimeUnit.SECONDS);   // a barra de rolagem some sozinha
+        assertEquals("sem live no ar não há o que assistir", View.GONE, tela.findViewById(R.id.inicio_op_assistir).getVisibility());
+        conferir(tela, "igual-a4");
+
+        esquecerIntents(tela);
+        tela.findViewById(R.id.inicio_op_ajustes).performClick();
+        assertEquals(GameSettingsActivity.class.getName(), sombra(tela).getNextStartedActivity().getComponent().getClassName());
+
+        Dialog antes = ShadowDialog.getLatestDialog();
+        tela.findViewById(R.id.inicio_op_live).performClick();
+        esperar();
+        Dialog live = ShadowDialog.getLatestDialog();
+        assertTrue(live != antes && live.isShowing());
+        String guia = tudoEscrito(live.getWindow().getDecorView());
+        assertTrue(guia, guia.contains("Agora: nenhuma fila aberta."));
+        assertFalse("a live é no YouTube", guia.toLowerCase().contains("twitch"));
+        foto(live.getWindow().getDecorView(), "como-jogar-na-live");
+        live.dismiss();
+
+        tela.findViewById(R.id.inicio_op_sobre).performClick();
+        esperar();
+        Dialog sobre = ShadowDialog.getLatestDialog();
+        assertTrue(sobre != live && sobre.isShowing());
+        String s = tudoEscrito(sobre.getWindow().getDecorView());
+        assertTrue(s, s.contains("Innersloth"));
+        assertTrue(s, s.contains("Política de privacidade") && s.contains("Licenças"));
+        foto(sobre.getWindow().getDecorView(), "sobre-o-app");
+        sobre.findViewById(R.id.sobre_politica).performClick();
+        esperar();
+        Dialog politica = ShadowDialog.getLatestDialog();
+        assertTrue(politica != sobre && politica.isShowing());
+        politica.dismiss();
+        sobre.findViewById(R.id.sobre_licencas).performClick();
+        esperar();
+        assertTrue(tudoEscrito(ShadowDialog.getLatestDialog().getWindow().getDecorView()).contains("Barlow"));
+
+        mais.performClick();
+        esperar();
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_mais_lista).getVisibility());
+    }
+
+    @Test
+    public void modsEConta_abremAsTelasDeHoje_eOVoltarVolta() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        assertEquals("a primeira tela não tem as abas", View.GONE, tela.findViewById(R.id.navegacao).getVisibility());
+        for (int[] par : new int[][] { { R.id.inicio_mods, R.id.painel_mods }, { R.id.inicio_conta, R.id.secao_conta } }) {
+            tela.findViewById(par[0]).performClick();
+            esperar();
+            assertEquals(View.GONE, tela.findViewById(R.id.painel_inicio).getVisibility());
+            for (int id : new int[] { par[1], R.id.cabecalho, R.id.navegacao, R.id.barra_jogar }) assertEquals(View.VISIBLE, tela.findViewById(id).getVisibility());
+            foto(tela.getWindow().getDecorView(), par[0] == R.id.inicio_mods ? "mods-de-hoje" : "conta-de-hoje");
+            tela.getOnBackPressedDispatcher().onBackPressed();
+            esperar();
+            assertFalse(tela.isFinishing());
+            assertEquals(View.VISIBLE, tela.findViewById(R.id.painel_inicio).getVisibility());
+            assertEquals(View.GONE, tela.findViewById(R.id.barra_jogar).getVisibility());
+        }
+    }
+
+    @Test
+    public void aAjudaSaoTresPassosNaTelaNova() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        tela.findViewById(R.id.inicio_ajuda).performClick();
+        for (int i = 1; i <= 3; i++) {
+            ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+            assertTrue(Guia.aberto(tela));
+            ViewGroup guia = tela.getWindow().getDecorView().findViewWithTag("cricri_guia");
+            foto(tela.getWindow().getDecorView(), "ajuda-" + i);
+            assertFalse(tudoEscrito(guia).toLowerCase().contains("twitch"));
+            nadaCortado(guia, "ajuda-" + i);
+            ((ViewGroup) ((ViewGroup) guia.getChildAt(0)).getChildAt(3)).getChildAt(1).performClick();
+        }
+        esperar();
+        assertFalse(Guia.aberto(tela));
+    }
+
+    /** Deitado não sobra lugar embaixo nem em cima: o painel vai para o lado e não cobre o que mostra. */
+    @Test @Config(qualifiers = DEITADO)
+    public void aAjudaDeitada_naoCobreOQueMostra() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        tela.findViewById(R.id.inicio_ajuda).performClick();
+        int[] alvos = { R.id.inicio_jogar, R.id.inicio_conta, R.id.inicio_janela };
+        for (int i = 0; i < alvos.length; i++) {
+            ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+            View painel = ((ViewGroup) tela.getWindow().getDecorView().findViewWithTag("cricri_guia")).getChildAt(0);
+            foto(tela.getWindow().getDecorView(), "ajuda-deitada-" + (i + 1));
+            Rect a = new Rect(), b = new Rect();
+            assertTrue(painel.getGlobalVisibleRect(a) && tela.findViewById(alvos[i]).getGlobalVisibleRect(b));
+            assertEquals("o painel inteiro na tela", painel.getHeight(), a.height());
+            assertFalse("passo " + (i + 1) + ": " + a + " cobre " + b, Rect.intersects(a, b));
+            nadaCortado(painel, "ajuda-deitada-" + (i + 1));
+            ((ViewGroup) ((ViewGroup) painel).getChildAt(3)).getChildAt(1).performClick();
+        }
+    }
+
+    // ------------------------------------------------------------------ outros celulares
+
+    @Test @Config(qualifiers = DEITADO)
+    public void deitado() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        conferir(tela, "igual-deitado");
+        // tudo na tela, sem rolar
+        ScrollView rolagem = tela.findViewById(R.id.inicio_rolagem);
+        assertTrue("sobra embaixo", rolagem.getChildAt(0).getHeight() <= rolagem.getHeight());
+        assertInteiro(tela, R.id.inicio_jogar);
+        assertInteiro(tela, R.id.inicio_mais);
+    }
+
+    @Test @Config(qualifiers = DEITADO)
+    public void deitado_primeiraVezEFila() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        assertInteiro(tela, R.id.inicio_jogar);
+        assertInteiro(tela, R.id.inicio_legenda);
+        conferir(tela, "deitado-primeira-vez");
+        FilaDeTeste.lives = ABERTA;
+        tela = abrirPronto();
+        assertInteiro(tela, R.id.inicio_acao);
+        assertInteiro(tela, R.id.inicio_jogar);
+        conferir(tela, "deitado-fila");
+    }
+
+    @Test @Config(qualifiers = PEQUENO)
+    public void celularPequeno_todasAsSituacoes() throws Exception { todas("320"); }
+
+    @Test @Config(qualifiers = PEQUENO)
+    public void celularPequeno_letra150() throws Exception {
+        RuntimeEnvironment.setFontScale(1.5f);
+        todas("320-letra150");
+    }
+
+    @Test
+    public void celularComum_letra150() throws Exception {
+        RuntimeEnvironment.setFontScale(1.5f);
+        todas("360-letra150");
+    }
+
+    @Test @Config(qualifiers = PEQUENO_DEITADO)
+    public void celularPequenoDeitado_letra150() throws Exception {
+        RuntimeEnvironment.setFontScale(1.5f);
+        todas("320-deitado-letra150");
+    }
+
+    @Test @Config(qualifiers = "w800dp-h1280dp-port-mdpi")
+    public void tablet_naoEstica() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        conferir(tela, "tablet");
+        assertTrue(tela.findViewById(R.id.inicio_jogar).getWidth() <= 480);
+        assertTrue(tela.findViewById(R.id.inicio_janela).getWidth() <= 480);
+    }
+
+    /** O desenho é um só: claro e escuro do Android dão a mesma tela, legível nos dois. */
+    @Test
+    public void claroEEscuro_aMesmaTela() throws Exception {
+        RuntimeEnvironment.setQualifiers("+notnight");
+        Bitmap claro = desenhar(abrirPronto().getWindow().getDecorView());
+        RuntimeEnvironment.setQualifiers("+night");
+        Bitmap escuro = desenhar(abrirPronto().getWindow().getDecorView());
+        assertTrue(claro.sameAs(escuro));
+    }
+
+    /** Virar o celular não fecha o que estava aberto nem perde o que a tela dizia, e os botões continuam ligados. */
+    @Test
+    public void virarOCelular() throws Exception {
+        instalarJogo();
+        entrou(3600);
+        ContaVisualDeTeste.guardar(ctx);
+        seteMods();
+        FilaDeTeste.lives = ABERTA;
+        ActivityController<SelectorActivity> c = Robolectric.buildActivity(SelectorActivity.class).setup();
+        esperar();
+        SelectorActivity tela = c.get();
+        tela.findViewById(R.id.inicio_mais).performClick();
+        esperar();
+        RuntimeEnvironment.setQualifiers(DEITADO);
+        Configuration nova = new Configuration(RuntimeEnvironment.getApplication().getResources().getConfiguration());
+        c.configurationChange(nova);
+        esperar();
+        medir(tela);
+        assertEquals("a mesma tela, sem abrir de novo", tela, c.get());
+        assertEquals(Configuration.ORIENTATION_LANDSCAPE, tela.getResources().getConfiguration().orientation);
+        assertEquals("deitado não tem o pé", null, tela.findViewById(R.id.inicio_pe));
+        assertTrue(tela.inicio.maisAberto());
+        assertEquals("A FILA ABRIU!", texto(tela, R.id.inicio_titulo));
+        tela.findViewById(R.id.inicio_acao).performClick();
+        esperar();
+        assertEquals(1, FilaDeTeste.entradas);
+        medir(tela);
+        foto(tela.getWindow().getDecorView(), "virou");
+
+        // com a ajuda aberta no passo 2: ela continua no passo 2, em cima do CONTA novo
+        tela.findViewById(R.id.inicio_ajuda).performClick();
+        esperar();
+        ViewGroup guia = tela.getWindow().getDecorView().findViewWithTag("cricri_guia");
+        ((ViewGroup) ((ViewGroup) guia.getChildAt(0)).getChildAt(3)).getChildAt(1).performClick();
+        esperar();
+        RuntimeEnvironment.setQualifiers("w360dp-h756dp-port-xxhdpi");
+        c.configurationChange(new Configuration(RuntimeEnvironment.getApplication().getResources().getConfiguration()));
+        esperar();
+        medir(tela);
+        esperar();
+        ViewGroup outra = tela.getWindow().getDecorView().findViewWithTag("cricri_guia");
+        assertTrue("a de antes apontava para a tela que saiu", outra != null && outra != guia);
+        assertTrue(tudoEscrito(outra).contains("2 de 3"));
+        medir(tela);
+        foto(tela.getWindow().getDecorView(), "virou-com-a-ajuda");
+    }
+
+    // ------------------------------------------------------------------ o que vale para todas
+
+    /** Abre cada situação no tamanho atual, com MAIS OPÇÕES fechado e aberto, e confere uma por uma. */
+    private void todas(String tamanho) throws Exception {
+        Map<String, Runnable> casos = new LinkedHashMap<>();
+        casos.put("sem-jogo", () -> { });
+        casos.put("primeira-vez", this::instalarJogo);
+        casos.put("falta-conta-br", () -> entrou(3600));
+        casos.put("pronto", () -> { ContaVisualDeTeste.guardar(ctx); seteMods(); });
+        casos.put("fila", () -> { FilaDeTeste.lives = ABERTA; FilaDeTeste.eu = "{\"filaVip\":{\"vip\":true}}"; });
+        casos.put("na-fila", () -> { FilaDeTeste.lives = ESTOU; FilaDeTeste.eu = "{\"fila\":{\"posicao\":3}}"; });
+        casos.put("pausa", () -> { FilaDeTeste.lives = EM_PAUSA; FilaDeTeste.eu = "{}"; });
+        casos.put("sem-resposta", () -> FilaDeTeste.status = 500);
+        casos.put("sem-internet", () -> semRede());
+        for (Map.Entry<String, Runnable> caso : casos.entrySet()) {
+            caso.getValue().run();
+            SelectorActivity tela = abrir();
+            conferir(tela, tamanho + "-" + caso.getKey());
+            if (tela.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) assertInteiro(tela, R.id.inicio_jogar);
+            tela.findViewById(R.id.inicio_mais).performClick();
+            esperar();
+            conferir(tela, caso.getKey().equals("fila") ? tamanho + "-" + caso.getKey() + "-mais" : null);
+            tela.finish();
+        }
+    }
+
+    /** Foto (se tiver nome) e as regras de toda tela: nada cortado, dedo de 48 dp, rótulo em cada botão, sem Twitch nem preço. */
+    private void conferir(SelectorActivity tela, String nome) {
+        View raiz = tela.findViewById(R.id.painel_inicio);
+        if (nome != null) foto(tela.getWindow().getDecorView(), nome);
+        String onde = nome == null ? "aberto" : nome;
+        nadaCortado(raiz, onde);
+        toques(raiz, onde);
+        String tudo = tudoEscrito(raiz).toLowerCase();
+        for (String nao : new String[] { "twitch", "r$", "pix", "comprar", "assinar", "livepix" }) assertFalse(onde + ": " + nao, tudo.contains(nao));
+        assertFalse("o selo de VIP só para quem é", tudo.contains("vip") && !FilaDeTeste.eu.contains("\"vip\":true"));
+    }
+
+    private static void toques(View v, String onde) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v.isClickable()) {
+            float dp = v.getResources().getDisplayMetrics().density;
+            String nome = onde + ", " + v.getResources().getResourceEntryName(v.getId());
+            assertTrue(nome + ": menor que o dedo, " + v.getWidth() / dp + " x " + v.getHeight() / dp, v.getWidth() >= 48 * dp - 1 && v.getHeight() >= 48 * dp - 1);
+            CharSequence rotulo = v.getContentDescription() != null ? v.getContentDescription() : v instanceof TextView ? ((TextView) v).getText() : null;
+            assertTrue(nome + ": o leitor de tela não teria o que dizer", rotulo != null && rotulo.length() > 0);
+            AccessibilityNodeInfo info = v.createAccessibilityNodeInfo();
+            assertTrue(nome + ": " + info.getClassName(), info.isClickable());
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) toques(((ViewGroup) v).getChildAt(i), onde);
+    }
+
+    private static void nadaCortado(View v, String onde) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView && ((TextView) v).length() > 0 && ((TextView) v).getLayout() != null) {
+            TextView t = (TextView) v;
+            Layout l = t.getLayout();
+            String nome = onde + ", \"" + t.getText() + "\"";
+            int largura = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
+            int altura = t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom();
+            // a letra do menu tira a sobra da fonte em cima e embaixo da linha: o que não pode é cortar a letra
+            float sobra = t instanceof dev.allofus.fusioncore.inicio.LetraDoMenu ? t.getTextSize() * 0.2f : 0;
+            assertTrue(nome + ": corta na altura, " + l.getHeight() + " em " + altura, l.getHeight() - sobra <= altura + 2);
+            for (int i = 0; i < l.getLineCount(); i++) {
+                assertEquals(nome + ": com ...", 0, l.getEllipsisCount(i));
+                assertTrue(nome + ": corta na largura", l.getLineMax(i) <= largura + 1);
+                if (i > 0) assertTrue(nome + ": palavra partida", Character.isWhitespace(t.getText().charAt(l.getLineStart(i) - 1)));
+            }
+            View pai = (View) t.getParent();
+            // o número do sino fica por cima da quina, como no desenho
+            assertTrue(nome + ": sai do quadro", t.getId() == R.id.inicio_avisos_numero || t.getLeft() >= -1 && t.getRight() <= pai.getWidth() + 1 && t.getBottom() <= pai.getHeight() + 1);
+        }
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) nadaCortado(((ViewGroup) v).getChildAt(i), onde);
+    }
+
+    private static void assertInteiro(Activity tela, int id) {
+        View v = tela.findViewById(id);
+        Rect r = new Rect();
+        String nome = v.getResources().getResourceEntryName(id);
+        assertTrue(nome + " fora da tela", v.getGlobalVisibleRect(r));
+        assertEquals(nome + " cortado", v.getHeight(), r.height());
+    }
+
+    private static String tudoEscrito(View v) {
+        if (v.getVisibility() != View.VISIBLE) return "";
+        StringBuilder s = new StringBuilder();
+        if (v instanceof TextView) s.append(((TextView) v).getText()).append('\n');
+        if (v.getContentDescription() != null) s.append(v.getContentDescription()).append('\n');
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) s.append(tudoEscrito(((ViewGroup) v).getChildAt(i)));
+        return s.toString();
+    }
+
+    // ------------------------------------------------------------------ ajuda
+
+    private SelectorActivity abrir() {
+        SelectorActivity a = Robolectric.buildActivity(SelectorActivity.class).setup().get();
+        esperar();
+        return a;
+    }
+
+    private SelectorActivity abrirPronto() throws Exception {
+        instalarJogo();
+        entrou(3600);
+        ContaVisualDeTeste.guardar(ctx);
+        seteMods();
+        return abrir();
+    }
+
+    /** Os mesmos 7 mods do desenho, e 2 avisos por ler. */
+    private void seteMods() {
+        java.util.List<ModsManager.Mod> todos = ModsManager.catalog(ctx);
+        int ligados = 0;
+        for (ModsManager.Mod mod : todos) if (mod.hidden && mod.listed) ligados++;
+        for (ModsManager.Mod mod : todos) {
+            if (mod.hidden) continue;
+            ModsManager.setEnabled(ctx, mod, ligados < 7);
+            if (ligados < 7) ligados++;
+        }
+        CentralDeAvisos.esquecer(ctx);
+        CentralDeAvisos.marcarLida(ctx, 41);
+    }
+
+    private void entrou(long segundos) {
+        try {
+            JSONObject corpo = new JSONObject().put("iss", "https://accounts.google.com").put("aud", Conta.CLIENTE_GOOGLE)
+                    .put("sub", "123").put("name", "Teste 1").put("exp", System.currentTimeMillis() / 1000 + segundos);
+            int f = Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP;
+            String token = "eyJhbGciOiJSUzI1NiJ9." + Base64.encodeToString(corpo.toString().getBytes(StandardCharsets.UTF_8), f) + ".assinaturafalsa";
+            Conta.salvar(ctx, Conta.extrair("https://accounts.innersloth.com/?store=google&token=" + token));
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private void instalarJogo() {
+        PackageInfo pi = new PackageInfo();
+        pi.packageName = JOGO;
+        pi.versionName = "2026.11.3";
+        pi.applicationInfo = new ApplicationInfo();
+        pi.applicationInfo.packageName = JOGO;
+        pi.applicationInfo.sourceDir = "/nao/existe.apk";
+        ShadowPackageManager pm = Shadow.extract(ctx.getPackageManager());
+        pm.installPackage(pi);
+        String png = System.getenv("CRICRI_ICONE_DO_JOGO");
+        Bitmap b = png == null ? null : BitmapFactory.decodeFile(png);
+        Drawable icone = b == null ? new ColorDrawable(0xFFFFDD2A) : new BitmapDrawable(ctx.getResources(), b);
+        pm.setApplicationIcon(JOGO, icone);
+    }
+
+    private void semRede() {
+        ((ShadowConnectivityManager) Shadow.extract(ctx.getSystemService(ConnectivityManager.class))).setDefaultNetworkActive(false);
+    }
+
+    // Shadow.extract, não Shadows.shadowOf: o segundo pede classes que o SDK 37 já não tem
+    private static ShadowActivity sombra(Activity tela) { return Shadow.extract(tela); }
+
+    private void redeVolta() {
+        ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
+        ShadowConnectivityManager s = Shadow.extract(cm);
+        s.setDefaultNetworkActive(true);
+        for (ConnectivityManager.NetworkCallback c : s.getNetworkCallbacks()) c.onAvailable(cm.getActiveNetwork());
+        esperar();
+    }
+
+    private static void esquecerIntents(Activity tela) {
+        while (sombra(tela).getNextStartedActivity() != null) { /* o que abriu antes */ }
+    }
+
+    /** O JOGAR chegou na abertura do jogo; sem os metadados do FusionCore (como nos testes), ele pede o arquivo numa janela. */
+    private static boolean abriuOJogo(Activity tela) {
+        Intent i = sombra(tela).getNextStartedActivity();
+        Dialog d = ShadowDialog.getLatestDialog();
+        return (i != null && i.getComponent() != null && BootstrapActivity.class.getName().equals(i.getComponent().getClassName()))
+                || (d != null && d.isShowing() && d != FolhaDoLogin.ultima);
+    }
+
+    private static String texto(Activity a, int id) { return ((TextView) a.findViewById(id)).getText().toString(); }
+
+    private static String rotulo(Activity a, int id) { return String.valueOf(a.findViewById(id).getContentDescription()); }
+
+    private static void esperar() {
+        for (int i = 0; i < 3; i++) ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
+    }
+
+    /** O Robolectric troca a configuração, mas não o tamanho da janela, como o Android faz ao virar. */
+    private static void medir(Activity tela) {
+        View raiz = tela.getWindow().getDecorView();
+        android.util.DisplayMetrics m = tela.getResources().getDisplayMetrics();
+        raiz.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY));
+        raiz.layout(0, 0, raiz.getMeasuredWidth(), raiz.getMeasuredHeight());
+    }
+
+    private static Bitmap desenhar(View raiz) {
+        Bitmap b = Bitmap.createBitmap(raiz.getWidth(), raiz.getHeight(), Bitmap.Config.ARGB_8888);
+        raiz.draw(new Canvas(b));
+        return b;
+    }
+
+    private static void foto(View raiz, String nome) {
+        if (nome == null) return;
+        try (FileOutputStream out = new FileOutputStream(new File(TELAS, nome + ".png"))) {
+            desenhar(raiz).compress(Bitmap.CompressFormat.PNG, 100, out);
+        } catch (Exception e) {
+            throw new AssertionError("foto " + nome, e);
+        }
+    }
+}

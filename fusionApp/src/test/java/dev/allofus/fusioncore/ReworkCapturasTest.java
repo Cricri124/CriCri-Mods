@@ -84,7 +84,7 @@ public class ReworkCapturasTest {
             foto(dialogo.getWindow().getDecorView(), "dialogo-login-" + tamanho);
             legivel(dialogo.getWindow().getDecorView());
             dialogo.dismiss();
-            a.findViewById(R.id.live_guia_link).performClick();
+            a.findViewById(R.id.inicio_op_live).performClick();
             esperar();
             dialogo = ShadowDialog.getLatestDialog();
             foto(dialogo.getWindow().getDecorView(), "dialogo-live-" + tamanho);
@@ -142,10 +142,10 @@ public class ReworkCapturasTest {
         }
     }
 
-    /** O tutorial "Como jogar comigo": cada passo com a janela sobre o bloco de verdade e o painel inteiro na tela, sem cobrir o bloco. */
+    /** O tutorial (o "?" da primeira tela): cada passo com a janela sobre o bloco de verdade e o painel inteiro na tela, sem cobrir o bloco. */
     private static void tutorial(SelectorActivity a, String tamanho) throws Exception {
-        a.findViewById(R.id.tutorial_link).performClick();
-        int[] alvos = {R.id.bloco_conta, R.id.bloco_twitch, R.id.bloco_fila};
+        a.findViewById(R.id.inicio_ajuda).performClick();
+        int[] alvos = {R.id.inicio_jogar, R.id.inicio_conta, R.id.inicio_janela};
         for (int i = 0; i < alvos.length; i++) {
             ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
             assertTrue(Guia.aberto(a));
@@ -156,6 +156,8 @@ public class ReworkCapturasTest {
             View painel = guia.getChildAt(0);
             assertTrue("painel do tutorial sai da tela", painel.getTop() >= 0 && painel.getBottom() <= guia.getHeight());
             View alvo = a.findViewById(alvos[i]);
+            // janela alta demais (celular pequeno com letra grande): a ajuda aponta para o título dela
+            if (i == 2 && alvo.getHeight() > a.findViewById(R.id.painel_inicio).getHeight() * 0.45f) alvo = a.findViewById(R.id.inicio_titulo);
             int[] doAlvo = new int[2], doPainel = new int[2];
             alvo.getLocationOnScreen(doAlvo);
             painel.getLocationOnScreen(doPainel);
@@ -169,8 +171,6 @@ public class ReworkCapturasTest {
         }
         esperar();
         assertFalse(Guia.aberto(a));
-        ((ScrollView)a.findViewById(R.id.scroll)).scrollTo(0, 0);
-        esperar();
     }
 
     /** A tela "Ligando sua conta…" e o fim "Conta ligada", sem rede: as duas faces entram direto, como o ConectarBr as chama. */
@@ -201,6 +201,10 @@ public class ReworkCapturasTest {
 
     private static void pagina(SelectorActivity a, String nome) throws Exception {
         foto(a.getWindow().getDecorView(), nome);
+        if (a.findViewById(R.id.painel_inicio).getVisibility() == View.VISIBLE) {   // a primeira tela não tem barra: ver TelaInicialTest
+            foto(a.findViewById(R.id.inicio_conteudo), nome + "-conteudo");
+            return;
+        }
         ScrollView scroll = a.findViewById(R.id.scroll);
         foto(scroll.getChildAt(0), nome + "-conteudo");
         legivel(a.getWindow().getDecorView());
