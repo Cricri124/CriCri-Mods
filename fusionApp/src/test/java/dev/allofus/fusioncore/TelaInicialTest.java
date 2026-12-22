@@ -734,7 +734,8 @@ public class TelaInicialTest {
         int q0 = inicio.quadros();
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int passos = inicio.quadros() - q0;
-        assertTrue("3 s: " + passos + " passos", passos >= 40 && passos <= 3000 / TelaInicial.QUADRO_MS + 2);
+        // (15h20) 5 passos por segundo, 15 só no segundo da cadente (aos 2 s): uns 25 em 3 s, nunca mais de 30 por segundo
+        assertTrue("3 s: " + passos + " passos", passos >= 12 && passos <= 3000 / TelaInicial.RAPIDO_MS + 2);
         assertFalse("as estrelas andaram", antes.sameAs(desenhar(vidro)));
         c.pause();
         int parado = inicio.quadros();
@@ -752,7 +753,7 @@ public class TelaInicialTest {
         medir(c.get());
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int depois = inicio.quadros() - antesDeVirar;
-        assertTrue("virou: " + depois + " passos em 3 s", depois >= 40 && depois <= 3000 / TelaInicial.QUADRO_MS + 3);
+        assertTrue("virou: " + depois + " passos em 3 s", depois >= 12 && depois <= 3000 / TelaInicial.RAPIDO_MS + 3);
     }
 
     /** Bateria em economia ou animações desligadas no Android: o desenho parado da folha 1, sem passos; acabou a economia, anda de novo. */
@@ -784,7 +785,7 @@ public class TelaInicialTest {
         }
     }
 
-    /** A primeira estrela cadente cai aos 2 s, depois a cada 5 a 8 s; o brilho do JOGAR passa a cada 6 s (tudo pronto); nunca os dois
+    /** A primeira estrela cadente cai aos 2 s, depois a cada 5 a 8 s; o brilho do JOGAR passa a cada 8 s (tudo pronto); nunca os dois
      *  ao mesmo tempo. */
     @Test
     public void ceuVivo_estrelaCadenteEBrilho_umaCoisaDeCadaVez() throws Exception {
@@ -803,7 +804,7 @@ public class TelaInicialTest {
             brilhava = brilho;
             caia = cadente;
         }
-        assertTrue("o JOGAR brilhou umas 4 vezes em 30 s: " + brilhos, brilhos >= 3 && brilhos <= 5);
+        assertTrue("o JOGAR brilhou a cada 8 s, umas 3 vezes em 30 s: " + brilhos, brilhos >= 3 && brilhos <= 4);
         assertTrue("a primeira cadente perto dos 2 s depois de abrir: " + primeira, primeira >= 1000 && primeira <= 4000);
         assertTrue("de 5 a 8 s uma cadente: " + cadentes + " em 30 s", cadentes >= 3 && cadentes <= 6);
     }

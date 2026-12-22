@@ -281,7 +281,8 @@ public final class DesenhoDoMenu {
         /** As 3 distâncias (longe, meio, perto): quantas estrelas, raio em dp, velocidade em dp por segundo e a luz (0 a 255). */
         private static final int[] QUANTAS = { 22, 13, 7 };
         private static final float[] RAIO = { .75f, 1.4f, 2.6f };
-        private static final float[] VELOCIDADE = { 3f, 7f, 14f };
+        // (15h20) 5 passos por segundo: as de perto andam 10 dp/s (2 dp por passo) para não pular
+        private static final float[] VELOCIDADE = { 2.5f, 5.5f, 10f };
         private static final int[] LUZ = { 115, 175, 215 };
         /** A estrela cadente: a primeira depois de abrir a tela, de quanto em quanto tempo (ms), quanto dura e o rastro (dp). */
         public static final int CADENTE_PRIMEIRA = 2000, CADENTE_MIN = 5000, CADENTE_MAX = 8000, CADENTE_DURA = 1000;

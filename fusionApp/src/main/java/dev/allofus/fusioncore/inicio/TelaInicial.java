@@ -43,12 +43,14 @@ public final class TelaInicial {
     private boolean deitado, maisAberto;
     private EstadoDoInicio estado;
 
-    /** (22/12, 40208) O céu vivo: no máximo 30 quadros por segundo; o brilho do JOGAR a cada 6 s; a bateria e as animações do Android
+    /** (22/12, 40208) O céu vivo: 5 quadros por segundo, 15 na estrela cadente e no brilho do JOGAR (a cada 8 s); a bateria e as animações do Android
      *  são olhadas a cada 1 s andando e a cada 2 s parado. */
-    public static final long QUADRO_MS = 33, BRILHO_A_CADA_MS = 6000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500;
+    public static final long QUADRO_MS = 200, RAPIDO_MS = 66, BRILHO_A_CADA_MS = 8000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000,
+            ESCONDIDA_MS = 500;
+    // (22/12 15h20, medido no Redmi) Cada quadro custa uns 12 ms de CPU somando as threads (o Vulkan do Android tem um custo fixo por
+    // quadro; o desenho em si é 0,7 ms e só o vidro é redesenhado). A 20 quadros por segundo o app ia a 19–31% de um núcleo. Agora: 5 por
+    // segundo com as estrelas andando devagar e piscando, e 15 por segundo só no segundo da estrela cadente e no brilho do JOGAR.
     private DesenhoDoMenu.Vidro vidro;
-    /** O último ícone do jogo instalado que a tela recebeu (para o boneco do céu voltar quando a tela é montada de novo). */
-    @Nullable private Drawable iconeDoJogo;
     private DesenhoDoMenu.Brilho brilho;
     /** Entre o onResume e o onPause. */
     private boolean aberta;
@@ -118,7 +120,6 @@ public final class TelaInicial {
         achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
         achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
         vidro = new DesenhoDoMenu.Vidro(tela);
-        vidro.boneco(iconeDoJogo);
         achar(R.id.inicio_vidro).setBackground(vidro);
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
             achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
@@ -183,11 +184,8 @@ public final class TelaInicial {
     /** @param iconeDoJogo o ícone do Among Us INSTALADO neste celular, lido do Android agora (não vem no app); null sem o jogo */
     public void pintar(EstadoDoInicio e, @Nullable Drawable iconeDoJogo) {
         estado = e;
-        // (22/12 14h25) o boneco do jogo instalado passa pelo céu (só com o ícone em camadas; sem ele, nada)
-        if (iconeDoJogo != this.iconeDoJogo) {
-            this.iconeDoJogo = iconeDoJogo;
-            if (vidro != null) vidro.boneco(iconeDoJogo);
-        }
+        // (22/12 15h20) o boneco do jogo pelo céu ficou de fora: na MIUI o ícone vem sem camadas (não aparecia) e, para ficar bonito,
+        // pedia 15 quadros por segundo o tempo todo (CPU acima de 10%). O Vidro.boneco continua pronto para outra versão.
         Resources r = tela.getResources();
         mostrar(R.id.inicio_selos, e.seloDaLive);
         this.<TextView>achar(R.id.inicio_selo_live).setText(e.aoVivo() ? R.string.inicio_ao_vivo : R.string.inicio_fila_aberta);
@@ -348,7 +346,15 @@ public final class TelaInicial {
         vidro.tempo(agora, !brilho.correndo());
         vidro.invalidateSelf();
         if (brilhava || brilho.correndo()) brilho.invalidateSelf();
-        raiz.postOnAnimationDelayed(passo, QUADRO_MS);
+        // devagar (5 por segundo) com as estrelas; rápido (15) só com a cadente ou o brilho passando, e o passo cai bem na hora deles
+        long espera;
+        if (vidro.cadenteNoAr() || brilho.correndo()) espera = RAPIDO_MS;
+        else {
+            long proximo = vidro.proximaCadente();
+            if (podeBrilhar()) proximo = Math.min(proximo, proximoBrilho);
+            espera = Math.max(RAPIDO_MS / 2, Math.min(QUADRO_MS, proximo - agora));
+        }
+        raiz.postOnAnimationDelayed(passo, espera);
     }
 
     /** O brilho do JOGAR só com tudo pronto para jogar: o botão grande é JOGAR, nada pede outro toque e o guia não está na tela. */
