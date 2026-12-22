@@ -9,7 +9,7 @@
     <!-- Com o da Play instalado junto, o que aparece fora do app também diz BETA: o "Compartilhar" do login, o atalho da tela inicial e o
          "Abrir com" dos links cricrimods:// (os dois apps atendem o mesmo link). -->
     <string name="conta_compartilhar_label">Entrar no CriCri Mods BETA</string>
-    <string name="login_passos_nota">Sem o ✓? Toque em ⋮ → Compartilhar → CriCri Mods BETA.</string>
+    <string name="login_folha_dica">Não viu o ✓? Toque em ⋮ → Compartilhar → CriCri Mods BETA.</string>
     <string name="entrada_label">Jogar com mods BETA</string>
     <string name="atalho_nome">Among Us BETA</string>
     <string name="atalho_nome_longo">Among Us (mod BETA)</string>

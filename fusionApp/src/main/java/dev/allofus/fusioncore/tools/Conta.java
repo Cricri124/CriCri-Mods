@@ -6,10 +6,12 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
 import android.system.Os;
 import android.util.Base64;
 import android.util.Log;
+
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
 
 import org.json.JSONObject;
 
@@ -191,10 +193,16 @@ public final class Conta {
      * leaves out prompt=select_account, so Google goes straight back to Innersloth's page without the account list.
      */
     public static String linkLogin(Context context) {
+        return linkLogin(context, false);
+    }
+
+    /** {@code outraConta}: "Entrar com outra conta", with Google's account list instead of the remembered one. */
+    static String linkLogin(Context context, boolean outraConta) {
         // (07/12, decisão do CriCri: "Pela página da innersloth") Na Play o app não monta nenhum link do Google com o cliente da
         // Innersloth: abre a página oficial dela e a pessoa toca em "Merge Google Play" lá. A volta é a mesma (página da Innersloth com
         // o token, pelo ✓ ou pelo Compartilhar). Perde só o login_hint: a conta lembrada não pula a lista do Google.
         if (pelaPaginaDaInnersloth()) return PAGINA_DA_INNERSLOTH;
+        if (outraConta) return LINK_LOGIN;
         String sub = context.getSharedPreferences(PREFS_ULTIMA_CONTA, Context.MODE_PRIVATE).getString("sub", null);
         if (sub == null) {
             // Logins saved before the account was remembered.
@@ -211,40 +219,37 @@ public final class Conta {
     public static final String ACAO_USAR = "br.com.cricribr.mods.USAR_ESTE_LOGIN";
 
     /**
-     * Opens the login in a browser tab with a ✓ "Usar este login" button on its toolbar (Custom Tabs, raw extras so no
-     * extra library): one tap hands the page with the token back to ContaActivity, instead of ⋮ → Compartilhar →
-     * CriCri Mods. A browser without Custom Tabs ignores the extras and opens the page as before (sharing still works).
+     * Opens the login in a browser tab with a ✓ "Usar este login" button on its toolbar (Custom Tabs): one tap hands the page with
+     * the token back to ContaActivity, instead of ⋮ → Compartilhar → CriCri Mods. A browser without Custom Tabs ignores the extras
+     * and opens the page as before (sharing still works).
      * The tab opens in the caller's task, so ContaActivity can close it by restarting that task.
+     * (21/12, login fácil) The bar looks like the drawing of the login sheet (sheet_login.xml, the approved prototype): light, only the
+     * address, and the ✓ in a blue circle. It never hides on scroll. With a warmed session (AbaDoLogin) it opens faster.
      */
     public static boolean abrirLogin(android.app.Activity tela) {
+        return abrirLogin(tela, false);
+    }
+
+    public static boolean abrirLogin(android.app.Activity tela, boolean outraConta) {
         tela.getSharedPreferences(PREFS_LOGIN, Context.MODE_PRIVATE).edit().putLong(PEDIDO_EM, System.currentTimeMillis()).apply();
-        Intent abrir = new Intent(Intent.ACTION_VIEW, Uri.parse(linkLogin(tela))).addCategory(Intent.CATEGORY_BROWSABLE);
-        Bundle sessao = new Bundle();
-        sessao.putBinder("android.support.customtabs.extra.SESSION", null);   // marks the intent as a Custom Tab
-        abrir.putExtras(sessao);
 
         // mutable: the browser fills in the page's address
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
         PendingIntent usar = PendingIntent.getActivity(tela, 7,
                 new Intent(tela, dev.allofus.fusioncore.ContaActivity.class).setAction(ACAO_USAR), flags);
         String rotulo = tela.getString(R.string.login_usar_este);
+        int barra = tela.getColor(R.color.cricri_navegador);
 
-        Bundle botao = new Bundle();
-        Bitmap icone = icone(tela, R.drawable.ic_usar_login);
-        if (icone != null) botao.putParcelable("android.support.customtabs.customaction.ICON", icone);
-        botao.putString("android.support.customtabs.customaction.DESCRIPTION", rotulo);
-        botao.putParcelable("android.support.customtabs.customaction.PENDING_INTENT", usar);
-        abrir.putExtra("android.support.customtabs.extra.ACTION_BUTTON_BUNDLE", botao);
-        abrir.putExtra("android.support.customtabs.extra.TINT_ACTION_BUTTON", true);
-
-        Bundle item = new Bundle();
-        item.putString("android.support.customtabs.customaction.MENU_ITEM_TITLE", rotulo);
-        item.putParcelable("android.support.customtabs.customaction.PENDING_INTENT", usar);
-        java.util.ArrayList<Bundle> menu = new java.util.ArrayList<>();
-        menu.add(item);
-        abrir.putParcelableArrayListExtra("android.support.customtabs.extra.MENU_ITEMS", menu);
-        abrir.putExtra("android.support.customtabs.extra.TITLE_VISIBILITY", 1);
-        abrir.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", tela.getColor(R.color.cricri_barra));
+        CustomTabsIntent.Builder aba = new CustomTabsIntent.Builder(AbaDoLogin.sessaoParaAbrir())
+                .setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT)
+                .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(barra).build())
+                .setShowTitle(false)
+                .setUrlBarHidingEnabled(false)
+                .setShareState(CustomTabsIntent.SHARE_STATE_ON)   // the way out when the browser does not show the ✓
+                .addMenuItem(rotulo, usar);
+        Bitmap icone = icone(tela, R.drawable.ic_usar_login_azul);
+        if (icone != null) aba.setActionButton(icone, rotulo, usar, false);
+        Intent abrir = aba.build().intent.setData(Uri.parse(linkLogin(tela, outraConta))).addCategory(Intent.CATEGORY_BROWSABLE);
         try {
             tela.startActivity(abrir);
             return true;

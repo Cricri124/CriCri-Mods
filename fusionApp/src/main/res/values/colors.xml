@@ -26,4 +26,11 @@
     <color name="cricri_texto">#F4F7F8</color>
     <color name="cricri_secundario">#B8C7CE</color>
     <color name="cricri_sobre_accent">#19140F</color>
+    <!-- (14/12, login fácil) os passos da aba Conta e a folha do login (protótipo aprovado 01/02) -->
+    <color name="cricri_passo_feito">#54C48C</color>
+    <color name="cricri_sobre_feito">#0C1E14</color>
+    <color name="cricri_passo_neutro">#46606C</color>
+    <color name="cricri_navegador">#F5F5F8</color>
+    <color name="cricri_navegador_texto">#3C3C46</color>
+    <color name="cricri_google_azul">#1A73E8</color>
 </resources>

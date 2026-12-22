@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (14/12, login fácil) O cartão do próximo passo: a borda laranja. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cricri_barra" />
+    <corners android:radius="12dp" />
+    <stroke android:width="2dp" android:color="@color/cricri_accent" />
+</shape>

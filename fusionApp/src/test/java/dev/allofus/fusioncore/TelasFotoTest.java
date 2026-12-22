@@ -118,9 +118,10 @@ public class TelasFotoTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
         // (06/12) without the account: no "Nível da conta"; the line says why and the button logs in; code and help apart
         assertEquals(View.GONE, tela.findViewById(R.id.conta_nivel).getVisibility());
-        assertEquals("Entre com sua conta do CRICRI BR para ver seu nível.", texto(tela, R.id.chave_br_status));
-        assertEquals("Entrar no CRICRI BR", texto(tela, R.id.chave_br_botao));
-        assertEquals("Entrar com código", texto(tela, R.id.chave_br_colar_link));
+        assertEquals("Liga sozinha na 1ª sala do CRICRI BR. Sem site, sem chave.", texto(tela, R.id.chave_br_status));
+        assertEquals("sem link aberto no site, nenhum botão", View.GONE, tela.findViewById(R.id.chave_br_botao).getVisibility());
+        assertEquals("os 3 passos de como liga", View.VISIBLE, tela.findViewById(R.id.chave_br_passos).getVisibility());
+        assertEquals("Tenho uma chave do site", texto(tela, R.id.chave_br_colar_link));
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_ajuda_link).getVisibility());
         foto(tela.getWindow().getDecorView(), "conta-sem-cricri-br");
     }
@@ -149,7 +150,7 @@ public class TelasFotoTest {
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
-        foto(pergunta.getWindow().getDecorView(), "dialogo-entrar-antes-de-jogar");
+        foto(pergunta.getWindow().getDecorView(), "folha-login-vencido");
     }
 
     /** Without Among Us, first time: no account, no shortcut, no guide over the screen. The one button installs the game. */
@@ -546,10 +547,10 @@ public class TelasFotoTest {
         chaveBrGuardada();
         Activity tela = abrirApp();
         float dp = tela.getResources().getDisplayMetrics().density;
-        int[] alvos = {R.id.about_button, R.id.atalho_button, R.id.conta_mais, R.id.conta_entrar, R.id.chave_br_mais,
+        int[] alvos = {R.id.about_button, R.id.atalho_button, R.id.conta_mais, R.id.conta_trocar, R.id.conta_entrar, R.id.chave_br_mais,
                 R.id.tutorial_link, R.id.about_link, R.id.play_button};
         for (int id : alvos) {
-            tela.findViewById(id == R.id.conta_mais || id == R.id.conta_entrar || id == R.id.chave_br_mais ? R.id.nav_conta : R.id.nav_inicio).performClick();
+            tela.findViewById(id == R.id.conta_trocar || id == R.id.conta_entrar || id == R.id.chave_br_mais ? R.id.nav_conta : R.id.nav_inicio).performClick();
             esperar(100);
             View v = tela.findViewById(id);
             String nome = tela.getResources().getResourceEntryName(id);
@@ -740,7 +741,8 @@ public class TelasFotoTest {
         for (int i = 0; i < b.getLayout().getLineCount(); i++) {
             assertEquals("\"" + b.getText() + "\" cortado com ...", 0, b.getLayout().getEllipsisCount(i));
         }
-        assertEquals("\"" + b.getText() + "\" quebrou em duas linhas", 1, b.getLayout().getLineCount());
+        // (21/12) o JOGAR pode ter a linha pequena de baixo ("e ligar a conta do CRICRI BR"); quebra fora dela é defeito
+        assertEquals("\"" + b.getText() + "\" quebrou de linha", b.getText().toString().split("\n").length, b.getLayout().getLineCount());
     }
 
     private void fotoDoTamanhoDaTela(View raiz, String nome) {

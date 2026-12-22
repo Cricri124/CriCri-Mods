@@ -3,16 +3,15 @@ package dev.allofus.fusioncore;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Toast;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 import dev.allofus.fusioncore.hooks.GameRuntime;
+import dev.allofus.fusioncore.tools.AbaDoLogin;
 import dev.allofus.fusioncore.tools.Conta;
 
 /**
@@ -23,6 +22,10 @@ import dev.allofus.fusioncore.tools.Conta;
  */
 public class ContaActivity extends AppCompatActivity {
     private static final String TAG = "CriCriConta";
+    /** "Entrou como X" on screen: just enough to read it, because the person is waiting for the game. */
+    static final long LER_MS = 900;
+
+    private Runnable seguir;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,27 +47,57 @@ public class ContaActivity extends AppCompatActivity {
             Conta.Login login = Conta.extrair(texto);
             Conta.salvar(this, login);
             Conta.esquecerPedidoDeLogin(this);
-            String hora = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(login.expiraEmMs));
-            String nome = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
-            // No dialog to tap through: say it in a toast and go straight back to the app's home screen, or, when the
+            AbaDoLogin.soltar();
+            // No dialog to tap through: the "Entrou" screen says it and goes on by itself, to the app's home screen or, when the
             // login was asked by JOGAR or the "Jogar com mods" icon, straight into the game.
-            Toast.makeText(getApplicationContext(), getString(R.string.conta_logado_format, nome, hora), Toast.LENGTH_LONG).show();
-            boolean jogar = EntradaRapidaActivity.consumirJogarDepoisDoLogin(this);
-            if (GameRuntime.jogoAberto()) {
-                voltarProApp();   // never restart the task under a running game
-            } else {
-                // a fresh home screen: clearing the app's task also closes the login tab that was opened in it
-                Intent inicio = new Intent(this, SelectorActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                if (jogar) inicio.putExtra(SelectorActivity.EXTRA_JOGAR_AGORA, true);
-                startActivity(inicio);
-                finish();
-            }
+            mostrarEntrou(login, EntradaRapidaActivity.consumirJogarDepoisDoLogin(this));
         } catch (Conta.Problema p) {
             mostrarErro(p.mensagem);
         } catch (Exception e) {
             Log.w(TAG, "nao salvei o login: " + e.getClass().getSimpleName());
             mostrarErro(R.string.conta_erro_salvar);
+        }
+    }
+
+    // (21/12, login fácil; protótipo aprovado 14/12, folha 02 "Na volta") It was a toast that nobody read.
+    private void mostrarEntrou(Conta.Login login, boolean jogar) {
+        boolean jogoAberto = GameRuntime.jogoAberto();
+        boolean naConta = EntradaRapidaActivity.consumirVoltarParaAConta(this);
+        setContentView(R.layout.activity_entrou);
+        String nome = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
+        ((TextView) findViewById(R.id.entrou_titulo)).setText(getString(R.string.entrou_titulo_format, nome));
+        ((TextView) findViewById(R.id.entrou_texto)).setText(jogoAberto ? R.string.entrou_voltando_jogo
+                : jogar ? R.string.entrou_abrindo_jogo : R.string.entrou_voltando_app);
+        ProgressBar barra = findViewById(R.id.entrou_barra);
+        android.animation.ObjectAnimator.ofInt(barra, "progress", 0, barra.getMax()).setDuration(LER_MS).start();
+        seguir = () -> {
+            seguir = null;
+            if (jogoAberto) {
+                voltarProApp();   // never restart the task under a running game
+                return;
+            }
+            // a fresh home screen: clearing the app's task also closes the login tab that was opened in it
+            Intent inicio = new Intent(this, SelectorActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            if (jogar) inicio.putExtra(SelectorActivity.EXTRA_JOGAR_AGORA, true);
+            else if (naConta) inicio.putExtra(SelectorActivity.EXTRA_ABA_CONTA, true);
+            startActivity(inicio);
+            finish();
+        };
+        // on the main looper, not on the view: the game must open even if the screen was never drawn
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (seguir != null) seguir.run(); }, LER_MS);
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() { if (seguir != null) seguir.run(); }
+        });
+    }
+
+    // Left for the phone's home during "Entrou": the login is saved, and Android would not let the app come back by itself anyway.
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (seguir != null) {
+            seguir = null;
+            finish();
         }
     }
 
