@@ -134,6 +134,7 @@ public class BootstrapActivity extends AppCompatActivity {
         progressDetailsView = findViewById(R.id.bootstrap_progress_details);
         spinnerProgress = findViewById(R.id.bootstrap_progress);
         downloadProgress = findViewById(R.id.bootstrap_download_progress);
+        if (dev.allofus.fusioncore.tools.BolhaDaFila.foiChamado()) ((TextView) findViewById(R.id.bootstrap_title)).setText(dev.allofus.fusioncore.tools.BolhaDaFila.tituloDaEntrada());
         atual = this;
 
         String targetPackage = getIntent().getStringExtra(EXTRA_TARGET_PACKAGE);
@@ -145,9 +146,9 @@ public class BootstrapActivity extends AppCompatActivity {
         if (GameRuntime.jogoAberto()) {
             // (11/11, "queda na volta do login") O jogo já está aberto neste processo e alguém tocou em JOGAR de novo (a tela inicial pode
             // aparecer por cima do jogo na volta do login). Preparar tudo outra vez por cima do jogo vivo (ganchos, bibliotecas, arquivos
-            // que ele está usando) é pedir queda: esta tela só sai da frente e o jogo, que está logo atrás, volta.
+            // que ele está usando) é pedir queda: esta tela só sai da frente e o jogo volta.
             Log.i(TAG, "The game is already open in this process: going back to it");
-            finish();
+            GameRuntime.voltarAoJogo(this);
             return;
         }
 
@@ -335,6 +336,8 @@ public class BootstrapActivity extends AppCompatActivity {
         try {
             Abertura.etapa(Abertura.ABRIR);
             setPhaseStatus(getString(R.string.bootstrap_status_launching));
+            Abertura.anotar(dev.allofus.fusioncore.tools.CodigoPronto.preparar(appContext, targetPackage) ? "codigo pronto" : "sem codigo pronto");
+            dev.allofus.fusioncore.tools.TelaDaEntrada.comecar(dev.allofus.fusioncore.tools.BolhaDaFila.foiChamado());
             initializeFusion(config);
             Lancar lancar = tela -> {
                 try {
@@ -683,6 +686,8 @@ public class BootstrapActivity extends AppCompatActivity {
             pecas = new Thread(() -> {
                 pecasOk[0] = Utilities.extractZipFromAssetsIfChanged(appContext, "BepInEx-arm64.zip", bepInExDir, "config/");
                 pecasOk[1] = Utilities.extractZipFromAssetsIfChanged(appContext, "dotnet-arm64.zip", dotnetDirNormal, null);
+                // (21/12) o ajudante de 4 KB da abertura rápida (embutidos/CriCriPartida). Sem ele o jogo abre igual, só mais devagar.
+                Utilities.extractZipFromAssetsIfChanged(appContext, "partida.zip", dev.allofus.fusioncore.tools.CodigoPronto.pastaDaPartida(appContext), null);
             }, "bootstrap-pecas");
             pecas.start();
         }
@@ -767,10 +772,10 @@ public class BootstrapActivity extends AppCompatActivity {
         // o app desliga esse ouvido e segue com a libunity do próprio jogo. Os mods perdem só as linhas que a Unity escreve no log.
         boolean semOuvidoDaUnity = false;
         if (useOriginalLibUnity && !useIl2Cpp2Mono && !BuildConfig.ALLOW_RUNTIME_DOWNLOADS
-                && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
+                && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"), codeCacheScoped)) {
             Log.i(TAG, "The game's own libunity lacks " + LibUnityDownloader.ICALL_DO_BEPINEX + ": BepInEx starts with UnityLogListening = false");
             semOuvidoDaUnity = true;
-        } else if (useOriginalLibUnity && !useIl2Cpp2Mono && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"))) {
+        } else if (useOriginalLibUnity && !useIl2Cpp2Mono && !LibUnityDownloader.jogoAbreModsSemTroca(new File(gameLibDir, "libunity.so"), codeCacheScoped)) {
             esperar(pecas);
             if (BuildConfig.ALLOW_RUNTIME_DOWNLOADS && LibUnityDownloader.temFixo(version, targetGameAbi)) {
                 throw new Falha(FALHA_REDE, "The unstripped libunity for " + version + " did not come and the game's own cannot start BepInEx", null, false);

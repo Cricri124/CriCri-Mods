@@ -118,7 +118,7 @@ public class TelasFotoTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
         // (06/12) without the account: no "Nível da conta"; the line says why and the button logs in; code and help apart
         assertEquals(View.GONE, tela.findViewById(R.id.conta_nivel).getVisibility());
-        assertEquals("Liga sozinha na 1ª sala do CRICRI BR. Sem site, sem chave.", texto(tela, R.id.chave_br_status));
+        assertEquals("Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.", texto(tela, R.id.chave_br_status));
         assertEquals("sem link aberto no site, nenhum botão", View.GONE, tela.findViewById(R.id.chave_br_botao).getVisibility());
         assertEquals("os 3 passos de como liga", View.VISIBLE, tela.findViewById(R.id.chave_br_passos).getVisibility());
         assertEquals("Tenho uma chave do site", texto(tela, R.id.chave_br_colar_link));

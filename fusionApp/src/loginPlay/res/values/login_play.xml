@@ -3,7 +3,7 @@
      accounts.innersloth.com e a pessoa toca em "Merge Google Play" lá. Estes textos trocam os do main só no Stable (e no .teste
      montado com -PcricriLoginPlay=true, para provar no celular). -->
 <resources>
-    <string name="login_folha_passo1">Toque em \"Merge Google Play\" e escolha a sua conta</string>
-    <string name="login_folha_passo2">De volta na página da Innersloth, toque no ✓ lá em cima</string>
-    <string name="login_lembrete">Na página da Innersloth, toque em \"Merge Google Play\" e depois no ✓ lá em cima</string>
+    <string name="login_folha_passo1">Toque no botão \"Merge Google Play\" e escolha a sua conta</string>
+    <string name="login_folha_passo2">Quando a página voltar, toque no ✓ lá em cima</string>
+    <string name="login_lembrete">Toque em \"Merge Google Play\", escolha a conta e toque no ✓ lá em cima</string>
 </resources>

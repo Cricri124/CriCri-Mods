@@ -264,6 +264,7 @@ public class SelectorActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        GameRuntime.inicioPorCima = GameRuntime.jogoAberto();   // (22/12) opened on top of the running game: GameRuntime.voltarAoJogo
         Utilities.init(this);
         setContentView(R.layout.activity_selector);
         // (06/12, Play Store) fundo da abertura → cor lisa; boas-vindas + "Seus dados" na 1ª vez (BoasVindasActivity)
@@ -874,6 +875,12 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void esquecerFilaPendente() {
         getSharedPreferences(PREFS_FILA, MODE_PRIVATE).edit().clear().apply();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (isFinishing()) GameRuntime.inicioPorCima = false;
     }
 
     @Override

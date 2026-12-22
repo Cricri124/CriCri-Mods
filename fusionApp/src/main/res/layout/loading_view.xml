@@ -13,6 +13,19 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:indeterminateTint="@color/cricri_accent" />
+    <!-- (21/12) só para quem a fila da live chamou (tools/TelaDaEntrada) -->
+    <TextView
+        android:id="@+id/loadingTitulo"
+        style="@style/CriCri.Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/entrada_titulo"
+        android:textColor="@color/cricri_ok"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

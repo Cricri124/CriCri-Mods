@@ -19,6 +19,7 @@ public class LinkDoReplayActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (dev.allofus.fusioncore.hooks.GameRuntime.voltouDosRecentes(this)) return;
         LinkDoReplay.Pedido pedido = LinkDoReplay.doLink(getIntent() == null ? null : getIntent().getData());
         if (pedido == null) {
             Toast.makeText(this, R.string.link_replay_invalido, Toast.LENGTH_LONG).show();
@@ -41,8 +42,8 @@ public class LinkDoReplayActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.link_replay_abrindo, Toast.LENGTH_LONG).show();
         if (dev.allofus.fusioncore.hooks.GameRuntime.jogoAberto()) {
             // o jogo roda dentro deste app: nada de abrir outro. O mod pega o pedido no menu ou no lobby.
-            Intent abrir = getPackageManager().getLaunchIntentForPackage(getPackageName());
-            if (abrir != null) startActivity(abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+            dev.allofus.fusioncore.hooks.GameRuntime.voltarAoJogo(this);
+            return;
         } else {
             // o mesmo caminho do cricrimods://jogar e do ícone rápido (pede o login do jogo só se ele venceu)
             startActivity(new Intent(this, EntradaRapidaActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

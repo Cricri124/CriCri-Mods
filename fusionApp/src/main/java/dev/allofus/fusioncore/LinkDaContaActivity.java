@@ -15,9 +15,10 @@ public class LinkDaContaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (GameRuntime.voltouDosRecentes(this)) return;
         if (GameRuntime.jogoAberto()) {
-            Intent abrir = getPackageManager().getLaunchIntentForPackage(getPackageName());
-            if (abrir != null) startActivity(abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            GameRuntime.voltarAoJogo(this);
+            return;
         } else {
             startActivity(new Intent(this, SelectorActivity.class)
                     .putExtra(SelectorActivity.EXTRA_ABA_CONTA, true)

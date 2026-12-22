@@ -107,7 +107,10 @@ public final class FilaBr {
                 Log.w(TAG, "fila aovivo: " + t.getClass().getSimpleName());
             }
             final Consulta pronto = new Consulta(achada, status);
-            tela.post(() -> fim.pronto(pronto));
+            tela.post(() -> {
+                if (pronto.live != null && pronto.live.euNaFila) BolhaDaFila.naFila();   // entrou pelo site ou pelo chat e abriu o app
+                fim.pronto(pronto);
+            });
         });
     }
 
@@ -166,7 +169,10 @@ public final class FilaBr {
                 Log.w(TAG, "fila entrar: " + t.getClass().getSimpleName());
             }
             final Entrada pronto = e;
-            tela.post(() -> fim.pronto(pronto));
+            tela.post(() -> {
+                if (pronto.ok) BolhaDaFila.naFila();   // (22/12) a posição e o aviso da vez, mesmo se a pessoa sair antes de o jogo abrir
+                fim.pronto(pronto);
+            });
         });
     }
 

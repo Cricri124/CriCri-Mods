@@ -307,7 +307,7 @@ public class PessoaUsandoTest {
         assertEquals("Entrar de novo com o Google", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
         assertEquals(View.VISIBLE, pergunta.findViewById(R.id.login_folha_convidado).getVisibility());
         assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Jogar como convidado"));
-        assertTrue("diz o que o convidado perde", temTexto(pergunta.getWindow().getDecorView(), "não entra no CRICRI BR"));
+        assertTrue("diz o que o convidado perde", temTexto(pergunta.getWindow().getDecorView(), "não entra nas salas do CriCri"));
         assertEquals("voltou sem o ✓: mostra o outro jeito", View.VISIBLE, pergunta.findViewById(R.id.login_folha_dica).getVisibility());
         assertNull("não reabre a aba sozinha", ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity());
     }
