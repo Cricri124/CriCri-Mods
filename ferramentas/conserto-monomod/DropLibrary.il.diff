@@ -1,0 +1,20 @@
+--- /tmp/o.il	2026-12-22 04:56:18.528357200 -0300
++++ /tmp/c.il	2026-12-22 04:57:24.388621200 -0300
+@@ -13619,9 +13619,14 @@
+   IL_01c6 ldloc.s V_17
+   IL_01c8 callvirt System.Void System.IDisposable::Dispose()
+   IL_01cd endfinally 
+-  IL_01ce ldarg.0 
+-  IL_01cf ldloc.s V_4
+-  IL_01d1 callvirt System.Void MonoMod.Core.Platforms.Systems.PosixNativeLibraryDrop::CloseFileDescriptor(System.IntPtr)
++  IL_01ce nop 
++  IL_01cf nop 
++  IL_01d0 nop 
++  IL_01d1 nop 
++  IL_01d2 nop 
++  IL_01d3 nop 
++  IL_01d4 nop 
++  IL_01d5 nop 
+   IL_01d6 endfinally 
+   IL_01d7 ldloc.s V_5
+   IL_01d9 ret 

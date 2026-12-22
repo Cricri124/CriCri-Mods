@@ -206,10 +206,10 @@ public class InteropProntoTest {
 
     @Test
     public void oNomeProcuradoEOQueAFerramentaGrava() {
-        // ferramentas/pacote-interop.js gravou "interop-7616-cde9352c.json" para o Among Us 2026.11.3 e o BepInEx deste APK
-        assertEquals("interop-7616-cde9352c.json",
-                InteropPronto.nomeDoManifesto(7616, "cde9352c7fa85b9f27c2682a3d1ea6e2a5bfbd8fee837c01387c4b61ddd9d3e0"));
-        assertEquals("cde9352c7fa85b9f27c2682a3d1ea6e2a5bfbd8fee837c01387c4b61ddd9d3e0", bepinex);
+        // ferramentas/pacote-interop.js gravou "interop-7616-5af623fb.json" para o Among Us 2026.11.3 e o BepInEx deste APK
+        assertEquals("interop-7616-5af623fb.json",
+                InteropPronto.nomeDoManifesto(7616, "5af623fb4bfcda4e1e80b382cfac405f7d787578c08a47777a8a212d10ff8574"));
+        assertEquals("5af623fb4bfcda4e1e80b382cfac405f7d787578c08a47777a8a212d10ff8574", bepinex);
     }
 
     @Test
