@@ -53,6 +53,17 @@ final class FolhaDoLogin {
             convidado.run();
         });
         folha.setContentView(v);
+        // (22/12, 40208) o contorno preto das caixas da tela inicial nova, em cima e dos lados (embaixo a folha encosta na borda). Na caixa da
+        // folha, e não no conteúdo: o conteúdo rola e o contorno não pode rolar junto.
+        View caixa = folha.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (caixa != null) {
+            float dp = tela.getResources().getDisplayMetrics().density;
+            android.graphics.drawable.GradientDrawable contorno = new android.graphics.drawable.GradientDrawable();
+            contorno.setColor(android.graphics.Color.TRANSPARENT);
+            contorno.setStroke(Math.round(2.5f * dp), android.graphics.Color.BLACK);
+            contorno.setCornerRadii(new float[] { 16 * dp, 16 * dp, 16 * dp, 16 * dp, 0, 0, 0, 0 });
+            caixa.setForeground(new android.graphics.drawable.InsetDrawable(contorno, 0, 0, 0, -Math.round(4 * dp)));
+        }
         // só quando a pessoa fecha sem escolher (voltar, tocar fora, arrastar): os botões usam dismiss, que não passa por aqui
         folha.setOnCancelListener(d -> { if (desistiu != null) desistiu.run(); });
         // a folha inteira de uma vez: no celular pequeno, o botão não pode ficar escondido na metade de baixo

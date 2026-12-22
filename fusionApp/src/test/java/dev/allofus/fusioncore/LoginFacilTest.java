@@ -293,6 +293,7 @@ public class LoginFacilTest {
     public void folha_deitado_botaoEConvidadoSemRolar() throws Exception {
         comAFolha("-deitado");
         assertTudoNaTela(FolhaDoLogin.ultima);
+        assertEquals("deitado, ENTRAR COM O GOOGLE numa linha só", 1, ((TextView) FolhaDoLogin.ultima.findViewById(R.id.login_folha_entrar)).getLineCount());
         assertNadaCortado(FolhaDoLogin.ultima.getWindow().getDecorView());
     }
 

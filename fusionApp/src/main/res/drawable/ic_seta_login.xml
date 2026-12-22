@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- (14/12, login fácil) A seta laranja que aponta o ✓ da página da Innersloth. -->
+<!-- (14/12, login fácil) A seta amarela (22/12; era laranja) que aponta o ✓ da página da Innersloth. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="28dp" android:height="28dp" android:viewportWidth="28" android:viewportHeight="28">
-    <path android:pathData="M25,25L7,7" android:strokeColor="@color/cricri_accent" android:strokeWidth="3"
+    <path android:pathData="M25,25L7,7" android:strokeColor="#F7C71F" android:strokeWidth="3"
         android:strokeLineCap="round" android:fillColor="#00000000" />
-    <path android:pathData="M2,2L15,4.5L4.5,15Z" android:fillColor="@color/cricri_accent" />
+    <path android:pathData="M2,2L15,4.5L4.5,15Z" android:fillColor="#F7C71F" />
 </vector>

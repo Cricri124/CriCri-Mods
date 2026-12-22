@@ -138,7 +138,8 @@
         <item name="bottomSheetStyle">@style/CriCri.Sheet.Login.Surface</item>
     </style>
     <style name="CriCri.Sheet.Login.Surface" parent="CriCri.Sheet.Surface">
-        <item name="backgroundTint">@color/cricri_tile</item>
+        <!-- (22/12) o cinza escuro da tela inicial nova; o contorno preto vem do FolhaDoLogin -->
+        <item name="backgroundTint">#292929</item>
         <item name="shapeAppearance">@style/CriCri.Shape.Login</item>
     </style>
     <style name="CriCri.Shape.Login" parent="CriCri.Shape">
