@@ -3,13 +3,13 @@
 > O CriCri aprovou em 06/12 publicar nesta madrugada ("essa madrugada ja pode liberar os termos e terem que aceitar dnv"). Texto =
 > TERMOS-NOVOS-JUNTOS.md, sem as marcas 🆕. Contato decidido por ele: "Suporte do site"
 > (cricribr.com.br/suporte pede login: por isso o e-mail público cricricontato@gmail.com, o mesmo da ficha da Play).
-> O mesmo texto está no app (`politica_privacidade_texto`, aceite VERSAO 4) e na página `docs/play-store/loja/privacidade-app.html`,
+> O mesmo texto está no app (`politica_privacidade_texto`, aceite VERSAO 5) e na página `docs/play-store/loja/privacidade-app.html`,
 > que sobe para https://cricribr.com.br/mods/privacidade-app.html. Mudou aqui, muda lá.
 
 ---
 
 **Política de privacidade do CriCri Mods**
-Última atualização: 21 de dezembro de 2026
+Última atualização: 22 de dezembro de 2026
 
 O CriCri Mods é um app gratuito, feito pelo CriCri (canal de Among Us), que abre o Among Us instalado no seu celular com os mods do CriCri. Este texto explica que dados o app usa, para quê e como apagar.
 
@@ -35,8 +35,9 @@ Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nen
 **4. O que os outros jogadores veem nas salas do CRICRI BR** 
 - O seu **nível do CriCri Mods**: na bolinha azul (para quem tem o mod), no seu nick durante a votação da reunião (para quem não tem o mod), no comando /nivel e na mensagem de boas-vindas.
 - Se você for da equipe: o **selo do cargo** (Dono, Moderador ou Ajudante) ao lado do seu nick.
+- Se você estiver sem o mod do CRICRI BR ou com ele desatualizado: os outros na sala veem um aviso em cima do seu nick.
 - Se alguém esperar a sua partida acabar (Lobby Vivo): o seu nick e a sua roupa do começo da partida, num boneco parado na sala de espera. Nada do que acontece na partida.
-- Nas partidas gravadas para replay (Replay Cloud e Comunidade): os movimentos, as ações e as opções da sala, como os braços. Nas partidas em 3D, quando esse recurso sair: para onde você olhava e o layout do seu HUD, que outros jogadores podem ver e copiar no replay.
+- Nas partidas gravadas para replay (Replay Cloud e Comunidade): o seu nick, a sua cor, a sua roupa do jogo, as skins do CriCri que você vestiu, a kill especial que tocou, os movimentos, as ações e as opções da sala, como os braços. Quem publica na Comunidade pode esconder os nicks. Nas partidas em 3D, quando esse recurso sair: para onde você olhava e o layout do seu HUD, que outros jogadores podem ver e copiar no replay.
 
 **5. Moderação nas salas do CRICRI BR**
 Quem joga nas salas do CRICRI BR manda o chat para o servidor do CRICRI BR. A equipe de moderação (voluntários do CriCri), pelo app da equipe, pode ler o chat das salas, inclusive ao vivo, as denúncias (com o que a pessoa fez na partida) e a ficha de cada nick (histórico de punições e denúncias). A equipe também pode assistir ao **replay da partida denunciada**, num link que só a equipe consegue abrir.

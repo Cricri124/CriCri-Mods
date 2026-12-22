@@ -124,12 +124,12 @@ public class BoasVindasTelaTest {
     /** A política promete: "Se esta política mudar, o app mostra o texto novo antes de você continuar." */
     @Test
     public void quemAceitouOTextoAnteriorVeONovoUmaVez() {
-        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", 3).commit();
+        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", BoasVindasActivity.VERSAO - 1).commit();
         assertTrue(BoasVindasActivity.precisa(ctx));
         BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
         // uma página só, com o que mudou, a política inteira no botão e a saída sem concordar
-        assertEquals(a.getString(R.string.bv4_titulo), texto(a, R.id.bv_titulo));
-        assertEquals(5, ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildCount());
+        assertEquals(a.getString(R.string.bv5_titulo), texto(a, R.id.bv_titulo));
+        assertEquals(2, ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildCount());
         assertEquals(View.VISIBLE, a.findViewById(R.id.bv_politica).getVisibility());
         assertEquals("Sair", texto(a, R.id.bv_voltar));
         assertEquals(a.getString(R.string.bv_comecar), texto(a, R.id.bv_proximo));
@@ -150,7 +150,7 @@ public class BoasVindasTelaTest {
     /** Sair da página "O que mudou" sem concordar fecha o app e não conta como aceito. */
     @Test
     public void sairDaPaginaDoQueMudouNaoConcorda() {
-        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", 3).commit();
+        ctx.getSharedPreferences(BoasVindasActivity.PREFS, Context.MODE_PRIVATE).edit().putInt("aceitou_versao", BoasVindasActivity.VERSAO - 1).commit();
         BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
         a.findViewById(R.id.bv_voltar).performClick();
         assertTrue(a.isFinishing());

@@ -41,7 +41,7 @@ public class BoasVindasActivity extends AppCompatActivity {
     // as salas, relatório de erro sem dado pessoal, microfone e Wi-Fi opcionais, contato): quem já aceitou vê uma vez de novo
     // 4 (21/12): a live (canal do YouTube pelo chat, o que a fila guarda, o chat lido pelo servidor, as ideias do /ia): a política promete
     // mostrar o texto novo quando ela muda, então quem já aceitou vê uma vez de novo
-    static final int VERSAO = 4;
+    static final int VERSAO = 5;
     private static final String CHAVE = "aceitou_versao";
     private static final String ESTADO_PASSO = "passo";
 
@@ -57,8 +57,7 @@ public class BoasVindasActivity extends AppCompatActivity {
 
     /** (21/12) quem já tinha aceitado o texto 3 vê uma página só: o que mudou. Os outros veem os 3 passos. Ao subir a VERSAO, trocar os textos bv4. */
     private static final int[][] SO_O_QUE_MUDOU = {
-            { R.string.bv4_titulo, R.string.bv4_texto, R.string.bv4_item1, R.string.bv4_item2, R.string.bv4_item3, R.string.bv4_item4,
-                    R.string.bv4_item5 },
+            { R.string.bv5_titulo, R.string.bv5_texto, R.string.bv5_item1, R.string.bv5_item2 },
     };
 
     private int[][] passos = PASSOS;
