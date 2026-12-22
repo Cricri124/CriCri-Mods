@@ -267,19 +267,28 @@ public final class DesenhoDoMenu {
      * {@link TelaInicial} ({@link #tempo}), no máximo 30 vezes por segundo; parado ({@link #parado}: bateria em economia, animações
      * desligadas no Android) fica o desenho da folha 1, com as cinco estrelas. Nada é criado a cada quadro: as estrelas nascem aqui, e o
      * recorte e o reflexo quando o tamanho muda.
+     *
+     * (22/12 14h25, coordenação: "num celular quase não se nota") Mais vivo: 42 estrelas em 3 tamanhos (as grandes com o dobro de antes
+     * e mais rápidas, para dar profundidade), quase todas com um piscar suave; a primeira cadente aos 2 s de tela aberta e depois a cada
+     * 5 a 8 s, mais grossa e longa; e o boneco do Among Us INSTALADO no celular (a camada da frente do ícone dele, lida do Android agora,
+     * não vem no app) passando pequeno e girando pelo céu, como no menu do jogo, a cada 12 a 15 s. Sem o ícone em camadas, não passa
+     * boneco nenhum (nunca um quadrado). Tudo atrás do texto e dos botões: é o fundo da janela.
      */
     public static final class Vidro extends Desenho {
         /** O desenho parado (o da folha 1): x%, y%, raio em dp. */
         private static final float[][] ESTRELAS = { { .97f, .08f, 1.3f }, { .88f, .30f, 1.3f }, { .96f, .46f, 1.15f }, { .60f, .04f, 1.15f }, { .02f, .04f, 1.3f } };
         private static final int[] CORES = { 0xFFFFFFFF, 0xFFCFD6DC, 0xFF9999AA, 0xFFAAAABB, 0xFFFFFFFF };
         /** As 3 distâncias (longe, meio, perto): quantas estrelas, raio em dp, velocidade em dp por segundo e a luz (0 a 255). */
-        private static final int[] QUANTAS = { 16, 9, 5 };
-        private static final float[] RAIO = { .65f, .95f, 1.3f };
-        private static final float[] VELOCIDADE = { 2f, 4f, 7.5f };
-        private static final int[] LUZ = { 105, 165, 225 };
-        /** A estrela cadente: de quanto em quanto tempo (ms), quanto dura no céu e o tamanho do rastro (dp). */
-        public static final int CADENTE_MIN = 15000, CADENTE_MAX = 25000, CADENTE_DURA = 900;
-        private static final float RASTRO = 34, CADENTE_ANDA = .32f;
+        private static final int[] QUANTAS = { 22, 13, 7 };
+        private static final float[] RAIO = { .75f, 1.4f, 2.6f };
+        private static final float[] VELOCIDADE = { 3f, 7f, 14f };
+        private static final int[] LUZ = { 115, 175, 215 };
+        /** A estrela cadente: a primeira depois de abrir a tela, de quanto em quanto tempo (ms), quanto dura e o rastro (dp). */
+        public static final int CADENTE_PRIMEIRA = 2000, CADENTE_MIN = 5000, CADENTE_MAX = 8000, CADENTE_DURA = 1000;
+        private static final float RASTRO = 56, CADENTE_ANDA = .42f;
+        /** O boneco: o primeiro depois de abrir, de quanto em quanto tempo (ms), quanto leva para atravessar, tamanho (dp), giro (graus/s). */
+        public static final int BONECO_PRIMEIRO = 5000, BONECO_MIN = 12000, BONECO_MAX = 15000, BONECO_DURA = 9000;
+        private static final float BONECO_LADO = 30, BONECO_GIRO = 38;
         /** Para a esquerda e um pouco para baixo (já com o tamanho 1). */
         private static final float CAD_DX = -.88f, CAD_DY = .47f;
         private static final int PEDACOS_DO_RASTRO = 7;
@@ -296,6 +305,11 @@ public final class DesenhoDoMenu {
         private long agora, inicio = -1, proximaCadente, comecoDaCadente = -1;
         /** Onde a cadente nasce, em fração do vidro. */
         private float cadX, cadY;
+        /** A camada da frente do ícone do jogo instalado (uma cópia só nossa), ou null: sem ela, nenhum boneco. */
+        @Nullable private Drawable boneco;
+        private long proximoBoneco = -1, comecoDoBoneco = -1;
+        private float bonY, bonGiro0;
+        private boolean bonParaDireita;
 
         public Vidro(Context c) {
             super(c);
@@ -319,8 +333,8 @@ public final class DesenhoDoMenu {
                     luz[i] = LUZ[camada];
                     cor[i] = CORES[1 + sorte.nextInt(3)] & 0x00FFFFFF;
                     if (sorte.nextInt(3) == 0) cor[i] = 0x00FFFFFF;
-                    // um brilho leve só nas do meio e de perto, uma em cada três
-                    pisca[i] = camada > 0 && sorte.nextInt(3) == 0;
+                    // um piscar suave em quase todas (3 de 4)
+                    pisca[i] = sorte.nextInt(4) != 0;
                     fase[i] = (float) (sorte.nextFloat() * Math.PI * 2);
                     periodo[i] = 2.2f + 2.6f * sorte.nextFloat();
                 }
@@ -344,7 +358,18 @@ public final class DesenhoDoMenu {
             agora = agoraMs;
             if (inicio < 0) {
                 inicio = agoraMs;
-                proximaCadente = agoraMs + intervalo();
+                proximaCadente = agoraMs + CADENTE_PRIMEIRA;
+                proximoBoneco = agoraMs + BONECO_PRIMEIRO;
+            }
+            if (comecoDoBoneco >= 0 && agoraMs - comecoDoBoneco >= BONECO_DURA) comecoDoBoneco = -1;
+            if (comecoDoBoneco < 0 && agoraMs >= proximoBoneco) {
+                if (boneco != null) {
+                    comecoDoBoneco = agoraMs;
+                    bonY = .18f + .64f * sorte.nextFloat();
+                    bonParaDireita = sorte.nextBoolean();
+                    bonGiro0 = 360 * sorte.nextFloat();
+                }
+                proximoBoneco = agoraMs + BONECO_MIN + sorte.nextInt(BONECO_MAX - BONECO_MIN + 1);
             }
             if (comecoDaCadente >= 0 && agoraMs - comecoDaCadente >= CADENTE_DURA) comecoDaCadente = -1;
             if (comecoDaCadente < 0 && agoraMs >= proximaCadente) {
@@ -359,16 +384,47 @@ public final class DesenhoDoMenu {
             }
         }
 
-        /** A tela voltou para a frente: a cadente não cai logo na volta (o relógio andou enquanto ela estava atrás). */
+        /** A tela voltou para a frente: a cadente vem de novo aos 2 s e o boneco aos 5 s (o relógio andou enquanto ela estava atrás). */
         public void voltou(long agoraMs) {
             comecoDaCadente = -1;
-            if (inicio >= 0 && proximaCadente < agoraMs + CADENTE_MIN / 3) proximaCadente = agoraMs + CADENTE_MIN / 3;
+            comecoDoBoneco = -1;
+            if (inicio >= 0) {
+                proximaCadente = agoraMs + CADENTE_PRIMEIRA;
+                proximoBoneco = agoraMs + BONECO_PRIMEIRO;
+            }
         }
+
+        /**
+         * O boneco que passa pelo céu: a camada da frente do ícone em camadas do Among Us instalado (o próprio boneco do jogo, lido do
+         * Android, nada vem no app). Ícone sem camadas ou sem como copiar: nenhum boneco. Chamado quando a tela pinta, não a cada quadro.
+         */
+        public void boneco(@Nullable Drawable iconeDoJogo) {
+            Drawable novo = null;
+            if (Build.VERSION.SDK_INT >= 26 && iconeDoJogo instanceof AdaptiveIconDrawable) {
+                Drawable frente = ((AdaptiveIconDrawable) iconeDoJogo).getForeground();
+                Drawable.ConstantState molde = frente == null ? null : frente.getConstantState();
+                // uma cópia: a camada original é a mesma que o botão JOGAR desenha, e aqui ela muda de tamanho e de luz
+                if (molde != null) novo = molde.newDrawable().mutate();
+            }
+            if (novo != null) {
+                // as camadas têm 108 e o boneco fica nos 72 do meio: o lado do boneco é BONECO_LADO
+                int meio = Math.round(BONECO_LADO * dp * 1.5f / 2);
+                novo.setBounds(-meio, -meio, meio, meio);
+                novo.setAlpha(205);
+            }
+            boneco = novo;
+            if (novo == null) comecoDoBoneco = -1;
+        }
+
+        public boolean bonecoNoAr() { return comecoDoBoneco >= 0 && boneco != null; }
+
+        public boolean temBoneco() { return boneco != null; }
 
         /** O desenho parado da folha 1 (bateria em economia ou animações desligadas no Android). */
         public void parado() {
             vivo = false;
             comecoDaCadente = -1;
+            comecoDoBoneco = -1;
         }
 
         public boolean andando() { return vivo; }
@@ -394,6 +450,7 @@ public final class DesenhoDoMenu {
             }
             if (vivo) {
                 estrelas(c);
+                bonecoNoCeu(c);
                 cadente(c);
             } else {
                 for (int i = 0; i < ESTRELAS.length; i++) {
@@ -414,10 +471,26 @@ public final class DesenhoDoMenu {
                 float px = miolo.left - r + f * (miolo.width() + 2 * r);
                 float py = miolo.top + y[i] * miolo.height();
                 int a = luz[i];
-                if (pisca[i]) a = (int) (a * (.8f + .2f * (float) Math.sin(fase[i] + t * (float) (Math.PI * 2) / periodo[i])));
+                if (pisca[i]) a = (int) (a * (.7f + .3f * (float) Math.sin(fase[i] + t * (float) (Math.PI * 2) / periodo[i])));
                 p.setColor((a << 24) | cor[i]);
                 c.drawCircle(px, py, r, p);
             }
+        }
+
+        private void bonecoNoCeu(Canvas c) {
+            if (!bonecoNoAr()) return;
+            float k = (agora - comecoDoBoneco) / (float) BONECO_DURA;
+            if (k < 0 || k >= 1) return;
+            float meio = BONECO_LADO * dp;   // entra e sai inteiro, de fora do vidro
+            float ida = miolo.left - meio + k * (miolo.width() + 2 * meio);
+            float x = bonParaDireita ? ida : miolo.right - (ida - miolo.left);
+            // sobe e desce um pouco, devagar, como quem flutua
+            float y = miolo.top + miolo.height() * bonY + 6 * dp * (float) Math.sin(k * Math.PI * 2);
+            c.save();
+            c.translate(x, y);
+            c.rotate(bonGiro0 + (bonParaDireita ? 1 : -1) * BONECO_GIRO * (agora - comecoDoBoneco) / 1000f);
+            boneco.draw(c);
+            c.restore();
         }
 
         private void cadente(Canvas c) {
@@ -434,14 +507,14 @@ public final class DesenhoDoMenu {
             p.setStrokeCap(Paint.Cap.ROUND);
             for (int j = 0; j < PEDACOS_DO_RASTRO; j++) {
                 float a0 = j / (float) PEDACOS_DO_RASTRO, a1 = (j + 1) / (float) PEDACOS_DO_RASTRO;
-                p.setStrokeWidth((1.6f - 1.1f * a0) * dp);
+                p.setStrokeWidth((2.6f - 2f * a0) * dp);
                 p.setColor(((int) (220 * forca * (1 - a0)) << 24) | 0xFFFFFF);
                 c.drawLine(hx - CAD_DX * rastro * a0, hy - CAD_DY * rastro * a0, hx - CAD_DX * rastro * a1, hy - CAD_DY * rastro * a1, p);
             }
             p.setStyle(Paint.Style.FILL);
             p.setStrokeCap(Paint.Cap.BUTT);
             p.setColor(((int) (255 * forca) << 24) | 0xFFFFFF);
-            c.drawCircle(hx, hy, 1.4f * dp, p);
+            c.drawCircle(hx, hy, 2f * dp, p);
         }
     }
 

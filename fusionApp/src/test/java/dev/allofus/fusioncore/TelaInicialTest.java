@@ -55,6 +55,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import dev.allofus.fusioncore.inicio.DesenhoDoMenu;
 import dev.allofus.fusioncore.inicio.EstadoDoInicio;
 import dev.allofus.fusioncore.inicio.EstadoDoInicio.Situacao;
 import dev.allofus.fusioncore.inicio.TelaInicial;
@@ -783,24 +784,59 @@ public class TelaInicialTest {
         }
     }
 
-    /** A estrela cadente cai de 15 a 25 s e o brilho do JOGAR passa a cada 6 s (tudo pronto), nunca os dois ao mesmo tempo. */
+    /** A primeira estrela cadente cai aos 2 s, depois a cada 5 a 8 s; o brilho do JOGAR passa a cada 6 s (tudo pronto); nunca os dois
+     *  ao mesmo tempo. */
     @Test
     public void ceuVivo_estrelaCadenteEBrilho_umaCoisaDeCadaVez() throws Exception {
         SelectorActivity tela = abrirPronto();
         TelaInicial inicio = tela.inicio;
         long t0 = android.os.SystemClock.uptimeMillis(), primeira = -1;
-        int brilhos = 0;
-        boolean brilhava = false;
+        int brilhos = 0, cadentes = 0;
+        boolean brilhava = false, caia = false;
         for (int i = 0; i < 30000 / 33; i++) {
             ShadowLooper.idleMainLooper(33, TimeUnit.MILLISECONDS);
             boolean cadente = inicio.vidro().cadenteNoAr(), brilho = inicio.brilho().correndo();
             assertFalse("uma coisa de cada vez", cadente && brilho);
             if (cadente && primeira < 0) primeira = android.os.SystemClock.uptimeMillis() - t0;
             if (brilho && !brilhava) brilhos++;
+            if (cadente && !caia) cadentes++;
             brilhava = brilho;
+            caia = cadente;
         }
         assertTrue("o JOGAR brilhou umas 4 vezes em 30 s: " + brilhos, brilhos >= 3 && brilhos <= 5);
-        assertTrue("a primeira cadente de 15 a 25 s depois de abrir: " + primeira, primeira >= 13000 && primeira <= 27000);
+        assertTrue("a primeira cadente perto dos 2 s depois de abrir: " + primeira, primeira >= 1000 && primeira <= 4000);
+        assertTrue("de 5 a 8 s uma cadente: " + cadentes + " em 30 s", cadentes >= 3 && cadentes <= 6);
+    }
+
+    /** O boneco do céu é a camada da frente do ícone EM CAMADAS do jogo instalado: passa a cada 12 a 15 s (o primeiro aos 5 s). Ícone
+     *  sem camadas (o do teste é uma cor lisa): nenhum boneco, nunca um quadrado. */
+    @Test
+    public void ceuVivo_bonecoSoComOIconeEmCamadasDoJogo() {
+        DesenhoDoMenu.Vidro vidro = new DesenhoDoMenu.Vidro(ctx);
+        vidro.setBounds(0, 0, 900, 400);
+        vidro.boneco(new ColorDrawable(0xFFFFDD2A));
+        assertFalse("ícone sem camadas: nenhum boneco", vidro.temBoneco());
+        Bitmap tela = Bitmap.createBitmap(900, 400, Bitmap.Config.ARGB_8888);
+        for (long t = 0; t <= 20000; t += 100) {
+            vidro.tempo(100000 + t, true);
+            assertFalse(vidro.bonecoNoAr());
+        }
+        vidro = new DesenhoDoMenu.Vidro(ctx);
+        vidro.setBounds(0, 0, 900, 400);
+        vidro.boneco(new android.graphics.drawable.AdaptiveIconDrawable(new ColorDrawable(0xFFFFDD2A), new ColorDrawable(0xFFC51111)));
+        assertTrue(vidro.temBoneco());
+        long primeiro = -1;
+        int passagens = 0;
+        boolean noAr = false;
+        for (long t = 0; t <= 40000; t += 100) {
+            vidro.tempo(100000 + t, true);
+            boolean agora = vidro.bonecoNoAr();
+            if (agora && !noAr) { passagens++; if (primeiro < 0) primeiro = t; }
+            noAr = agora;
+            if (t % 1000 == 0) vidro.draw(new Canvas(tela));
+        }
+        assertTrue("o primeiro boneco aos 5 s: " + primeiro, primeiro >= 4900 && primeiro <= 5200);
+        assertTrue("de 12 a 15 s um boneco: " + passagens + " em 40 s", passagens >= 3 && passagens <= 4);
     }
 
     /** Sem tudo pronto (primeira vez: ENTRAR COM O GOOGLE) o céu anda igual, mas o botão grande não brilha. */

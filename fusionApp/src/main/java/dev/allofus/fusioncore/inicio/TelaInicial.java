@@ -47,6 +47,8 @@ public final class TelaInicial {
      *  são olhadas a cada 1 s andando e a cada 2 s parado. */
     public static final long QUADRO_MS = 33, BRILHO_A_CADA_MS = 6000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500;
     private DesenhoDoMenu.Vidro vidro;
+    /** O último ícone do jogo instalado que a tela recebeu (para o boneco do céu voltar quando a tela é montada de novo). */
+    @Nullable private Drawable iconeDoJogo;
     private DesenhoDoMenu.Brilho brilho;
     /** Entre o onResume e o onPause. */
     private boolean aberta;
@@ -116,6 +118,7 @@ public final class TelaInicial {
         achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
         achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
         vidro = new DesenhoDoMenu.Vidro(tela);
+        vidro.boneco(iconeDoJogo);
         achar(R.id.inicio_vidro).setBackground(vidro);
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
             achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
@@ -180,6 +183,11 @@ public final class TelaInicial {
     /** @param iconeDoJogo o ícone do Among Us INSTALADO neste celular, lido do Android agora (não vem no app); null sem o jogo */
     public void pintar(EstadoDoInicio e, @Nullable Drawable iconeDoJogo) {
         estado = e;
+        // (22/12 14h25) o boneco do jogo instalado passa pelo céu (só com o ícone em camadas; sem ele, nada)
+        if (iconeDoJogo != this.iconeDoJogo) {
+            this.iconeDoJogo = iconeDoJogo;
+            if (vidro != null) vidro.boneco(iconeDoJogo);
+        }
         Resources r = tela.getResources();
         mostrar(R.id.inicio_selos, e.seloDaLive);
         this.<TextView>achar(R.id.inicio_selo_live).setText(e.aoVivo() ? R.string.inicio_ao_vivo : R.string.inicio_fila_aberta);
