@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.5",
+      "version": "1.9.7",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,8 +22,9 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "9cd0aecf90a6416aad67b0a89200ae3ccc726b1068aac2cceba0f3e5f0f181a2",
+      "sha256": "a0e1edaaac74885fa5d9b831badd68216fcb08adfb3dcaf70d1714591f271d70",
       "novidades": [
+        "O botão REPLAY do menu usa a câmera do próprio jogo.",
         "O replay mostra as skins do CriCri e as kills especiais da partida."
       ],
       "atualizado": "2026-12-22"
@@ -33,7 +34,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.6.9",
+      "version": "0.7.2",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -55,16 +56,13 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "8f2545998624aa3485feab11f2b008d1d4af5796a6fb2a8347de8ca6f5ce6e6c",
+      "sha256": "494f3d5a933107114785222d659687d24d5317ca0f75cb948388ec57fd4724f5",
       "novidades": [
-        "Fila da live: na sua vez, você entra mais rápido na sala, com o aviso ESTOU AQUI.",
-        "A sua vez na fila chega também na tela PROCURAR.",
-        "Botão SUA FILA no menu, por cima do MULTIVERSO.",
-        "Modos de jogo da live com sons, portas e efeitos, e o botão VOLTAR AO PADRÃO na ficha do modo.",
-        "No lobby, o painel da sala mostra o modo de jogo e se a sala é SÓ MOD.",
-        "CONTA CRICRI BR (em A MINHA CONTA) mais organizada.",
-        "Selos dos criadores com ícone novo ao lado do nick.",
-        "Quando o jogo pede para aceitar a política, a idade ou o login, o mod espera você e não abre nada por cima."
+        "Fila da live: botão SUA FILA no menu; na sua vez, você entra mais rápido, com o aviso ESTOU AQUI.",
+        "Entrar numa sala do CRICRI BR ficou mais rápido.",
+        "Na primeira vez que você abre esta versão, o CriCri BR já vem escolhido. Se quiser, dá para trocar.",
+        "O painel da sala ficou no tamanho certo e mostra o modo de jogo escolhido.",
+        "O Ver configurações mostra as regras do CRICRI BR, com imagem."
       ],
       "atualizado": "2026-12-22"
     },
@@ -73,7 +71,7 @@
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
@@ -90,10 +88,11 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "b318defcbd1f2cc59cf0ab1c2fdb5e57f52e51b6bb35dd2b7ee4491c18f969c6",
+      "sha256": "91789a36962f04831933d3f4abdce5963321204570fced3d1222fad8a7c0d0d5",
       "novidades": [
         "Correção de segurança: o mod não lê mais comandos de teste guardados em arquivo.",
-        "O jogo fica mais leve em salas grandes."
+        "O jogo fica mais leve em salas grandes.",
+        "A janela da engrenagem não troca mais os botões de lugar."
       ],
       "atualizado": "2026-12-22"
     },
@@ -142,7 +141,7 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.3.4",
+      "version": "0.3.6",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
@@ -157,20 +156,21 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "c52fcbbe4751487815c33f592a7c69a73b555a86f33d18be5a0519ebeb1b6157",
+      "sha256": "950ebed654dc54b74eea0da9119b5481d9d8a081ba56b9eaa585f04b49782842",
       "novidades": [
         "Na nevasca caem presentes no mapa: ande até um e pegue.",
         "Impostor: botão SABOTAR PRESENTE na nevasca, quando estiver liberado no CRICRI BR.",
         "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro.",
-        "O lobby muda com quem ganhar o Placar Bem x Mal."
+        "O lobby muda com quem ganhar o Placar Bem x Mal.",
+        "Com a conta ligada, o enfeite de Natal aparece no menu e já na primeira sala."
       ],
-      "atualizado": "2026-12-21"
+      "atualizado": "2026-12-22"
     },
     {
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.7",
+      "version": "0.2.10",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
@@ -186,11 +186,13 @@
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "84e587bd7556fc5827f2d277485be400cdea073b0397ee08b650939c5cb7fd40",
+      "sha256": "b868c21edc3cd000f85906ed1de603d1a8c85cb0116c2d19a4df3585822dc527",
       "novidades": [
-        "Cabelo e chapéu juntos, com cor, quando estiver liberado no CRICRI BR.",
+        "O cartão de quem chama a reunião já abre com a roupa certa.",
         "O chapéu e a roupa aparecem certos desde o começo da partida.",
-        "As cores da roupa ficam certas na ejeção do mapa Fungle."
+        "As cores da roupa ficam certas na ejeção do mapa Fungle.",
+        "Tela de fim de jogo nova, quando estiver liberado no CRICRI BR.",
+        "Corrigido: o Cosmicubo abre de novo ao tocar em Ver cubo."
       ],
       "atualizado": "2026-12-22"
     }
