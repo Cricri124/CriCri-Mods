@@ -60,6 +60,10 @@ public class InteropEmbutidoTest {
         new File(ctx.getNoBackupFilesDir(), "interop-conferido.txt").delete();
     }
 
+    private static long semHash(File[] arquivos) {
+        return java.util.Arrays.stream(arquivos).filter(f -> !f.getName().equals(InteropPronto.HASH)).count();
+    }
+
     @Test
     public void oStableAbreOInteropDeDentroDoAppSemGerar() throws Exception {
         assumeTrue("só nos builds sem download", !BuildConfig.ALLOW_RUNTIME_DOWNLOADS);
@@ -79,7 +83,8 @@ public class InteropEmbutidoTest {
         if (original.isDirectory()) {
             File[] doCelular = original.listFiles();
             assertTrue(doCelular != null);
-            assertEquals(doCelular.length, abertos.length);
+            // (22/12) a marca do app (HASH) só existe do lado do app: a cópia do celular pode vir com ou sem ela; conta o resto
+            assertEquals(semHash(doCelular), semHash(abertos));
             for (File f : doCelular) {
                 if (f.getName().equals(InteropPronto.HASH)) continue;
                 assertEquals("diferente: " + f.getName(), sha256(f), sha256(new File(interop, f.getName())));
