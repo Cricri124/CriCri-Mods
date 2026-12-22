@@ -78,7 +78,7 @@ public class BolhaDaFilaTest {
         estado("esperando", 15);
         assertNull("ainda longe", titulo());
         estado("esperando", 14);
-        assertEquals("Falta pouco para a sua vez!", titulo());
+        assertEquals("Sua vez está perto!", titulo());
         assertNull("não abre nada sozinho", aberto());
         jogoAberto(true);
         estado("esperando", 13);
@@ -93,7 +93,7 @@ public class BolhaDaFilaTest {
     @Test
     public void saiuEVoltouLogo_naoRepete_eSairDaFilaTiraOAviso() throws Exception {
         estado("esperando", 5);
-        assertEquals("Falta pouco para a sua vez!", titulo());
+        assertEquals("Sua vez está perto!", titulo());
         bolha.onDestroy();
         assertNull("saiu da fila", titulo());
         nasce();
@@ -103,7 +103,7 @@ public class BolhaDaFilaTest {
         app.getSharedPreferences("fila_da_live", Context.MODE_PRIVATE).edit().putLong("perto", System.currentTimeMillis() - BolhaDaFila.PERTO_DE_NOVO_MS - 1).commit();
         nasce();
         estado("esperando", 5);
-        assertEquals("outra ida à fila, bem depois", "Falta pouco para a sua vez!", titulo());
+        assertEquals("outra ida à fila, bem depois", "Sua vez está perto!", titulo());
     }
 
     @Test
