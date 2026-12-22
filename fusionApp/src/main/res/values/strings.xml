@@ -30,7 +30,7 @@
     <string name="atalho_negado_texto">O celular não deixou. Permita “Atalhos da tela inicial” nas permissões do app.</string>
     <string name="atalho_abrir_permissoes">Abrir permissões</string>
     <string name="chave_br_titulo">Conta do CRICRI BR</string>
-    <string name="chave_br_sem">Liga sozinha na 1ª sala do CRICRI BR. Sem site, sem chave.</string>
+    <string name="chave_br_sem">Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.</string>
     <string name="chave_br_ligada">Ligada</string>
     <string name="chave_br_outro_jeito">Tenho uma chave do site</string>
     <string name="chave_br_ajuda">Como funciona?</string>
@@ -61,14 +61,14 @@
     <string name="chave_br_apagar">Apagar a chave deste celular</string>
     <string name="chave_br_mais">Opções do CRICRI BR</string>
     <string name="chave_br_colada">Chave guardada neste celular.</string>
-    <string name="chave_br_invalida">A chave tem \"cc_\" no começo. Copie de novo em Minha conta → Chave do mod.</string>
+    <string name="chave_br_invalida">Essa chave não está certa. No site, abra Minha conta, toque em Chave do mod e copie de novo.</string>
     <string name="chave_br_apagada">Chave apagada deste celular.</string>
     <string name="chave_br_conectar">Entrar no CRICRI BR</string>
     <string name="chave_br_colar_manual">Colar chave</string>
     <string name="chave_br_abrir_de_novo">Abrir site</string>
     <string name="chave_br_abrindo">Confirme no site e volte para o app.</string>
     <string name="chave_br_conectada">Conta do CRICRI BR conectada.</string>
-    <string name="chave_br_recusada">O site recusou. Abra o link NO MESMO celular, na mesma internet (Wi-Fi ou 4G), e toque em CONFIRMAR.</string>
+    <string name="chave_br_recusada">Não deu certo. Abra o site neste mesmo celular, com a mesma internet, e toque em CONFIRMAR.</string>
     <string name="chave_br_venceu">O tempo acabou. Toque de novo para abrir o site.</string>
     <string name="twitch_br_ligar">Ligar a Twitch</string>
     <string name="live_guia_link">Como jogar em live</string>
@@ -183,8 +183,8 @@
     </plurals>
     <string name="conta_renovar_curto">Renovar agora</string>
     <string name="conta_vencido_curto">O login venceu</string>
-    <string name="conta_recusado_curto">O jogo recusou o login do Google. Entre de novo.</string>
-    <string name="conta_recusado_format">O jogo recusou o login do Google (%1$s). Entre de novo.</string>
+    <string name="conta_recusado_curto">O jogo não aceitou a sua entrada. Entre de novo com o Google.</string>
+    <string name="conta_recusado_format">O jogo não aceitou a sua entrada (%1$s). Entre de novo com o Google.</string>
     <string name="entrou_titulo_format">Entrou como %1$s</string>
     <string name="entrou_abrindo_jogo">Abrindo o Among Us…</string>
     <string name="entrou_voltando_jogo">Voltando para o jogo…</string>
@@ -203,24 +203,24 @@
     <string name="login_folha_primeira">Entrar com o Google</string>
     <string name="login_folha_dura">O login do jogo dura 1 hora. Leva uns 20 segundos:</string>
     <string name="login_folha_passo1">Escolha a sua conta do Google</string>
-    <string name="login_folha_passo2">Na página da Innersloth, toque no ✓ lá em cima</string>
-    <string name="login_folha_dica">Não viu o ✓? Toque em ⋮ → Compartilhar → CriCri Mods.</string>
+    <string name="login_folha_passo2">Depois, toque no ✓ lá em cima</string>
+    <string name="login_folha_dica">Não achou o ✓? Toque nos 3 pontinhos (⋮), em Compartilhar e em CriCri Mods.</string>
     <string name="login_folha_passo3">O jogo abre sozinho, com o seu nome</string>
     <string name="login_folha_passo3_app">Pronto: você volta para o app</string>
     <string name="login_folha_desenho">A barra do navegador, com o ✓ no canto direito</string>
     <string name="login_folha_endereco" translatable="false">accounts.innersloth.com</string>
     <string name="login_folha_entrar">ENTRAR COM O GOOGLE</string>
-    <string name="login_folha_convidado_perde">(não entra no CRICRI BR: sem o seu nome, fila e ranking)</string>
+    <string name="login_folha_convidado_perde">(não entra nas salas do CriCri nem na fila da live)</string>
     <string name="login_cancelar">Agora não</string>
-    <string name="login_lembrete">Na página da Innersloth, toque no ✓ lá em cima</string>
+    <string name="login_lembrete">Escolha a sua conta e toque no ✓ lá em cima</string>
     <string name="login_usar_este">Usar este login</string>
-    <string name="conta_colar_vazio">Não tem nada copiado. Copie o endereço da página da Innersloth primeiro.</string>
+    <string name="conta_colar_vazio">Não tem nada copiado. Primeiro, copie o endereço da página do login.</string>
     <string name="conta_sem_navegador">Não achei um navegador neste aparelho.</string>
     <string name="conta_compartilhar_label">Entrar no CriCri Mods</string>
     <string name="conta_erro_title">Não deu pra entrar</string>
     <string name="conta_fechar">Fechar</string>
     <string name="conta_erro_nao_pedido">Pra entrar, toque em Entrar dentro do CriCri Mods.</string>
-    <string name="conta_erro_sem_endereco">Não achei o login. Compartilhe a página da Innersloth, a que abre depois de escolher a conta.</string>
+    <string name="conta_erro_sem_endereco">Não achei o login. Escolha a sua conta e compartilhe a página que abrir depois.</string>
     <string name="conta_erro_nao_google">Aqui só dá pra entrar com o Google.</string>
     <string name="conta_erro_token">Esse login não vale pro Among Us. Toque em Entrar de novo.</string>
     <string name="conta_erro_sem_among_us">Essa conta do Google ainda não tem conta do Among Us. Entre uma vez no Among Us normal com ela e tente de novo.</string>
@@ -259,7 +259,7 @@
     <string name="entrada_titulo">É a sua vez!</string>
     <string name="entrada_titulo_proxima">Você joga na próxima!</string>
     <string name="entrada_abrindo">Abrindo o Among Us…</string>
-    <string name="entrada_conectando">Conectando…</string>
+    <string name="entrada_conectando">Procurando a sala…</string>
     <string name="entrada_entrando">Entrando na sala…</string>
     <string name="espera_mods">Carregando os mods…</string>
     <string name="espera_so_desta_vez">Preparando a versão nova do jogo… vai reabrir sozinho</string>

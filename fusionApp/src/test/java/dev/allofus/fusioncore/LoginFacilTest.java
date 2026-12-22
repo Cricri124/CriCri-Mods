@@ -104,7 +104,7 @@ public class LoginFacilTest {
         assertEquals("Entrar de novo com o Google", texto(folha, R.id.login_folha_titulo));
         assertEquals("O jogo abre sozinho, com o seu nome", texto(folha, R.id.login_folha_passo3));
         assertEquals("ENTRAR COM O GOOGLE", texto(folha, R.id.login_folha_entrar));
-        assertEquals(BuildConfig.LOGIN_PELA_INNERSLOTH ? "Toque em \"Merge Google Play\" e escolha a sua conta"
+        assertEquals(BuildConfig.LOGIN_PELA_INNERSLOTH ? "Toque no botão \"Merge Google Play\" e escolha a sua conta"
                 : "Escolha a sua conta do Google", texto(folha, R.id.login_folha_passo1));
         assertTudoNaTela(folha);
         assertNadaCortado(folha.getWindow().getDecorView());
@@ -237,7 +237,7 @@ public class LoginFacilTest {
         try (FileOutputStream f = new FileOutputStream(new File(ctx.getNoBackupFilesDir(), "cricri-conta.recusado"))) {
             f.write(new JSONObject().put("nome", "Jogador").put("motivo", "InvalidAuth").toString().getBytes(StandardCharsets.UTF_8));
         }
-        assertEquals("O jogo recusou o login do Google (InvalidAuth). Entre de novo.", texto(naConta(), R.id.conta_status));
+        assertEquals("O jogo não aceitou a sua entrada (InvalidAuth). Entre de novo com o Google.", texto(naConta(), R.id.conta_status));
     }
 
     @Test @Config(qualifiers = "w320dp-h640dp-port-xhdpi")

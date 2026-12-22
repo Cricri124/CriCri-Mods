@@ -64,7 +64,7 @@ public class TelaDaEntradaTest {
         espera(8_000);
         TelaDaEntrada.passo("conectando");
         espera(100);
-        assertEquals("Conectando…", frase());
+        assertEquals("Procurando a sala…", frase());
         TelaDaEntrada.passo("entrando");
         espera(100);
         assertEquals("Entrando na sala…", frase());
