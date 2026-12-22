@@ -7,12 +7,14 @@
     android:background="@color/cricri_fundo"
     android:orientation="vertical">
 
+    <!-- (22/12, 40208) As bolinhas ganham 10dp de folga e o texto some aos poucos na borda de cima ao rolar: deitado, o texto do passo 3 encostava nelas. -->
     <LinearLayout
         android:id="@+id/bv_pontos"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="20dp"
+        android:layout_marginBottom="10dp"
         android:importantForAccessibility="no"
         android:orientation="horizontal" />
 
@@ -21,7 +23,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fadingEdgeLength="24dp"
+        android:fillViewport="true"
+        android:requiresFadingEdge="vertical">
 
         <LinearLayout
             android:id="@+id/bv_pagina"

@@ -287,6 +287,15 @@ public class LoginFacilTest {
         assertEquals(convidado.getHeight(), visivel.height());
     }
 
+    /** (22/12, 40208) Celular deitado (o Redmi da prova: 820x360 dp, menos as barras): o botão e "Jogar como convidado" aparecem
+     *  inteiros sem rolar. Em pé eles ficavam abaixo da dobra; a folha deitada (layout-land) põe os dois do lado dos passos. */
+    @Test @Config(qualifiers = "w800dp-h320dp-land-xhdpi")
+    public void folha_deitado_botaoEConvidadoSemRolar() throws Exception {
+        comAFolha("-deitado");
+        assertTudoNaTela(FolhaDoLogin.ultima);
+        assertNadaCortado(FolhaDoLogin.ultima.getWindow().getDecorView());
+    }
+
     // ---------- "Entrou ✓" ----------
 
     @Test

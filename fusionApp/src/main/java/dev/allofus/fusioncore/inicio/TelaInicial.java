@@ -28,6 +28,8 @@ public final class TelaInicial {
     private static final int PRETO = 0xFF121212;
     /** Tablet e tela larga: o conteúdo para de esticar aqui. */
     private static final int LARGURA_MAXIMA_EM_PE = 480, LARGURA_MAXIMA_DEITADO = 960;
+    /** Deitado num celular baixo, o botão grande encolhe até aqui (em pé ele tem 87 dp no desenho). */
+    private static final int MENOR_JOGAR_DEITADO = 76;
 
     private final Activity tela;
     private final ViewGroup lugar;
@@ -51,6 +53,41 @@ public final class TelaInicial {
         centralizar(c.screenWidthDp);
         lugar.addView(raiz);
         mostrarMais(false);
+        if (deitado) {
+            View.OnLayoutChangeListener caber = (v, esq, cima, dir, baixo, antes1, antes2, antes3, antes4) -> caberDeitado();
+            achar(R.id.inicio_rolagem).addOnLayoutChangeListener(caber);
+            achar(R.id.inicio_conteudo).addOnLayoutChangeListener(caber);
+        }
+    }
+
+    /** (22/12, 40208) Deitado num celular baixo (o Redmi da prova tem 310 dp de altura útil; o desenho, 342), MAIS OPÇÕES ficava embaixo da
+     *  dobra. Só quando a altura não dá, o botão grande encolhe o que falta (até {@link #MENOR_JOGAR_DEITADO} dp, com o ícone junto). Em pé e
+     *  em tela alta fica a medida do desenho; com a letra do Android grande, o que não couber rola, como antes. */
+    private void caberDeitado() {
+        if (maisAberto) return;   // aberto, a lista desce e a tela rola até ela: o botão grande não muda por isso
+        ScrollView rolagem = achar(R.id.inicio_rolagem);
+        View jogar = achar(R.id.inicio_jogar), aviso = achar(R.id.inicio_aviso_fila);
+        View ultimo = aviso.getVisibility() == View.VISIBLE ? aviso : achar(R.id.inicio_mais);
+        if (rolagem.getHeight() == 0 || ultimo.getHeight() == 0 || jogar.getHeight() == 0) return;
+        android.graphics.Rect r = new android.graphics.Rect(0, 0, ultimo.getWidth(), ultimo.getHeight());
+        rolagem.offsetDescendantRectToMyCoords(ultimo, r);
+        int sobra = rolagem.getHeight() - rolagem.getPaddingBottom() - dp(4) - r.bottom;
+        Resources res = tela.getResources();
+        int desenho = res.getDimensionPixelSize(R.dimen.inicio_jogar_altura);
+        int altura = Math.max(Math.min(desenho, jogar.getHeight() + sobra), Math.min(desenho, dp(MENOR_JOGAR_DEITADO)));
+        if (Math.abs(altura - jogar.getMinimumHeight()) <= 1) return;
+        ImageView icone = achar(R.id.inicio_jogar_icone);
+        int lado = Math.min(res.getDimensionPixelSize(R.dimen.inicio_jogar_icone), altura - dp(17));
+        // depois do layout: mudar a medida no meio dele não vale
+        jogar.post(() -> {
+            jogar.setMinimumHeight(altura);
+            ViewGroup.LayoutParams lp = icone.getLayoutParams();
+            if (lp.width != lado || lp.height != lado) {
+                lp.width = lado;
+                lp.height = lado;
+                icone.setLayoutParams(lp);
+            }
+        });
     }
 
     public <T extends View> T achar(int id) { return raiz.findViewById(id); }

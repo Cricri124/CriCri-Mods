@@ -80,7 +80,9 @@ import dev.allofus.fusioncore.tools.ModsManager;
 public class TelaInicialTest {
     private static final String JOGO = "com.innersloth.spacemafia";
     private static final String DEITADO = "w800dp-h342dp-land-xxhdpi", PEQUENO = "w320dp-h568dp-port-xhdpi",
-            PEQUENO_DEITADO = "w568dp-h320dp-land-xhdpi";
+            PEQUENO_DEITADO = "w568dp-h320dp-land-xhdpi",
+            /** O Redmi da prova deitado: 1640 x 720 a 320 dpi, menos as barras do Android = 820 x 310 dp. */
+            REDMI_DEITADO = "w820dp-h310dp-land-xhdpi", REDMI_EM_PE = "w360dp-h770dp-port-xhdpi";
     private static final String ABERTA = "[{\"id\":\"7\",\"nick\":\"CriCri\",\"aoVivo\":true,\"filaAberta\":true,\"pausada\":false,\"naFila\":20,"
             + "\"url\":\"https://www.youtube.com/watch?v=abc\"}]";
     private static final String EM_PAUSA = "[{\"id\":\"7\",\"nick\":\"CriCri\",\"aoVivo\":true,\"filaAberta\":false,\"pausada\":true,\"naFila\":20}]";
@@ -451,6 +453,66 @@ public class TelaInicialTest {
         assertTrue("sobra embaixo", rolagem.getChildAt(0).getHeight() <= rolagem.getHeight());
         assertInteiro(tela, R.id.inicio_jogar);
         assertInteiro(tela, R.id.inicio_mais);
+    }
+
+    /** (22/12, 40208) No tamanho do desenho deitado, com JOGAR (a situação do desenho), o botão grande fica com a medida aprovada. Com
+     *  "Jogar sem conta" embaixo (fora do desenho deitado) ele perde no máximo 4 dp para MAIS OPÇÕES não encostar na borda. */
+    @Test @Config(qualifiers = DEITADO)
+    public void deitado_tamanhoDoDesenho_botaoNaoEncolhe() throws Exception {
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        int primeira = tela.findViewById(R.id.inicio_jogar).getHeight();
+        assertTrue("primeira vez: " + primeira / dp, primeira >= 121 * dp - 1 && primeira <= 125 * dp + 1);
+        assertInteiro(tela, R.id.inicio_mais);
+        tela.finish();
+        tela = abrirPronto();
+        assertEquals("pronto", 125 * dp, tela.findViewById(R.id.inicio_jogar).getHeight(), 1.5f);
+    }
+
+    /** (22/12, 40208) Deitado no Redmi (310 dp de altura útil; o desenho tem 342): MAIS OPÇÕES aparece inteiro sem rolar com "Jogar sem
+     *  conta", com JOGAR e com a fila aberta. O botão grande só encolhe o que falta, nunca abaixo de 76 dp; abrir MAIS OPÇÕES não o muda. */
+    @Test @Config(qualifiers = REDMI_DEITADO)
+    public void deitado_celularBaixo_maisOpcoesInteiroSemRolar() throws Exception {
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        conferir(tela, "redmi-deitado-primeira-vez");
+        for (int id : new int[] { R.id.inicio_jogar, R.id.inicio_legenda, R.id.inicio_dupla, R.id.inicio_mais }) assertInteiro(tela, id);
+        View jogar = tela.findViewById(R.id.inicio_jogar);
+        int encolhido = jogar.getHeight();
+        System.out.println("REDMI deitado: botão grande com " + encolhido / dp + " dp");
+        assertTrue("encolheu: " + encolhido / dp, encolhido < 125 * dp - 1 && encolhido >= 76 * dp - 1);
+        tela.findViewById(R.id.inicio_mais).performClick();
+        esperar();
+        assertEquals("abrir MAIS OPÇÕES não mexe no botão grande", encolhido, jogar.getHeight());
+        tela.findViewById(R.id.inicio_mais).performClick();
+        esperar();
+        assertEquals(encolhido, jogar.getHeight());
+        tela.finish();
+
+        tela = abrirPronto();
+        conferir(tela, "redmi-deitado-pronto");
+        assertInteiro(tela, R.id.inicio_jogar);
+        assertInteiro(tela, R.id.inicio_mais);
+        System.out.println("REDMI deitado, JOGAR: " + tela.findViewById(R.id.inicio_jogar).getHeight() / dp + " dp");
+        tela.finish();
+
+        FilaDeTeste.lives = ABERTA;
+        tela = abrirPronto();
+        conferir(tela, "redmi-deitado-fila");
+        for (int id : new int[] { R.id.inicio_acao, R.id.inicio_jogar, R.id.inicio_mais }) assertInteiro(tela, id);
+        System.out.println("REDMI deitado, fila: " + tela.findViewById(R.id.inicio_jogar).getHeight() / dp + " dp");
+    }
+
+    /** O Redmi em pé (a foto que falta do celular): a medida aprovada, sem mudança. */
+    @Test @Config(qualifiers = REDMI_EM_PE)
+    public void emPe_redmi_medidaDoDesenho() throws Exception {
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        conferir(tela, "redmi-em-pe-primeira-vez");
+        assertEquals(87 * dp, tela.findViewById(R.id.inicio_jogar).getHeight(), 1.5f);
     }
 
     @Test @Config(qualifiers = DEITADO)

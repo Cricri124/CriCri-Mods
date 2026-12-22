@@ -9,7 +9,6 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -20,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -108,6 +108,9 @@ public final class Guia {
 
     @SuppressLint("ViewConstructor")
     static final class GuiaView extends FrameLayout {
+        /** As cores da tela inicial nova: o amarelo do "falta" e o texto claro embaixo do botão grande. */
+        private static final int AMARELO = 0xFFF7C71F, CLARO = 0xFFCFE0DD;
+
         static final String TAG = "cricri_guia";
 
         private final List<Passo> passos;
@@ -132,24 +135,21 @@ public final class Guia {
             escuro.setColor(Color.argb(200, 6, 4, 8));
             borda.setStyle(Paint.Style.STROKE);
             borda.setStrokeWidth(dp(2));
-            borda.setColor(ContextCompat.getColor(activity, R.color.cricri_accent));
+            // (22/12, 40208) as cores e a letra da tela inicial nova: o amarelo do "falta", a caixa escura de contorno preto e a Barlow
+            borda.setColor(AMARELO);
 
             painel = new LinearLayout(activity);
             painel.setOrientation(LinearLayout.VERTICAL);
             int p = dp(18);
             painel.setPadding(p, dp(16), p, dp(10));
-            GradientDrawable fundo = new GradientDrawable();
-            fundo.setColor(ContextCompat.getColor(activity, R.color.cricri_barra));
-            fundo.setCornerRadius(dp(12));
-            fundo.setStroke(dp(1), ContextCompat.getColor(activity, R.color.cricri_linha));
-            painel.setBackground(fundo);
+            painel.setBackground(new dev.allofus.fusioncore.inicio.DesenhoDoMenu.Caixa(activity, 0xFF292929, 0xFF121212, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
             painel.setElevation(0);
 
-            contador = textoComo(activity, 14, false);
-            contador.setTextColor(ContextCompat.getColor(activity, R.color.cricri_secundario));
-            titulo = textoComo(activity, 20, true);
+            contador = textoComo(activity, 14, R.font.barlow_bold);
+            contador.setTextColor(CLARO);
+            titulo = textoComo(activity, 21, R.font.barlow_black);
             titulo.setPadding(0, dp(4), 0, 0);
-            texto = textoComo(activity, 16, false);
+            texto = textoComo(activity, 16, R.font.barlow_semibold);
             texto.setPadding(0, dp(6), 0, dp(10));
             texto.setLineSpacing(0, 1.15f);
             painel.addView(contador);
@@ -162,7 +162,8 @@ public final class Guia {
             // a quiet text button next to the filled "Próximo"
             pular = new MaterialButton(activity);
             pular.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT));
-            pular.setTextColor(Color.argb(200, 255, 255, 255));
+            pular.setTextColor(CLARO);
+            pular.setTypeface(ResourcesCompat.getFont(activity, R.font.barlow_bold));
             pular.setElevation(0);
             pular.setStateListAnimator(null);
             pular.setText(R.string.guia_pular);
@@ -170,8 +171,10 @@ public final class Guia {
             // light and neutral (dark text on near-white, about 15:1): white on the orange was 3:1 at this size, and the orange
             // is JOGAR's
             proximo = new MaterialButton(activity);
-            proximo.setTextColor(ContextCompat.getColor(activity, R.color.cricri_fundo));
-            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.cricri_texto)));
+            // o verde-água do botão grande com a letra escura dele (9:1)
+            proximo.setTextColor(0xFF0B2F2A);
+            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2CE8C9));
+            proximo.setTypeface(ResourcesCompat.getFont(activity, R.font.barlow_black));
             proximo.setRippleColor(android.content.res.ColorStateList.valueOf(Color.argb(40, 0, 0, 0)));
             proximo.setOnClickListener(v -> {
                 if (atual + 1 < passos.size()) irPara(atual + 1); else terminar();
@@ -203,11 +206,11 @@ public final class Guia {
 
         private androidx.activity.OnBackPressedCallback voltar;
 
-        private TextView textoComo(Context c, int sp, boolean negrito) {
+        private TextView textoComo(Context c, int sp, int letra) {
             TextView t = new TextView(c);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-            t.setTextColor(Color.WHITE);
-            if (negrito) t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+            t.setTextColor(0xFFF5F7FF);
+            t.setTypeface(ResourcesCompat.getFont(c, letra));
             return t;
         }
 
@@ -221,7 +224,7 @@ public final class Guia {
             String quanto = getContext().getString(R.string.guia_contador_format, indice + 1, passos.size());
             contador.setText(passo.feito ? getContext().getString(R.string.guia_contador_feito_format, quanto,
                     getContext().getString(R.string.guia_feito)) : quanto);
-            contador.setTextColor(ContextCompat.getColor(getContext(), passo.feito ? R.color.cricri_ok : R.color.cricri_secundario));
+            contador.setTextColor(passo.feito ? ContextCompat.getColor(getContext(), R.color.cricri_ok) : CLARO);
             titulo.setText(passo.titulo);
             texto.setText(passo.texto);
             boolean ultimo = indice + 1 >= passos.size();
