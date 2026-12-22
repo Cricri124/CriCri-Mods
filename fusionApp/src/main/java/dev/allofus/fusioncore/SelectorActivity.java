@@ -531,7 +531,7 @@ public class SelectorActivity extends AppCompatActivity {
                 esquecerFilaPendente();
                 Toast.makeText(this, R.string.live_entrou, Toast.LENGTH_SHORT).show();
                 populateLive();
-                if (!pedirBateria(true)) maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+                maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
                 return;
             }
             if (r.semChave) {
@@ -907,11 +907,6 @@ public class SelectorActivity extends AppCompatActivity {
         if (!GameRuntime.jogoAberto()) {
             dev.allofus.fusioncore.tools.TesterFundador.avisarEntrada(this, () -> TelaTesterFundador.mostrarSeGanhou(this));
         }
-        if (jogarDepoisDaBateria) {
-            jogarDepoisDaBateria = false;
-            maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
-            return;
-        }
         // Mods from the site (signed catalog), in the background; the list redraws if something new arrived.
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();
@@ -926,8 +921,6 @@ public class SelectorActivity extends AppCompatActivity {
             findViewById(R.id.selector_root).postDelayed(() -> {
                 if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) oferecerRelatorio(erro);
             }, 450);
-        } else if (!lancandoAgora && !GameRuntime.jogoAberto() && pedirBateria(false)) {
-            // one window at a time
         } else if (!lancandoAgora && !Guia.jaVisto(this)) {
             findViewById(R.id.selector_root).postDelayed(() -> {
                 if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) mostrarGuia();
@@ -973,29 +966,6 @@ public class SelectorActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.avaliar_sim, (d, w) -> abrirPaginaNaLoja())
                 .setNegativeButton(R.string.avaliar_agora_nao, null)
                 .show();
-    }
-
-    // (22/12, ele: "pede pra desligar a otimização de bateria") Only for who waited in the live queue, once, with AGORA NÃO (tools/BateriaDaFila).
-    // Either answer goes on: right after entering the queue, the game opens now or on the way back from the Android screen.
-    private boolean jogarDepoisDaBateria;
-
-    private boolean pedirBateria(boolean jogarDepois) {
-        if (!dev.allofus.fusioncore.tools.BateriaDaFila.devePedir(this)) return false;
-        dev.allofus.fusioncore.tools.BateriaDaFila.marcarPedido(this);
-        boolean[] abriu = new boolean[1];
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.bateria_titulo)
-                .setMessage(dev.allofus.fusioncore.tools.BateriaDaFila.texto())
-                .setPositiveButton(R.string.bateria_abrir, (d, w) -> {
-                    abriu[0] = dev.allofus.fusioncore.tools.BateriaDaFila.abrir(this);
-                    jogarDepoisDaBateria = jogarDepois && abriu[0];
-                })
-                .setNegativeButton(R.string.bateria_agora_nao, null)
-                .setOnDismissListener(d -> {
-                    if (jogarDepois && !abriu[0] && !isFinishing()) maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
-                })
-                .show();
-        return true;
     }
 
     private void abrirPaginaNaLoja() {
