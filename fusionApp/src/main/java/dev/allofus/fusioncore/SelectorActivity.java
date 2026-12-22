@@ -267,6 +267,8 @@ public class SelectorActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // (22/12) só o ENSAIO (pacote ...ensaio, nunca vai à Play) aceita o passo do céu pelo Intent, para medir no celular
+        if (BuildConfig.APPLICATION_ID.endsWith(".ensaio")) dev.allofus.fusioncore.inicio.TelaInicial.ensaio(getIntent());
         GameRuntime.inicioPorCima = GameRuntime.jogoAberto();   // (22/12) opened on top of the running game: GameRuntime.voltarAoJogo
         Utilities.init(this);
         setContentView(R.layout.activity_selector);

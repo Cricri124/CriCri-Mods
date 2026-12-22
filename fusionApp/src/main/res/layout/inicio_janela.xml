@@ -15,6 +15,18 @@
     android:paddingEnd="14dp"
     android:paddingBottom="18dp">
 
+    <!-- (22/12 15h30) O céu numa view só dele, atrás: a cada quadro só ela é redesenhada; o texto e as luzes ficam guardados por cima. -->
+    <FrameLayout
+        android:id="@+id/inicio_ceu_caixa"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+    <View
+        android:id="@+id/inicio_ceu"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
     <LinearLayout
         android:id="@+id/inicio_vidro"
         android:layout_width="match_parent"
@@ -205,4 +217,5 @@
                 app:contornoGrossura="2.6dp" />
         </FrameLayout>
     </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

@@ -43,13 +43,21 @@ public final class TelaInicial {
     private boolean deitado, maisAberto;
     private EstadoDoInicio estado;
 
-    /** (22/12, 40208) O céu vivo: 5 quadros por segundo, 15 na estrela cadente e no brilho do JOGAR (a cada 8 s); a bateria e as animações do Android
-     *  são olhadas a cada 1 s andando e a cada 2 s parado. */
-    public static final long QUADRO_MS = 200, RAPIDO_MS = 66, BRILHO_A_CADA_MS = 8000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000,
-            ESCONDIDA_MS = 500;
-    // (22/12 15h20, medido no Redmi) Cada quadro custa uns 12 ms de CPU somando as threads (o Vulkan do Android tem um custo fixo por
-    // quadro; o desenho em si é 0,7 ms e só o vidro é redesenhado). A 20 quadros por segundo o app ia a 19–31% de um núcleo. Agora: 5 por
-    // segundo com as estrelas andando devagar e piscando, e 15 por segundo só no segundo da estrela cadente e no brilho do JOGAR.
+    /** (22/12, 40208) O céu vivo: 15 quadros por segundo; o brilho do JOGAR a cada 8 s; a bateria e as animações do Android são olhadas
+     *  a cada 1 s andando e a cada 2 s parado. */
+    public static final long QUADRO_MS = 66, BRILHO_A_CADA_MS = 8000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500;
+    // (22/12 15h30, medido no Redmi) A 20 quadros por segundo o app ia a 19–31% de um núcleo: cada quadro tem um custo fixo do Android
+    // (Vulkan) e o vidro era o fundo do texto, então o texto com contorno era desenhado de novo a cada quadro. Agora o céu é uma view só
+    // dele, atrás, e o texto e as luzes ficam guardados numa camada pronta (LAYER_TYPE_HARDWARE) enquanto o céu anda.
+    /** Só no ENSAIO (pacote ...ensaio), para medir no celular sem montar de novo: o passo e a camada podem vir do Intent. */
+    private static long quadroMs = QUADRO_MS;
+    private static boolean comCamada = true;
+
+    public static void ensaio(@Nullable android.content.Intent i) {
+        if (i == null) return;
+        quadroMs = Math.max(16, i.getLongExtra("ceu_ms", QUADRO_MS));
+        comCamada = i.getBooleanExtra("ceu_camada", true);
+    }
     private DesenhoDoMenu.Vidro vidro;
     private DesenhoDoMenu.Brilho brilho;
     /** Entre o onResume e o onPause. */
@@ -120,7 +128,7 @@ public final class TelaInicial {
         achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
         achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
         vidro = new DesenhoDoMenu.Vidro(tela);
-        achar(R.id.inicio_vidro).setBackground(vidro);
+        achar(R.id.inicio_ceu).setBackground(vidro);
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
             achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
         }
@@ -303,6 +311,15 @@ public final class TelaInicial {
 
     private void parar() {
         if (raiz != null) raiz.removeCallbacks(passo);
+        camada(false);
+    }
+
+    /** O texto e as luzes do vidro numa camada pronta enquanto o céu anda: o quadro do céu não desenha as letras de novo. */
+    private void camada(boolean sim) {
+        if (raiz == null) return;
+        View conteudo = achar(R.id.inicio_vidro);
+        int tipo = sim && comCamada ? View.LAYER_TYPE_HARDWARE : View.LAYER_TYPE_NONE;
+        if (conteudo.getLayerType() != tipo) conteudo.setLayerType(tipo, null);
     }
 
     private void passo() {
@@ -320,6 +337,7 @@ public final class TelaInicial {
                 vidro.invalidateSelf();
                 brilho.invalidateSelf();
             }
+            camada(false);
             raiz.postDelayed(passo, OLHAR_PARADO_MS);
             return;
         }
@@ -346,15 +364,8 @@ public final class TelaInicial {
         vidro.tempo(agora, !brilho.correndo());
         vidro.invalidateSelf();
         if (brilhava || brilho.correndo()) brilho.invalidateSelf();
-        // devagar (5 por segundo) com as estrelas; rápido (15) só com a cadente ou o brilho passando, e o passo cai bem na hora deles
-        long espera;
-        if (vidro.cadenteNoAr() || brilho.correndo()) espera = RAPIDO_MS;
-        else {
-            long proximo = vidro.proximaCadente();
-            if (podeBrilhar()) proximo = Math.min(proximo, proximoBrilho);
-            espera = Math.max(RAPIDO_MS / 2, Math.min(QUADRO_MS, proximo - agora));
-        }
-        raiz.postOnAnimationDelayed(passo, espera);
+        camada(true);
+        raiz.postOnAnimationDelayed(passo, quadroMs);
     }
 
     /** O brilho do JOGAR só com tudo pronto para jogar: o botão grande é JOGAR, nada pede outro toque e o guia não está na tela. */

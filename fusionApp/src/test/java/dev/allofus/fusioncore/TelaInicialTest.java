@@ -728,20 +728,23 @@ public class TelaInicialTest {
         ActivityController<SelectorActivity> c = Robolectric.buildActivity(SelectorActivity.class).setup();
         esperar();
         TelaInicial inicio = c.get().inicio;
-        View vidro = c.get().findViewById(R.id.inicio_vidro);
+        View vidro = c.get().findViewById(R.id.inicio_ceu_caixa);
         assertTrue("o céu anda com a tela na frente", inicio.vidro().andando());
         Bitmap antes = desenhar(vidro);
         int q0 = inicio.quadros();
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int passos = inicio.quadros() - q0;
-        // (15h20) 5 passos por segundo, 15 só no segundo da cadente (aos 2 s): uns 25 em 3 s, nunca mais de 30 por segundo
-        assertTrue("3 s: " + passos + " passos", passos >= 12 && passos <= 3000 / TelaInicial.RAPIDO_MS + 2);
+        // 15 passos por segundo: uns 45 em 3 s
+        assertTrue("3 s: " + passos + " passos", passos >= 30 && passos <= 3000 / TelaInicial.QUADRO_MS + 2);
+        assertEquals("o texto do vidro fica numa camada pronta enquanto o céu anda", View.LAYER_TYPE_HARDWARE,
+                c.get().findViewById(R.id.inicio_vidro).getLayerType());
         assertFalse("as estrelas andaram", antes.sameAs(desenhar(vidro)));
         c.pause();
         int parado = inicio.quadros();
         Bitmap pausado = desenhar(vidro);
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         assertEquals("no onPause, nenhum passo", parado, inicio.quadros());
+        assertEquals("parado, sem a camada", View.LAYER_TYPE_NONE, c.get().findViewById(R.id.inicio_vidro).getLayerType());
         assertTrue("e o desenho fica onde estava", pausado.sameAs(desenhar(vidro)));
         c.resume();
         ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
@@ -753,7 +756,7 @@ public class TelaInicialTest {
         medir(c.get());
         ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
         int depois = inicio.quadros() - antesDeVirar;
-        assertTrue("virou: " + depois + " passos em 3 s", depois >= 12 && depois <= 3000 / TelaInicial.RAPIDO_MS + 3);
+        assertTrue("virou: " + depois + " passos em 3 s", depois >= 30 && depois <= 3000 / TelaInicial.QUADRO_MS + 3);
     }
 
     /** Bateria em economia ou animações desligadas no Android: o desenho parado da folha 1, sem passos; acabou a economia, anda de novo. */
@@ -761,7 +764,7 @@ public class TelaInicialTest {
     public void ceuVivo_economiaEAnimacoesDesligadas_desenhoParado() throws Exception {
         SelectorActivity tela = abrirPronto();
         TelaInicial inicio = tela.inicio;
-        View vidro = tela.findViewById(R.id.inicio_vidro);
+        View vidro = tela.findViewById(R.id.inicio_ceu_caixa);
         android.os.PowerManager energia = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
         ((org.robolectric.shadows.ShadowPowerManager) org.robolectric.shadow.api.Shadow.extract(energia)).setIsPowerSaveMode(true);
         ShadowLooper.idleMainLooper(TelaInicial.OLHAR_ANDANDO_MS + 100, TimeUnit.MILLISECONDS);
