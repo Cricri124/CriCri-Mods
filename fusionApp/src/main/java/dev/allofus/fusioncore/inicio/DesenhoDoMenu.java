@@ -79,14 +79,19 @@ public final class DesenhoDoMenu {
 
         /** Faixas claras em diagonal, no mesmo ângulo e porcentagem do linear-gradient do desenho. */
         final void faixas(Canvas c, RectF area, float graus, int[] cores, float[] pontos) {
+            p.setColor(0xFF000000);
+            p.setShader(gradiente(area, graus, cores, pontos));
+            c.drawRect(area, p);
+            p.setShader(null);
+        }
+
+        /** O degradê das faixas, para quem desenha muitas vezes e guarda o pronto (o {@link Vidro}). */
+        static LinearGradient gradiente(RectF area, float graus, int[] cores, float[] pontos) {
             double a = Math.toRadians(graus);
             float dx = (float) Math.sin(a), dy = (float) -Math.cos(a);
             float meio = (Math.abs(area.width() * dx) + Math.abs(area.height() * dy)) / 2;
             float cx = area.centerX(), cy = area.centerY();
-            p.setColor(0xFF000000);
-            p.setShader(new LinearGradient(cx - dx * meio, cy - dy * meio, cx + dx * meio, cy + dy * meio, cores, pontos, Shader.TileMode.CLAMP));
-            c.drawRect(area, p);
-            p.setShader(null);
+            return new LinearGradient(cx - dx * meio, cy - dy * meio, cx + dx * meio, cy + dy * meio, cores, pontos, Shader.TileMode.CLAMP);
         }
 
         static int transparente(int cor) { return cor & 0x00FFFFFF; }
@@ -253,29 +258,250 @@ public final class DesenhoDoMenu {
         }
     }
 
-    /** O vidro da janela: espaço escuro, cinco estrelas e o reflexo fraco. */
+    /**
+     * O vidro da janela: espaço escuro, estrelas e o reflexo fraco.
+     *
+     * (22/12, 40208, o CriCri: "o app assim tá muito congelado") Com a tela na frente, o espaço anda sozinho, como o fundo do menu do
+     * jogo: estrelas em 3 distâncias correndo devagar para a esquerda (as de longe menores, mais fracas e mais lentas), um brilho leve
+     * em algumas e, de 15 a 25 s, uma estrela cadente. Desenho nosso: só pontos e um risco, nenhuma peça do jogo. Quem dá o passo é a
+     * {@link TelaInicial} ({@link #tempo}), no máximo 30 vezes por segundo; parado ({@link #parado}: bateria em economia, animações
+     * desligadas no Android) fica o desenho da folha 1, com as cinco estrelas. Nada é criado a cada quadro: as estrelas nascem aqui, e o
+     * recorte e o reflexo quando o tamanho muda.
+     */
     public static final class Vidro extends Desenho {
-        /** x%, y%, raio em dp. */
+        /** O desenho parado (o da folha 1): x%, y%, raio em dp. */
         private static final float[][] ESTRELAS = { { .97f, .08f, 1.3f }, { .88f, .30f, 1.3f }, { .96f, .46f, 1.15f }, { .60f, .04f, 1.15f }, { .02f, .04f, 1.3f } };
         private static final int[] CORES = { 0xFFFFFFFF, 0xFFCFD6DC, 0xFF9999AA, 0xFFAAAABB, 0xFFFFFFFF };
+        /** As 3 distâncias (longe, meio, perto): quantas estrelas, raio em dp, velocidade em dp por segundo e a luz (0 a 255). */
+        private static final int[] QUANTAS = { 16, 9, 5 };
+        private static final float[] RAIO = { .65f, .95f, 1.3f };
+        private static final float[] VELOCIDADE = { 2f, 4f, 7.5f };
+        private static final int[] LUZ = { 105, 165, 225 };
+        /** A estrela cadente: de quanto em quanto tempo (ms), quanto dura no céu e o tamanho do rastro (dp). */
+        public static final int CADENTE_MIN = 15000, CADENTE_MAX = 25000, CADENTE_DURA = 900;
+        private static final float RASTRO = 34, CADENTE_ANDA = .32f;
+        /** Para a esquerda e um pouco para baixo (já com o tamanho 1). */
+        private static final float CAD_DX = -.88f, CAD_DY = .47f;
+        private static final int PEDACOS_DO_RASTRO = 7;
 
-        public Vidro(Context c) { super(c); }
+        private final int total;
+        private final float[] x, y, raio, velocidade, fase, periodo;
+        private final int[] luz, cor;
+        private final boolean[] pisca;
+        private final java.util.Random sorte = new java.util.Random(2212);
+        private final RectF fora = new RectF(), miolo = new RectF();
+        private final Path recorte = new Path();
+        private LinearGradient reflexo;
+        private boolean vivo;
+        private long agora, inicio = -1, proximaCadente, comecoDaCadente = -1;
+        /** Onde a cadente nasce, em fração do vidro. */
+        private float cadX, cadY;
+
+        public Vidro(Context c) {
+            super(c);
+            total = QUANTAS[0] + QUANTAS[1] + QUANTAS[2];
+            x = new float[total];
+            y = new float[total];
+            raio = new float[total];
+            velocidade = new float[total];
+            fase = new float[total];
+            periodo = new float[total];
+            luz = new int[total];
+            cor = new int[total];
+            pisca = new boolean[total];
+            int i = 0;
+            for (int camada = 0; camada < 3; camada++) {
+                for (int k = 0; k < QUANTAS[camada]; k++, i++) {
+                    x[i] = sorte.nextFloat();
+                    y[i] = .03f + .94f * sorte.nextFloat();
+                    raio[i] = RAIO[camada] * (.85f + .3f * sorte.nextFloat());
+                    velocidade[i] = VELOCIDADE[camada] * (.9f + .2f * sorte.nextFloat());
+                    luz[i] = LUZ[camada];
+                    cor[i] = CORES[1 + sorte.nextInt(3)] & 0x00FFFFFF;
+                    if (sorte.nextInt(3) == 0) cor[i] = 0x00FFFFFF;
+                    // um brilho leve só nas do meio e de perto, uma em cada três
+                    pisca[i] = camada > 0 && sorte.nextInt(3) == 0;
+                    fase[i] = (float) (sorte.nextFloat() * Math.PI * 2);
+                    periodo[i] = 2.2f + 2.6f * sorte.nextFloat();
+                }
+            }
+        }
+
+        @Override protected void onBoundsChange(@NonNull Rect b) {
+            fora.set(b);
+            miolo.set(fora);
+            miolo.inset(2.5f * dp, 2.5f * dp);
+            recorte.reset();
+            recorte.addRoundRect(miolo, 6.5f * dp, 6.5f * dp, Path.Direction.CW);
+            int a = 0x12FFFFFF, bb = 0x0DFFFFFF, t = 0x00FFFFFF;
+            reflexo = miolo.isEmpty() ? null
+                    : gradiente(miolo, 115, new int[] { t, t, a, a, t, t, bb, bb, t, t }, new float[] { 0, .62f, .62f, .72f, .72f, .75f, .75f, .78f, .78f, 1 });
+        }
+
+        /** Um passo do céu, no relógio do Android ({@code SystemClock.uptimeMillis}). {@code podeCadente}: nada mais está pulsando. */
+        public void tempo(long agoraMs, boolean podeCadente) {
+            vivo = true;
+            agora = agoraMs;
+            if (inicio < 0) {
+                inicio = agoraMs;
+                proximaCadente = agoraMs + intervalo();
+            }
+            if (comecoDaCadente >= 0 && agoraMs - comecoDaCadente >= CADENTE_DURA) comecoDaCadente = -1;
+            if (comecoDaCadente < 0 && agoraMs >= proximaCadente) {
+                if (podeCadente) {
+                    comecoDaCadente = agoraMs;
+                    cadX = .5f + .45f * sorte.nextFloat();
+                    cadY = .04f + .3f * sorte.nextFloat();
+                    proximaCadente = agoraMs + intervalo();
+                } else {
+                    proximaCadente = agoraMs + 1500;   // espera o brilho do JOGAR passar: uma coisa de cada vez
+                }
+            }
+        }
+
+        /** A tela voltou para a frente: a cadente não cai logo na volta (o relógio andou enquanto ela estava atrás). */
+        public void voltou(long agoraMs) {
+            comecoDaCadente = -1;
+            if (inicio >= 0 && proximaCadente < agoraMs + CADENTE_MIN / 3) proximaCadente = agoraMs + CADENTE_MIN / 3;
+        }
+
+        /** O desenho parado da folha 1 (bateria em economia ou animações desligadas no Android). */
+        public void parado() {
+            vivo = false;
+            comecoDaCadente = -1;
+        }
+
+        public boolean andando() { return vivo; }
+
+        public boolean cadenteNoAr() { return comecoDaCadente >= 0; }
+
+        /** Para os testes e o vídeo de prova: quando cai a próxima. */
+        public long proximaCadente() { return proximaCadente; }
+
+        private long intervalo() { return CADENTE_MIN + sorte.nextInt(CADENTE_MAX - CADENTE_MIN + 1); }
 
         @Override public void draw(@NonNull Canvas c) {
-            RectF r = new RectF(getBounds());
-            caixa(c, r, 9, 0xFF121212);
-            RectF miolo = dentro(r, 2.5f);
+            if (miolo.isEmpty()) return;
+            caixa(c, fora, 9, 0xFF121212);
             caixa(c, miolo, 6.5f, 0xFF05070A);
-            Path recorte = new Path();
-            recorte.addRoundRect(miolo, 6.5f * dp, 6.5f * dp, Path.Direction.CW);
             c.save();
             c.clipPath(recorte);
-            int a = 0x12FFFFFF, b = 0x0DFFFFFF, t = 0x00FFFFFF;
-            faixas(c, miolo, 115, new int[] { t, t, a, a, t, t, b, b, t, t }, new float[] { 0, .62f, .62f, .72f, .72f, .75f, .75f, .78f, .78f, 1 });
-            for (int i = 0; i < ESTRELAS.length; i++) {
-                p.setColor(CORES[i]);
-                c.drawCircle(miolo.left + miolo.width() * ESTRELAS[i][0], miolo.top + miolo.height() * ESTRELAS[i][1], ESTRELAS[i][2] * dp, p);
+            if (reflexo != null) {
+                p.setColor(0xFF000000);
+                p.setShader(reflexo);
+                c.drawRect(miolo, p);
+                p.setShader(null);
             }
+            if (vivo) {
+                estrelas(c);
+                cadente(c);
+            } else {
+                for (int i = 0; i < ESTRELAS.length; i++) {
+                    p.setColor(CORES[i]);
+                    c.drawCircle(miolo.left + miolo.width() * ESTRELAS[i][0], miolo.top + miolo.height() * ESTRELAS[i][1], ESTRELAS[i][2] * dp, p);
+                }
+            }
+            c.restore();
+        }
+
+        private void estrelas(Canvas c) {
+            float t = (agora - inicio) / 1000f, larguraDp = miolo.width() / dp;
+            for (int i = 0; i < total; i++) {
+                float r = raio[i] * dp;
+                // anda a largura do vidro mais o tamanho dela: sai inteira por um lado e entra inteira pelo outro
+                float f = x[i] - velocidade[i] * t / (larguraDp + 2 * raio[i]);
+                f -= (float) Math.floor(f);
+                float px = miolo.left - r + f * (miolo.width() + 2 * r);
+                float py = miolo.top + y[i] * miolo.height();
+                int a = luz[i];
+                if (pisca[i]) a = (int) (a * (.8f + .2f * (float) Math.sin(fase[i] + t * (float) (Math.PI * 2) / periodo[i])));
+                p.setColor((a << 24) | cor[i]);
+                c.drawCircle(px, py, r, p);
+            }
+        }
+
+        private void cadente(Canvas c) {
+            if (comecoDaCadente < 0) return;
+            float k = (agora - comecoDaCadente) / (float) CADENTE_DURA;
+            if (k < 0 || k >= 1) return;
+            float anda = miolo.width() * CADENTE_ANDA;
+            float hx = miolo.left + cadX * miolo.width() + CAD_DX * anda * k;
+            float hy = miolo.top + cadY * miolo.height() + CAD_DY * anda * k;
+            // acende rápido e apaga devagar
+            float forca = k < .15f ? k / .15f : k > .6f ? (1 - k) / .4f : 1;
+            float rastro = RASTRO * dp * Math.min(1, k * 3);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            for (int j = 0; j < PEDACOS_DO_RASTRO; j++) {
+                float a0 = j / (float) PEDACOS_DO_RASTRO, a1 = (j + 1) / (float) PEDACOS_DO_RASTRO;
+                p.setStrokeWidth((1.6f - 1.1f * a0) * dp);
+                p.setColor(((int) (220 * forca * (1 - a0)) << 24) | 0xFFFFFF);
+                c.drawLine(hx - CAD_DX * rastro * a0, hy - CAD_DY * rastro * a0, hx - CAD_DX * rastro * a1, hy - CAD_DY * rastro * a1, p);
+            }
+            p.setStyle(Paint.Style.FILL);
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setColor(((int) (255 * forca) << 24) | 0xFFFFFF);
+            c.drawCircle(hx, hy, 1.4f * dp, p);
+        }
+    }
+
+    /**
+     * (22/12, 40208) O brilho que passa no botão JOGAR a cada 6 s, só com tudo pronto para jogar: uma faixa de luz no ângulo das listras
+     * do botão, por cima dele (fica no foreground, junto do toque). Quem dá o passo é a {@link TelaInicial}. Nada criado a cada quadro.
+     */
+    public static final class Brilho extends Desenho {
+        public static final int DURA = 900;
+        /** O ângulo das listras do botão (118 graus): a cada dp para baixo, a faixa anda isto para a esquerda. */
+        private static final float INCLINA = .53f;
+        private final RectF miolo = new RectF();
+        private final Path recorte = new Path();
+        private LinearGradient luz;
+        private float largura;
+        private long comeco = -1, agora;
+
+        public Brilho(Context c) { super(c); }
+
+        @Override protected void onBoundsChange(@NonNull Rect b) {
+            miolo.set(b);
+            miolo.bottom -= Botao.SOMBRA * dp;
+            miolo.inset(3 * dp, 3 * dp);
+            recorte.reset();
+            if (miolo.isEmpty()) return;
+            recorte.addRoundRect(miolo, 6 * dp, 6 * dp, Path.Direction.CW);
+            largura = 30 * dp;
+            luz = new LinearGradient(0, 0, largura, 0, new int[] { 0x00FFFFFF, 0x73FFFFFF, 0x00FFFFFF }, null, Shader.TileMode.CLAMP);
+        }
+
+        public void comecar(long agoraMs) {
+            comeco = agoraMs;
+            agora = agoraMs;
+        }
+
+        /** @return se ainda está passando */
+        public boolean tempo(long agoraMs) {
+            agora = agoraMs;
+            if (comeco >= 0 && agoraMs - comeco >= DURA) comeco = -1;
+            return comeco >= 0;
+        }
+
+        public boolean correndo() { return comeco >= 0; }
+
+        public void apagar() { comeco = -1; }
+
+        @Override public void draw(@NonNull Canvas c) {
+            if (comeco < 0 || luz == null || miolo.isEmpty()) return;
+            float k = (agora - comeco) / (float) DURA;
+            if (k < 0 || k >= 1) return;
+            float h = miolo.height();
+            float x = miolo.left - largura + k * (miolo.width() + largura + INCLINA * h);
+            c.save();
+            c.clipPath(recorte);
+            c.translate(x, miolo.top);
+            c.skew(-INCLINA, 0);
+            p.setColor(0xFF000000);
+            p.setShader(luz);
+            c.drawRect(0, 0, largura, h, p);
+            p.setShader(null);
             c.restore();
         }
     }

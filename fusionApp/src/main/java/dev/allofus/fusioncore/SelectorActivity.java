@@ -1011,6 +1011,8 @@ public class SelectorActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        // (22/12, 40208) o céu da primeira tela anda só com ela na frente
+        if (inicio != null) inicio.aberta(true);
         atualizarSino(false);
         // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
         dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
@@ -1078,6 +1080,13 @@ public class SelectorActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         ouvirARede();
+    }
+
+    // (22/12, 40208) Something in front (the game, the login, another app): the sky of the first screen stops where it is.
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (inicio != null) inicio.aberta(false);
     }
 
     // Left for home, another app or the game: the browser is not needed. Left to open the login tab: it stays.

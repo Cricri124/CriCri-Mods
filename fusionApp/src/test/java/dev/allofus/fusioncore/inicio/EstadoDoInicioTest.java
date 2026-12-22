@@ -92,11 +92,20 @@ public class EstadoDoInicioTest {
         confere(d, Situacao.LOGIN_RECUSADO, R.string.inicio_falta_1, Grande.ENTRAR, Luz.CERTO, Luz.FALTA, Luz.CERTO);
     }
 
-    @Test public void faltaAContaDoCricriBr() {
+    /** (22/12, 40208) Entrou com o Google e ainda não entrou numa sala do CRICRI BR: não há passo para fazer antes de jogar (a conta do
+     *  CRICRI BR liga sozinha na sala), então tudo verde e PODE JOGAR!, sem o ! amarelo que assustou o CriCri. */
+    @Test public void faltaAContaDoCricriBr_entrouComOGoogle_tudoVerde() {
         Dados d = pronto();
         d.contaBr = false;
         d.fila = Fila.ABERTA;   // sem a conta, a fila não vale
-        confere(d, Situacao.FALTA_CONTA_BR, R.string.inicio_falta_1, Grande.JOGAR, Luz.CERTO, Luz.FALTA, Luz.CERTO);
+        confere(d, Situacao.FALTA_CONTA_BR, R.string.inicio_pode_jogar, Grande.JOGAR, Luz.CERTO, Luz.CERTO, Luz.CERTO);
+        EstadoDoInicio e = new EstadoDoInicio(d);
+        assertEquals("o JOGAR sozinho, sem link embaixo", Link.NENHUM, e.link);
+        assertEquals(Acao.NENHUMA, e.acao);
+        assertEquals(R.string.inicio_abre_com_mods, e.legenda);
+        // o login venceu ou foi recusado: aí falta mesmo entrar, e o amarelo volta
+        d.loginValido = false;
+        confere(d, Situacao.LOGIN_VENCIDO, R.string.inicio_falta_1, Grande.JOGAR, Luz.CERTO, Luz.FALTA, Luz.CERTO);
     }
 
     @Test public void mods_desligadosOuNaoTestados() {
@@ -124,6 +133,9 @@ public class EstadoDoInicioTest {
             if (e.titulo == R.string.inicio_falta_1) assertEquals("caso " + caso, 1, amarelas);
             if (e.titulo == R.string.inicio_falta_2) assertEquals("caso " + caso, 2, amarelas);
             if (e.titulo == R.string.inicio_pronto) assertEquals("caso " + caso, 0, amarelas);
+            // (22/12, 40208) PODE JOGAR! nunca vem com a CONTA amarela, e com o login valendo a CONTA é verde
+            if (e.titulo == R.string.inicio_pode_jogar) assertTrue("caso " + caso, e.conta != Luz.FALTA);
+            if (d.loginValido) assertEquals("caso " + caso, Luz.CERTO, e.conta);
         }
     }
 

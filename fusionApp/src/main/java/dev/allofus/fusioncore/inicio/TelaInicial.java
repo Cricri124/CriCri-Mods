@@ -1,10 +1,16 @@
 package dev.allofus.fusioncore.inicio;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.os.Build;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,6 +43,18 @@ public final class TelaInicial {
     private boolean deitado, maisAberto;
     private EstadoDoInicio estado;
 
+    /** (22/12, 40208) O céu vivo: no máximo 30 quadros por segundo; o brilho do JOGAR a cada 6 s; a bateria e as animações do Android
+     *  são olhadas a cada 1 s andando e a cada 2 s parado. */
+    public static final long QUADRO_MS = 33, BRILHO_A_CADA_MS = 6000, OLHAR_ANDANDO_MS = 1000, OLHAR_PARADO_MS = 2000, ESCONDIDA_MS = 500;
+    private DesenhoDoMenu.Vidro vidro;
+    private DesenhoDoMenu.Brilho brilho;
+    /** Entre o onResume e o onPause. */
+    private boolean aberta;
+    private long proximoBrilho, proximaOlhada;
+    private boolean economia;
+    private int quadros;
+    private final Runnable passo = this::passo;
+
     public TelaInicial(Activity tela, ViewGroup lugar) {
         this.tela = tela;
         this.lugar = lugar;
@@ -44,6 +62,7 @@ public final class TelaInicial {
 
     /** Monta (ou monta de novo, quando o celular vira ou a letra do Android muda). Depois disto os toques precisam ser ligados de novo. */
     public void montar() {
+        parar();   // antes de tirar a tela velha: o passo dela sai da fila do Android junto
         lugar.removeAllViews();
         Configuration c = tela.getResources().getConfiguration();
         deitado = c.orientation == Configuration.ORIENTATION_LANDSCAPE;
@@ -53,6 +72,7 @@ public final class TelaInicial {
         centralizar(c.screenWidthDp);
         lugar.addView(raiz);
         mostrarMais(false);
+        if (aberta) andar();
         if (deitado) {
             View.OnLayoutChangeListener caber = (v, esq, cima, dir, baixo, antes1, antes2, antes3, antes4) -> caberDeitado();
             achar(R.id.inicio_rolagem).addOnLayoutChangeListener(caber);
@@ -95,7 +115,8 @@ public final class TelaInicial {
     private void vestir() {
         achar(R.id.inicio_topo).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF292929, PRETO, 2.5f, 9, 0xFF0C0C0C, 3, 0, 0));
         achar(R.id.inicio_janela).setBackground(new DesenhoDoMenu.Janela(tela));
-        achar(R.id.inicio_vidro).setBackground(new DesenhoDoMenu.Vidro(tela));
+        vidro = new DesenhoDoMenu.Vidro(tela);
+        achar(R.id.inicio_vidro).setBackground(vidro);
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda }) {
             achar(id).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF4A7F79, PRETO, 2, 7).comFolga(4, 7));
         }
@@ -106,7 +127,12 @@ public final class TelaInicial {
         achar(R.id.bloco_atualizacao).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF15181F, 0xFF0B0D10, 3, 11, 0, 0, 0xFF3B424E, 1.5f));
         achar(R.id.inicio_mods).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
         achar(R.id.inicio_conta).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
-        achar(R.id.inicio_jogar).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.AGUA));
+        View jogar = achar(R.id.inicio_jogar);
+        jogar.setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.AGUA));
+        // o brilho que passa fica por cima, junto do desenho do toque (que continua igual)
+        brilho = new DesenhoDoMenu.Brilho(tela);
+        Drawable toque = jogar.getForeground();
+        jogar.setForeground(toque == null ? brilho : new LayerDrawable(new Drawable[] { toque, brilho }));
         achar(R.id.inicio_mais_lista).setBackground(
                 new DesenhoDoMenu.Caixa(tela, 0xFF15181F, 0xFF0B0D10, 3, 11, 0, 0, 0xFF3B424E, 1.5f).retaEmCima());
         View pe = raiz.findViewById(R.id.inicio_pe);   // só em pé: deitado, o botão grande fica na coluna da direita
@@ -246,6 +272,105 @@ public final class TelaInicial {
     }
 
     public EstadoDoInicio estado() { return estado; }
+
+    // ------------------------------------------------------------------ o céu vivo
+
+    /**
+     * (22/12, 40208) A tela está na frente (onResume) ou não (onPause). O céu só anda com ela na frente e visível; no onPause ele para
+     * onde está, sem nenhum passo na fila do Android.
+     */
+    public void aberta(boolean sim) {
+        aberta = sim;
+        if (sim) andar();
+        else parar();
+    }
+
+    private void andar() {
+        if (raiz == null || vidro == null) return;
+        raiz.removeCallbacks(passo);
+        long agora = SystemClock.uptimeMillis();
+        vidro.voltou(agora);
+        proximoBrilho = Math.max(proximoBrilho, agora + BRILHO_A_CADA_MS);
+        proximaOlhada = 0;
+        passo();
+    }
+
+    private void parar() {
+        if (raiz != null) raiz.removeCallbacks(passo);
+    }
+
+    private void passo() {
+        if (!aberta || raiz == null || vidro == null) return;
+        long agora = SystemClock.uptimeMillis();
+        if (agora >= proximaOlhada) {
+            economia = deveFicarParado();
+            proximaOlhada = agora + (economia ? OLHAR_PARADO_MS : OLHAR_ANDANDO_MS);
+        }
+        if (economia) {
+            // bateria em economia ou animações desligadas: o desenho parado da folha 1, olhando de novo de vez em quando
+            if (vidro.andando() || brilho.correndo()) {
+                vidro.parado();
+                brilho.apagar();
+                vidro.invalidateSelf();
+                brilho.invalidateSelf();
+            }
+            raiz.postDelayed(passo, OLHAR_PARADO_MS);
+            return;
+        }
+        if (!raiz.isShown()) {
+            // outra aba na frente: nada desenha, só confere de novo daqui a pouco
+            raiz.postDelayed(passo, ESCONDIDA_MS);
+            return;
+        }
+        quadros++;
+        // brilhava: para apagar o último quadro do brilho quando ele acaba (senão a faixa fica parada no fim do botão)
+        boolean brilhava = brilho.correndo();
+        brilho.tempo(agora);
+        if (!podeBrilhar()) {
+            brilho.apagar();
+            proximoBrilho = Math.max(proximoBrilho, agora + BRILHO_A_CADA_MS);
+        } else if (!brilho.correndo() && agora >= proximoBrilho) {
+            // uma coisa de cada vez: com a estrela cadente no céu ou o guia explicando a tela, o brilho espera
+            if (vidro.cadenteNoAr() || guiaNaTela()) proximoBrilho = agora + 500;
+            else {
+                brilho.comecar(agora);
+                proximoBrilho = agora + BRILHO_A_CADA_MS;
+            }
+        }
+        vidro.tempo(agora, !brilho.correndo());
+        vidro.invalidateSelf();
+        if (brilhava || brilho.correndo()) brilho.invalidateSelf();
+        raiz.postOnAnimationDelayed(passo, QUADRO_MS);
+    }
+
+    /** O brilho do JOGAR só com tudo pronto para jogar: o botão grande é JOGAR, nada pede outro toque e o guia não está na tela. */
+    private boolean podeBrilhar() {
+        EstadoDoInicio e = estado;
+        if (e == null || e.grande != EstadoDoInicio.Grande.JOGAR || e.acao != EstadoDoInicio.Acao.NENHUMA || maisAberto) return false;
+        if (e.titulo != R.string.inicio_pronto && e.titulo != R.string.inicio_pode_jogar) return false;
+        return achar(R.id.inicio_jogar).isShown();
+    }
+
+    /** O balão do guia (Guia) está explicando a tela: olhado só quando o brilho ia passar, a cada 6 s. */
+    private boolean guiaNaTela() {
+        return tela.getWindow() != null && tela.getWindow().getDecorView().findViewWithTag("cricri_guia") != null;
+    }
+
+    /** Bateria em economia ou animações desligadas no Android (Programador > escala de animação, ou a acessibilidade). */
+    private boolean deveFicarParado() {
+        PowerManager energia = (PowerManager) tela.getSystemService(android.content.Context.POWER_SERVICE);
+        if (energia != null && energia.isPowerSaveMode()) return true;
+        if (Build.VERSION.SDK_INT >= 26) return !ValueAnimator.areAnimatorsEnabled();
+        return Settings.Global.getFloat(tela.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+    }
+
+    /** Para os testes e o vídeo de prova. */
+    public DesenhoDoMenu.Vidro vidro() { return vidro; }
+
+    public DesenhoDoMenu.Brilho brilho() { return brilho; }
+
+    /** Quantos passos o céu deu (para os testes: parado, não cresce). */
+    public int quadros() { return quadros; }
 
     // ------------------------------------------------------------------ mais opções
 

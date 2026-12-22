@@ -29,7 +29,7 @@
     <string name="inicio_texto_sem_conta">Sem conta: você joga sem o seu nome e as suas roupas.</string>
     <string name="inicio_texto_vencido">Toque em JOGAR e entre de novo com o Google.</string>
     <string name="inicio_texto_recusado">O jogo não aceitou o login. Entre de novo com o Google.</string>
-    <string name="inicio_texto_falta_br">Toque em JOGAR e entre numa sala do CRICRI BR. Sua conta liga sozinha.</string>
+    <string name="inicio_texto_falta_br">Toque em JOGAR e entre numa sala do CRICRI BR.</string>
     <string name="inicio_texto_mod_nao_testado">Um mod ainda não foi testado nesta versão do jogo. Deu problema? Desligue em MODS.</string>
     <string name="inicio_texto_sem_mods">Os mods estão desligados. Para ligar, toque em MODS.</string>
     <string name="inicio_texto_sem_internet">Ligue o Wi-Fi ou os dados do celular.</string>
@@ -91,7 +91,8 @@
     <string name="inicio_conta_falta">falta entrar</string>
     <string name="inicio_conta_de_novo">login venceu</string>
     <string name="inicio_conta_sem">sem conta</string>
-    <string name="inicio_conta_ligar">falta ligar</string>
+    <!-- (22/12, 40208) entrou com o Google e o jogo não deu o nome -->
+    <string name="inicio_conta_conectada">Conectada</string>
     <string name="inicio_conta_ok">ligada</string>
 
     <!-- MAIS OPÇÕES -->

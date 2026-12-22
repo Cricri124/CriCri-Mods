@@ -224,8 +224,9 @@ public class PessoaUsandoTest {
         assertTrue(texto(tela, R.id.jogar_resumo).endsWith("falta ligar o CRICRI BR"));
         assertEquals("JOGAR\ne ligar a conta do CRICRI BR", texto(tela, R.id.play_button));
         tela.findViewById(R.id.nav_inicio).performClick();
-        assertEquals("a primeira tela diz o que falta", "FALTA 1 PASSO", texto(tela, R.id.inicio_titulo));
-        assertEquals("falta ligar", texto(tela, R.id.inicio_conta_sub));
+        // (22/12, 40208) entrou com o Google: nada falta antes de jogar (a conta do CRICRI BR liga sozinha na sala)
+        assertEquals("a primeira tela diz que pode jogar", "PODE JOGAR!", texto(tela, R.id.inicio_titulo));
+        assertEquals("Jogador Teste", texto(tela, R.id.inicio_conta_sub));
 
         // the next "Entrar de novo" goes straight to the same account (no list)
         if (Conta.pelaPaginaDaInnersloth()) {

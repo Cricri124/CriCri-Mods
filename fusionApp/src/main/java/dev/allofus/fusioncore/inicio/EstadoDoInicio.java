@@ -68,10 +68,14 @@ public final class EstadoDoInicio {
         this.d = d;
         situacao = situacao(d);
         jogo = d.temJogo ? Luz.CERTO : Luz.FALTA;
-        conta = d.loginValido && d.contaBr ? Luz.CERTO
+        // (22/12, 40208) entrou com o Google = CONTA verde, mesmo sem a conta do CRICRI BR ligada: ela liga sozinha na primeira sala do
+        // CRICRI BR, e não há passo nenhum para a pessoa fazer antes de jogar (o amarelo assustava o CriCri à toa). O amarelo é só para
+        // quando falta mesmo entrar: primeira vez, login vencido ou recusado.
+        conta = d.loginValido ? Luz.CERTO
                 : !d.loginValido && !d.jaEntrou && !d.loginRecusado && d.escolheuSemConta ? Luz.DESLIGADO : Luz.FALTA;
         // o título conta os passos ("FALTA 1 PASSO") e as luzes amarelas têm de bater com ele: mod não testado não é passo, então a luz
-        // dele só fica amarela quando não falta mais nada
+        // dele só fica amarela quando não falta mais nada. Sem a conta do CRICRI BR o texto da janela fala da sala do CRICRI BR, e a luz
+        // do mod não disputa com ele (como antes).
         boolean faltaPasso = situacao == Situacao.SEM_JOGO || situacao == Situacao.PRIMEIRA_VEZ || situacao == Situacao.LOGIN_RECUSADO
                 || situacao == Situacao.LOGIN_VENCIDO || situacao == Situacao.FALTA_CONTA_BR;
         mods = d.modsLigados == 0 ? Luz.DESLIGADO : d.modsTestados || faltaPasso ? Luz.CERTO : Luz.FALTA;
@@ -139,6 +143,7 @@ public final class EstadoDoInicio {
             case PRONTO:
                 return R.string.inicio_pronto;
             case SEM_CONTA:
+            case FALTA_CONTA_BR:
             case MOD_NAO_TESTADO:
             case SEM_MODS:
                 return R.string.inicio_pode_jogar;
@@ -216,7 +221,8 @@ public final class EstadoDoInicio {
             return r.getString(d.loginRecusado ? R.string.inicio_conta_falta : d.jaEntrou ? R.string.inicio_conta_de_novo
                     : d.escolheuSemConta ? R.string.inicio_conta_sem : R.string.inicio_conta_falta);
         }
-        if (!d.contaBr) return r.getString(R.string.inicio_conta_ligar);
+        // (22/12, 40208) entrou com o Google: o nome, como com tudo pronto (a conta do CRICRI BR liga sozinha na primeira sala)
+        if (!d.contaBr) return d.nome.isEmpty() ? r.getString(R.string.inicio_conta_conectada) : d.nome;
         return d.nome.isEmpty() ? r.getString(R.string.inicio_conta_ok) : d.nome;
     }
 

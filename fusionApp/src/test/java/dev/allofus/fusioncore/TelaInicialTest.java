@@ -55,7 +55,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import dev.allofus.fusioncore.inicio.EstadoDoInicio;
 import dev.allofus.fusioncore.inicio.EstadoDoInicio.Situacao;
+import dev.allofus.fusioncore.inicio.TelaInicial;
 import dev.allofus.fusioncore.tools.Atalho;
 import dev.allofus.fusioncore.tools.CentralDeAvisos;
 import dev.allofus.fusioncore.tools.CentralDeAvisosTest;
@@ -173,8 +175,11 @@ public class TelaInicialTest {
         entrou(3600);
         SelectorActivity tela = abrir();
         assertEquals(Situacao.FALTA_CONTA_BR, tela.inicio.estado().situacao);
-        assertEquals("falta ligar", texto(tela, R.id.inicio_conta_sub));
-        assertEquals("CONTA: falta", rotulo(tela, R.id.inicio_luz_conta));
+        // (22/12, 40208) entrou com o Google: CONTA verde com o nome, PODE JOGAR! e o caminho em uma frase (a conta liga na sala)
+        assertEquals("PODE JOGAR!", texto(tela, R.id.inicio_titulo));
+        assertEquals("Toque em JOGAR e entre numa sala do CRICRI BR.", texto(tela, R.id.inicio_texto));
+        assertEquals("Teste 1", texto(tela, R.id.inicio_conta_sub));
+        assertEquals("CONTA: certo", rotulo(tela, R.id.inicio_luz_conta));
         assertEquals("sem a conta, não pergunta da fila", 0, FilaDeTeste.perguntas);
         conferir(tela, "falta-conta-br");
     }
@@ -708,6 +713,147 @@ public class TelaInicialTest {
     }
 
     // ------------------------------------------------------------------ ajuda
+
+    // ------------------------------------------------------------------ o céu vivo (22/12, 40208)
+
+    /** O CriCri: "o app assim tá muito congelado". O céu anda com a tela na frente, no máximo 30 quadros por segundo, e no onPause para
+     *  onde está, sem nenhum passo na fila do Android. */
+    @Test
+    public void ceuVivo_andaNoMaximo30QuadrosPorSegundo_eParaNoOnPause() throws Exception {
+        instalarJogo();
+        entrou(3600);
+        ContaVisualDeTeste.guardar(ctx);
+        seteMods();
+        ActivityController<SelectorActivity> c = Robolectric.buildActivity(SelectorActivity.class).setup();
+        esperar();
+        TelaInicial inicio = c.get().inicio;
+        View vidro = c.get().findViewById(R.id.inicio_vidro);
+        assertTrue("o céu anda com a tela na frente", inicio.vidro().andando());
+        Bitmap antes = desenhar(vidro);
+        int q0 = inicio.quadros();
+        ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
+        int passos = inicio.quadros() - q0;
+        assertTrue("3 s: " + passos + " passos", passos >= 40 && passos <= 3000 / TelaInicial.QUADRO_MS + 2);
+        assertFalse("as estrelas andaram", antes.sameAs(desenhar(vidro)));
+        c.pause();
+        int parado = inicio.quadros();
+        Bitmap pausado = desenhar(vidro);
+        ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
+        assertEquals("no onPause, nenhum passo", parado, inicio.quadros());
+        assertTrue("e o desenho fica onde estava", pausado.sameAs(desenhar(vidro)));
+        c.resume();
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS);
+        assertTrue("voltou para a frente: anda de novo", inicio.quadros() > parado);
+        // virar o celular monta a tela de novo: um passo só na fila (não dois)
+        int antesDeVirar = inicio.quadros();
+        RuntimeEnvironment.setQualifiers(DEITADO);
+        c.configurationChange(new Configuration(RuntimeEnvironment.getApplication().getResources().getConfiguration()));
+        medir(c.get());
+        ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
+        int depois = inicio.quadros() - antesDeVirar;
+        assertTrue("virou: " + depois + " passos em 3 s", depois >= 40 && depois <= 3000 / TelaInicial.QUADRO_MS + 3);
+    }
+
+    /** Bateria em economia ou animações desligadas no Android: o desenho parado da folha 1, sem passos; acabou a economia, anda de novo. */
+    @Test
+    public void ceuVivo_economiaEAnimacoesDesligadas_desenhoParado() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        TelaInicial inicio = tela.inicio;
+        View vidro = tela.findViewById(R.id.inicio_vidro);
+        android.os.PowerManager energia = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        ((org.robolectric.shadows.ShadowPowerManager) org.robolectric.shadow.api.Shadow.extract(energia)).setIsPowerSaveMode(true);
+        ShadowLooper.idleMainLooper(TelaInicial.OLHAR_ANDANDO_MS + 100, TimeUnit.MILLISECONDS);
+        assertFalse("economia: o desenho parado", inicio.vidro().andando());
+        Bitmap a = desenhar(vidro);
+        int q = inicio.quadros();
+        ShadowLooper.idleMainLooper(3000, TimeUnit.MILLISECONDS);
+        assertEquals("parado, nenhum passo", q, inicio.quadros());
+        assertTrue(a.sameAs(desenhar(vidro)));
+        ((org.robolectric.shadows.ShadowPowerManager) org.robolectric.shadow.api.Shadow.extract(energia)).setIsPowerSaveMode(false);
+        ShadowLooper.idleMainLooper(TelaInicial.OLHAR_PARADO_MS + 100, TimeUnit.MILLISECONDS);
+        assertTrue("a economia acabou: anda de novo", inicio.vidro().andando());
+
+        java.lang.reflect.Method escala = android.animation.ValueAnimator.class.getMethod("setDurationScale", float.class);
+        try {
+            escala.invoke(null, 0f);
+            ShadowLooper.idleMainLooper(TelaInicial.OLHAR_ANDANDO_MS + 100, TimeUnit.MILLISECONDS);
+            assertFalse("animações desligadas no Android: parado", inicio.vidro().andando());
+        } finally {
+            escala.invoke(null, 1f);
+        }
+    }
+
+    /** A estrela cadente cai de 15 a 25 s e o brilho do JOGAR passa a cada 6 s (tudo pronto), nunca os dois ao mesmo tempo. */
+    @Test
+    public void ceuVivo_estrelaCadenteEBrilho_umaCoisaDeCadaVez() throws Exception {
+        SelectorActivity tela = abrirPronto();
+        TelaInicial inicio = tela.inicio;
+        long t0 = android.os.SystemClock.uptimeMillis(), primeira = -1;
+        int brilhos = 0;
+        boolean brilhava = false;
+        for (int i = 0; i < 30000 / 33; i++) {
+            ShadowLooper.idleMainLooper(33, TimeUnit.MILLISECONDS);
+            boolean cadente = inicio.vidro().cadenteNoAr(), brilho = inicio.brilho().correndo();
+            assertFalse("uma coisa de cada vez", cadente && brilho);
+            if (cadente && primeira < 0) primeira = android.os.SystemClock.uptimeMillis() - t0;
+            if (brilho && !brilhava) brilhos++;
+            brilhava = brilho;
+        }
+        assertTrue("o JOGAR brilhou umas 4 vezes em 30 s: " + brilhos, brilhos >= 3 && brilhos <= 5);
+        assertTrue("a primeira cadente de 15 a 25 s depois de abrir: " + primeira, primeira >= 13000 && primeira <= 27000);
+    }
+
+    /** Sem tudo pronto (primeira vez: ENTRAR COM O GOOGLE) o céu anda igual, mas o botão grande não brilha. */
+    @Test
+    public void ceuVivo_primeiraVez_oBotaoNaoBrilha() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        assertEquals(EstadoDoInicio.Grande.ENTRAR, tela.inicio.estado().grande);
+        for (int i = 0; i < 10000 / 33; i++) {
+            ShadowLooper.idleMainLooper(33, TimeUnit.MILLISECONDS);
+            assertFalse(tela.inicio.brilho().correndo());
+        }
+        assertTrue(tela.inicio.vidro().andando());
+    }
+
+    /** O vídeo de prova do céu, só com CRICRI_CEU_VIDEO=pasta: quadros a 15 por segundo, 8 s da tela e 2,4 s da primeira cadente. */
+    @Test @Config(qualifiers = REDMI_EM_PE)
+    public void ceuVivo_videoDeProva_emPe() throws Exception { videoDoCeu("em-pe"); }
+
+    @Test @Config(qualifiers = REDMI_DEITADO)
+    public void ceuVivo_videoDeProva_deitado() throws Exception { videoDoCeu("deitado"); }
+
+    private void videoDoCeu(String nome) throws Exception {
+        String pasta = System.getenv("CRICRI_CEU_VIDEO");
+        org.junit.Assume.assumeTrue("só para o vídeo de prova", pasta != null && !pasta.isEmpty());
+        File saida = new File(pasta, nome);
+        assertTrue(saida.isDirectory() || saida.mkdirs());
+        SelectorActivity tela = abrirPronto();
+        View raiz = tela.getWindow().getDecorView();
+        int n = 0;
+        long t0 = android.os.SystemClock.uptimeMillis();
+        StringBuilder marcas = new StringBuilder();
+        for (int i = 0; i < 8 * 15; i++, n++) {
+            ShadowLooper.idleMainLooper(66, TimeUnit.MILLISECONDS);
+            quadro(raiz, saida, n);
+        }
+        long falta = tela.inicio.vidro().proximaCadente() - android.os.SystemClock.uptimeMillis() - 400;
+        if (falta > 0) ShadowLooper.idleMainLooper(falta, TimeUnit.MILLISECONDS);
+        marcas.append("pulo no quadro ").append(n).append(" para ").append(android.os.SystemClock.uptimeMillis() - t0).append(" ms\n");
+        for (int i = 0; i < 36; i++, n++) {
+            ShadowLooper.idleMainLooper(66, TimeUnit.MILLISECONDS);
+            quadro(raiz, saida, n);
+        }
+        try (FileOutputStream out = new FileOutputStream(new File(saida, "marcas.txt"))) {
+            out.write(marcas.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static void quadro(View raiz, File pasta, int n) throws Exception {
+        try (FileOutputStream out = new FileOutputStream(new File(pasta, String.format(java.util.Locale.ROOT, "%04d.png", n)))) {
+            desenhar(raiz).compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
 
     private SelectorActivity abrir() {
         SelectorActivity a = Robolectric.buildActivity(SelectorActivity.class).setup().get();
