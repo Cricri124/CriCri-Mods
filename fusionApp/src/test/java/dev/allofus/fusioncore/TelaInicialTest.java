@@ -306,7 +306,7 @@ public class TelaInicialTest {
         FilaDeTeste.eu = "{\"fila\":{\"posicao\":3},\"filaVip\":{\"vip\":false}}";
         SelectorActivity tela = abrirPronto();
         assertEquals(Situacao.NA_FILA, tela.inicio.estado().situacao);
-        assertEquals("Você é o 3º. Deixe o jogo aberto: na sua vez ele entra na sala sozinho.", texto(tela, R.id.inicio_texto));
+        assertEquals("Você é o 3º. Deixe o jogo aberto. Na sua vez, toque em ESTOU AQUI.", texto(tela, R.id.inicio_texto));
         assertEquals("não oferece entrar outra vez", View.GONE, tela.findViewById(R.id.inicio_acao).getVisibility());
         assertEquals("Abre o jogo e espera a sua vez", texto(tela, R.id.inicio_legenda));
         conferir(tela, "ja-na-fila");

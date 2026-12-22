@@ -41,8 +41,8 @@
         <item quantity="other">%1$d pessoas esperando. %2$s</item>
     </plurals>
     <string name="inicio_texto_pausa">Ela já volta. Enquanto isso, jogue uma partida.</string>
-    <string name="inicio_texto_na_fila">Deixe o jogo aberto: na sua vez ele entra na sala sozinho.</string>
-    <string name="inicio_texto_na_fila_lugar">Você é o %1$dº. Deixe o jogo aberto: na sua vez ele entra na sala sozinho.</string>
+    <string name="inicio_texto_na_fila">Deixe o jogo aberto. Na sua vez, toque em ESTOU AQUI.</string>
+    <string name="inicio_texto_na_fila_lugar">Você é o %1$dº. Deixe o jogo aberto. Na sua vez, toque em ESTOU AQUI.</string>
     <string name="inicio_texto_na_fila_pausa">A fila está em pausa. Deixe o jogo aberto e espere.</string>
 
     <!-- as luzes -->

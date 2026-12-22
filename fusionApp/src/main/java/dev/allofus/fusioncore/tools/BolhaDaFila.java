@@ -54,7 +54,8 @@ import dev.allofus.fusioncore.hooks.GameRuntime;
  *   <li>com a permissão "Sobrepor a outros apps": uma bolha por cima de qualquer app (a live na Twitch, no YouTube...) com a posição, a
  *   seta de subiu e a chance da cadeira sorteada; arrastável; tocar abre o jogo. Some quando o jogo está na frente;</li>
  *   <li>no EMBARQUE (a pessoa joga na próxima partida) e na VEZ: vibra e abre o jogo sozinho ({@link EntradaRapidaActivity}: abre ou traz
- *   de volta o jogo; com a bolha visível o Android deixa o app abrir a tela). Dentro do jogo, o mod entra na sala sozinho;</li>
+ *   de volta o jogo; com a bolha visível o Android deixa o app abrir a tela). Dentro do jogo, a pessoa toca em ESTOU AQUI (na fila clássica não
+ *   precisa) e o mod entra na sala quando abre a vaga;</li>
  *   <li>sem a permissão: o aviso fixo mostra a posição, e na vez vira um aviso "É a sua vez!" que abre o jogo ao tocar.</li>
  * </ul>
  * <p>Quem liga é o app, quando a pessoa entra na fila por ele ({@link #naFila}), e o mod do jogo ({@link #ligar(String)}, pela ponte do
