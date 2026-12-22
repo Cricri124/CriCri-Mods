@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A partida do .NET no celular (ver Partida.cs). Sem dependência nenhuma. Vai sozinha em assets/partida.zip:
+       dotnet build embutidos/CriCriPartida -c Release   e   python ferramentas/poe-partida.py -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>CriCriPartida</AssemblyName>
+    <RootNamespace>CriCri</RootNamespace>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=src</PathMap>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+</Project>

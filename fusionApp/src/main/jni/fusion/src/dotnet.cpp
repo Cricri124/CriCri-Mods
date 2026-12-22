@@ -14,6 +14,23 @@ namespace fs = std::filesystem;
 
 void build_tpa(const char *directory, std::string &tpaList);
 
+// CriCri Mods (21/12, "abrir o jogo mais rápido"): o BepInEx e os mods não têm código pronto, e quem os compila é a linha principal do jogo,
+// sozinha, com os outros núcleos parados. O .NET tem um jeito próprio de adiantar isso (ProfileOptimization): anota os MÉTODOS que esta
+// abertura compilou e, na seguinte, vai compilando esses mesmos numa linha de fundo, um pouco à frente. O arquivo é só a lista de nomes
+// (nenhum código), mora no code_cache e o .NET ignora sozinho o que mudou de versão. Quem liga é a CriCriPartida.dll (embutidos/), porque a
+// biblioteca básica do .NET recusa texto vindo do nativo. Sem ela, ou se algo falhar, a abertura só leva o tempo de antes.
+static void adiantar_o_jit(void *hostHandle, unsigned int domainId)
+{
+    void (*comecar)() = nullptr;
+    int hr = coreclr_create_delegate(hostHandle, domainId, "CriCriPartida", "CriCri.Partida", "Comecar", (void **) &comecar);
+    if (hr < 0 || comecar == nullptr)
+    {
+        log_format(LogLevel::WARN, TAG, "JIT adiantado: sem a CriCriPartida ({:#010x})", static_cast<uint32_t>(hr));
+        return;
+    }
+    comecar();
+}
+
 int dotnet_execute_assembly(const DotNetConfig& config, AuxPluginFolderList *auxFolders)
 {
     entrypoint_fn managedDelegate;
@@ -46,6 +63,8 @@ int dotnet_execute_assembly(const DotNetConfig& config, AuxPluginFolderList *aux
         std::string tpaPath;
         build_tpa(config.managedLibsDir.c_str(), tpaPath);
         build_tpa(config.runtimeDir.c_str(), tpaPath);
+        const char *partida = getenv("CRICRI_PARTIDA");   // a pasta da CriCriPartida.dll (ver adiantar_o_jit)
+        if (partida != nullptr && partida[0] != '\0') build_tpa(partida, tpaPath);
 
         log_format(LogLevel::DEBUG, TAG, "TPA Path: {}", tpaPath);
 
@@ -55,7 +74,22 @@ int dotnet_execute_assembly(const DotNetConfig& config, AuxPluginFolderList *aux
                 config.managedLibsDir.c_str()
         };
 
-        setenv("DOTNET_ReadyToRun", "0", 1);
+        // CriCri Mods (21/12, "abrir o jogo mais rápido"): o .NET do app já vem com código compilado (ReadyToRun) dentro das DLLs dele, e o
+        // "0" fixo daqui mandava ignorar e compilar tudo de novo em toda abertura. Quem decide agora é o tools/CodigoPronto.java, que
+        // também volta ao "0" sozinho quando uma abertura não chega ao menu. Sem a variável, continua como sempre foi: "0".
+        const char *codigoPronto = getenv("CRICRI_CODIGO_PRONTO");
+        const bool pronto = codigoPronto != nullptr && codigoPronto[0] == '1';
+        setenv("DOTNET_ReadyToRun", pronto ? "1" : "0", 1);
+        const char *lista = getenv("CRICRI_LISTA_DO_JIT");
+        const bool adianta = pronto && lista != nullptr && lista[0] != '\0';
+        if (adianta)
+        {
+            std::error_code ec;
+            fs::create_directories(lista, ec);
+            auto tamanho = fs::file_size(fs::path(lista) / "abertura.lista", ec);
+            log_format(LogLevel::INFO, TAG, "JIT adiantado: lista de {} bytes", ec ? 0 : static_cast<long long>(tamanho));
+        }
+        log_format(LogLevel::INFO, TAG, "ReadyToRun: {}", pronto ? "on" : "off");
 
         uint32_t hr = -1;
         void *hostHandle = nullptr;
@@ -101,6 +135,7 @@ int dotnet_execute_assembly(const DotNetConfig& config, AuxPluginFolderList *aux
 
         if (hr >= 0) {
             log_format(LogLevel::INFO, TAG, "CoreCLR started; AppDomain {} created", domainId);
+            if (adianta) adiantar_o_jit(hostHandle, domainId);
         } else {
             log_format(LogLevel::ERROR, TAG, "coreclr_initialize failed - status: {} ({:#010x})",
                        hr, static_cast<uint32_t>(hr));

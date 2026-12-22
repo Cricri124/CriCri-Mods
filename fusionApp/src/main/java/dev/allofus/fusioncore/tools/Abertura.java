@@ -53,6 +53,7 @@ public final class Abertura {
     private static long etapaDesde;
     private static String etapaAtual;
     private static boolean primeira;
+    private static String nota;
     private static boolean fechada;
     private static final List<String> nomes = new ArrayList<>();
     private static final List<Long> tempos = new ArrayList<>();
@@ -75,6 +76,7 @@ public final class Abertura {
             etapaDesde = inicioMs;
             etapaAtual = null;
             primeira = false;
+            nota = null;
             fechada = false;
             nomes.clear();
             tempos.clear();
@@ -93,6 +95,13 @@ public final class Abertura {
     public static void marcarPrimeiraVez() {
         synchronized (trava) {
             primeira = true;
+        }
+    }
+
+    /** Uma palavra no fim da linha desta abertura (ex.: "codigo pronto"), para o relatório dizer de que jeito ela foi feita. */
+    public static void anotar(String texto) {
+        synchronized (trava) {
+            nota = texto;
         }
     }
 
@@ -213,6 +222,7 @@ public final class Abertura {
         sb.append(primeira ? " primeira vez" : " de novo");
         sb.append(" | app ").append(SystemClock.elapsedRealtime() - inicioMs).append(" ms:");
         for (int i = 0; i < nomes.size(); i++) sb.append(' ').append(nomes.get(i)).append(' ').append(tempos.get(i));
+        if (nota != null) sb.append(" | ").append(nota);
         if (!ok) sb.append(" | NAO ABRIU").append(erro == null || erro.isEmpty() ? "" : ": " + umaLinha(erro));
         return sb.toString();
     }

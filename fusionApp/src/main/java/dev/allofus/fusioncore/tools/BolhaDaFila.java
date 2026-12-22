@@ -73,6 +73,19 @@ public final class BolhaDaFila extends Service {
     private static final long MAXIMO_MS = 4L * 60 * 60 * 1000;
 
     private static int telasDoAppNaFrente;
+    private static volatile boolean chamado, naVez;
+
+    /** (21/12) A fila chamou esta pessoa agora (próxima partida ou a vez dela): quem abre o jogo vai direto para a sala. */
+    public static boolean foiChamado() {
+        // o segundo pedaço é só para conferir a tela num aparelho de teste, sem conta: adb shell setprop log.tag.CriCriChamado VERBOSE
+        return chamado || Log.isLoggable("CriCriChamado", Log.VERBOSE);
+    }
+
+    /** O título da tela de quem a fila chamou: já é a vez, ou é a próxima partida. */
+    public static int tituloDaEntrada() {
+        return naVez ? R.string.entrada_titulo : R.string.entrada_titulo_proxima;
+    }
+
     private static boolean ouvindoTelas;
 
     private HandlerThread fundo;
@@ -196,6 +209,7 @@ public final class BolhaDaFila extends Service {
 
     @Override
     public void onDestroy() {
+        chamado = false;
         rede.removeCallbacksAndMessages(null);
         fundo.quitSafely();
         tela.post(this::tirarBolha);
@@ -300,6 +314,8 @@ public final class BolhaDaFila extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) nm.notify(ID, aviso(t1, t2));
 
+        naVez = estado.equals("chamado");
+        chamado = naVez || estado.equals("embarque");
         if (!estado.equals(estadoAntes)) {
             if (estado.equals("embarque") || estado.equals("chamado")) vez(t1, t2);
             estadoAntes = estado;

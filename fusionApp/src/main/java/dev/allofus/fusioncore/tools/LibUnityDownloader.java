@@ -269,6 +269,22 @@ public final class LibUnityDownloader {
         }
     }
 
+    /**
+     * (21/12, "abrir o jogo mais rápido") The same answer, kept next to the engine: reading the whole library took half a second of every
+     * opening. It is searched again when the file is another one (path, size or date), and an unreadable file is never remembered.
+     */
+    public static boolean jogoAbreModsSemTroca(File libUnityDoJogo, File pasta) {
+        if (libUnityDoJogo == null || !libUnityDoJogo.canRead()) return jogoAbreModsSemTroca(libUnityDoJogo);
+        String deste = ICALL_DO_BEPINEX + '|' + libUnityDoJogo.getAbsolutePath() + '|' + libUnityDoJogo.length() + '|' + libUnityDoJogo.lastModified() + '|';
+        File guardado = new File(pasta, "libunity.do-jogo.txt");
+        String lido = lerTexto(guardado);
+        if ((deste + "sim").equals(lido)) return true;
+        if ((deste + "nao").equals(lido)) return false;
+        boolean abre = jogoAbreModsSemTroca(libUnityDoJogo);
+        if (pasta.isDirectory()) escreverTexto(guardado, deste + (abre ? "sim" : "nao"));
+        return abre;
+    }
+
     private static final String LIBUNITY_CONFERIDO_FILE = "libunity.conferido.txt";
     /** Teto de cada arquivo baixado (o maior aceito hoje tem 25 MB). */
     static final long LIMITE_DO_DOWNLOAD = 96L * 1024 * 1024;

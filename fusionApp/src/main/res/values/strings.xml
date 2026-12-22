@@ -255,6 +255,12 @@
     <string name="low_level">Opções avançadas</string>
     <string name="selector_action_folder">Abrir pasta dos mods</string>
     <string name="loading">Carregando…</string>
+    <!-- (21/12) a tela única de quem a fila chamou, do toque até a sala -->
+    <string name="entrada_titulo">É a sua vez!</string>
+    <string name="entrada_titulo_proxima">Você joga na próxima!</string>
+    <string name="entrada_abrindo">Abrindo o Among Us…</string>
+    <string name="entrada_conectando">Conectando…</string>
+    <string name="entrada_entrando">Entrando na sala…</string>
     <string name="espera_mods">Carregando os mods…</string>
     <string name="espera_so_desta_vez">Preparando a versão nova do jogo… vai reabrir sozinho</string>
     <string name="mods_do_site_incompletos">Não consegui baixar a atualização de todos os mods. Continuam os de antes. Confira a internet e abra o app de novo.</string>

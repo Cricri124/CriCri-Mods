@@ -30,6 +30,7 @@ What this fork changes:
 | Servidor CRICRI BR | `embutidos/CriCriServidor` | The CRICRI BR region and the room options tab |
 | CriCri Replay | binary only (`fusionApp/src/main/assets/mods/CriCriReplay.dll`) | Watch your matches again inside the game |
 
+`embutidos/CriCriPartida` is not a mod: a 4 KB helper (`assets/partida.zip`) that lets .NET compile ahead what the last opening compiled.
 `embutidos/CriCriMenu` is kept for reference and is not in the app. Every DLL in `assets/mods` is listed in
 `mods.json` with its SHA-256, and the app refuses a file whose hash does not match. None of the mods send game
 packets or give an advantage during a match (the Replay only records it, and plays it back after it ends).

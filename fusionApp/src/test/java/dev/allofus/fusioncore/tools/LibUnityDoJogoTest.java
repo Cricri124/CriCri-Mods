@@ -70,4 +70,23 @@ public class LibUnityDoJogoTest {
         assertFalse(LibUnityDownloader.temFixo(null, "arm64"));
         assertFalse(LibUnityDownloader.temFixo("2022.3.62f3", "mips"));
     }
+
+    /** (21/12) the answer is remembered for THIS file only: another size or date is searched again. */
+    @Test
+    public void aRespostaFicaGuardada_eOArquivoNovoEProcuradoDeNovo() throws Exception {
+        File sem = arquivo("guardada.so", 3000, "UnityEngine.Application::get_unityVersion", 100), onde = sem.getParentFile(), lembrado = new File(onde, "libunity.do-jogo.txt");
+        long tamanho = sem.length();
+        assertFalse(LibUnityDownloader.jogoAbreModsSemTroca(sem, onde));
+        assertTrue(lembrado.isFile());
+        long data = sem.lastModified();
+        File com = arquivo("outra.so", (int) tamanho - LibUnityDownloader.ICALL_DO_BEPINEX.length(), LibUnityDownloader.ICALL_DO_BEPINEX, 0);
+        assertTrue(sem.delete() && com.renameTo(sem));
+        com = sem;
+        assertTrue(com.setLastModified(data));
+        assertFalse("mesmo tamanho e data: vale a resposta guardada", LibUnityDownloader.jogoAbreModsSemTroca(com, onde));
+        assertTrue(com.setLastModified(data + 60_000));
+        assertTrue("o jogo atualizou: procura de novo", LibUnityDownloader.jogoAbreModsSemTroca(com, onde));
+        assertTrue("e guarda a nova", LibUnityDownloader.jogoAbreModsSemTroca(com, onde));
+        assertTrue("sem arquivo nunca trava", LibUnityDownloader.jogoAbreModsSemTroca(new File(onde, "nao-existe.so"), onde));
+    }
 }
