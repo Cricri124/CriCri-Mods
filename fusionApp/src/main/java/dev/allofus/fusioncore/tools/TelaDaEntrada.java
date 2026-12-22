@@ -15,8 +15,9 @@ import dev.allofus.fusioncore.R;
  * até a sala. O aviso "Carregando" (res/layout/loading_view.xml), que cobria o jogo só enquanto os mods subiam, continua por cima do logo, da
  * barra de carregamento e do menu, e sai quando o mod avisa que a tela do OVNI dele já está cobrindo, ou que o jogo precisa da pessoa.
  *
- * Nunca prende ninguém atrás dela: sem notícia do mod (desligado, versão antiga, sem internet) ela sai sozinha, e um login, a idade ou um
- * aviso do jogo aparecem como sempre. Quem abre o jogo sem ter sido chamado não vê nada disto.
+ * Nunca prende ninguém atrás dela: só fica depois do carregamento se o mod Servidor se apresentou ("ola", ao carregar). Com um mod que não
+ * conhece esta tela, ela some junto com o carregamento, como sempre. Com o mod novo, um login, a idade ou um aviso do jogo a tiram na hora,
+ * e sem notícia ela sai sozinha. Quem abre o jogo sem ter sido chamado não vê nada disto.
  */
 public final class TelaDaEntrada {
     private static final String TAG = "TelaDaEntrada";
@@ -26,6 +27,7 @@ public final class TelaDaEntrada {
 
     private static final Handler tela = new Handler(Looper.getMainLooper());
     private static boolean chamada;
+    private static volatile boolean modFala;
     private static WeakReference<View> caixa = new WeakReference<>(null);
     private static final Runnable sozinha = () -> soltar("sem recado do mod");
     private static final Runnable teto = () -> soltar("teto");
@@ -35,6 +37,7 @@ public final class TelaDaEntrada {
     /** Antes de abrir o jogo: esta abertura é a de alguém que a fila chamou? */
     public static void comecar(boolean foiChamada) {
         chamada = foiChamada;
+        modFala = false;
         caixa = new WeakReference<>(null);
         tela.removeCallbacks(sozinha);
         tela.removeCallbacks(teto);
@@ -53,6 +56,11 @@ public final class TelaDaEntrada {
     /** O BepInEx terminou e o aviso ia sumir. true = fica, com a frase nova. */
     static boolean segura(View loader) {
         if (!chamada || loader == null) return false;
+        if (!modFala) {
+            chamada = false;
+            Log.i(TAG, "este mod não conhece a tela única: ela sai com o carregamento");
+            return false;
+        }
         caixa = new WeakReference<>(loader);
         loader.setClickable(true);   // o toque não pode cair no menu que está atrás
         frase(R.string.entrada_abrindo);
@@ -63,9 +71,13 @@ public final class TelaDaEntrada {
 
     /**
      * Chamado pelo mod Servidor (JNI, de qualquer linha): "conectando" e "entrando" trocam a frase; qualquer outro recado ("coberto" = a
-     * tela do OVNI já está na frente, "menu" = o jogo precisa da pessoa) tira esta tela.
+     * tela do OVNI já está na frente, "menu" = o jogo precisa da pessoa) tira esta tela. "ola" chega antes de todos, com o mod carregando.
      */
     public static void passo(String qual) {
+        if ("ola".equals(qual)) {
+            modFala = true;
+            return;
+        }
         tela.post(() -> {
             if (caixa.get() == null) return;
             if ("conectando".equals(qual) || "entrando".equals(qual)) {

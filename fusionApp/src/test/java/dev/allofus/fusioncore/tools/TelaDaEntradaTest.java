@@ -30,11 +30,16 @@ public class TelaDaEntradaTest {
 
     /** O mesmo caminho do jogo: o aviso entra por cima (GameRuntime) e o BepInEx avisa que terminou (JniBridge). */
     private void abreOJogo(boolean chamada) {
+        abreOJogo(chamada, true);
+    }
+
+    private void abreOJogo(boolean chamada, boolean modNovo) {
         TelaDaEntrada.comecar(chamada);
         jogo = Robolectric.buildActivity(Activity.class).setup().get();
         espera = LayoutInflater.from(new ContextThemeWrapper(jogo, androidx.appcompat.R.style.Theme_AppCompat)).inflate(R.layout.loading_view, null, false);
         jogo.setContentView(espera);
         TelaDaEntrada.vestir(espera);
+        if (modNovo) TelaDaEntrada.passo("ola");   // o mod Servidor, ao carregar
         JniBridge.SetLoadingState(jogo, false);
         ShadowLooper.idleMainLooper();
     }
@@ -75,6 +80,16 @@ public class TelaDaEntradaTest {
         espera(400);
         assertEquals(View.GONE, espera.getVisibility());
         assertFalse(espera.isClickable());
+    }
+
+    @Test
+    public void modAntigo_aTelaSaiComOCarregamento() {
+        abreOJogo(true, false);
+        assertEquals("nada fica por cima do login ou de um aviso do jogo", View.GONE, espera.getVisibility());
+        assertFalse(espera.isClickable());
+        abreOJogo(true);
+        abreOJogo(true, false);
+        assertEquals("o ola de uma abertura não vale para a outra", View.GONE, espera.getVisibility());
     }
 
     @Test
