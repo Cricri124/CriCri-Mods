@@ -193,6 +193,8 @@
             android:insetBottom="0dp"
             android:maxLines="2"
             android:minHeight="56dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:text="@string/login_folha_entrar"
             android:textAllCaps="false"
             android:textColor="@color/cricri_sobre_accent"

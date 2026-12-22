@@ -291,7 +291,9 @@ public class LoginFacilTest {
 
     @Test
     public void entrou_mostraONomeEABarraAnda() throws Exception {
-        Conta.abrirLogin(abrirApp());
+        Activity antes = abrirApp();
+        Conta.abrirLogin(antes);
+        while (((ShadowActivity) Shadow.extract(antes)).getNextStartedActivity() != null) { }   // a página do login já foi: só conta o que vier depois
         ShadowChoreographer.setPaused(true);   // senão a animação da barra adianta o relógio do teste sozinha
         EntradaRapidaActivity.marcarJogarDepoisDoLogin(ctx, true);
         ActivityController<ContaActivity> c = Robolectric.buildActivity(ContaActivity.class, usarLogin("Jogador"));
@@ -475,6 +477,7 @@ public class LoginFacilTest {
     }
 
     /** Nenhum texto à mostra sai do próprio espaço nem vira "...". */
+    // getLineMax, não getLineWidth: o segundo conta o espaço que sobra no fim de uma linha quebrada
     private static void assertNadaCortado(View v) {
         if (v.getVisibility() != View.VISIBLE) return;
         if (v instanceof TextView && ((TextView) v).getLayout() != null && ((TextView) v).length() > 0) {
@@ -485,7 +488,7 @@ public class LoginFacilTest {
             int largura = t.getWidth() - t.getCompoundPaddingLeft() - t.getCompoundPaddingRight();
             for (int i = 0; i < t.getLayout().getLineCount(); i++) {
                 assertEquals("com ...: " + t.getText(), 0, t.getLayout().getEllipsisCount(i));
-                assertTrue("cortado na largura: " + t.getText(), t.getLayout().getLineWidth(i) <= largura + 1);
+                assertTrue("cortado na largura: " + t.getText(), t.getLayout().getLineMax(i) <= largura + 1);
             }
         }
         if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) assertNadaCortado(((android.view.ViewGroup) v).getChildAt(i));

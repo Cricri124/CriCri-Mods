@@ -37,7 +37,12 @@ final class FolhaDoLogin {
         ((TextView) v.findViewById(R.id.login_folha_titulo)).setText(deNovo ? R.string.login_folha_de_novo : R.string.login_folha_primeira);
         ((TextView) v.findViewById(R.id.login_folha_passo3)).setText(vaiJogar ? R.string.login_folha_passo3 : R.string.login_folha_passo3_app);
         v.findViewById(R.id.login_folha_dica).setVisibility(dica ? View.VISIBLE : View.GONE);
-        v.findViewById(R.id.login_folha_entrar).setOnClickListener(x -> {
+        // o botão do Material nasce em linha única e, com a letra do celular a 150%, cortava no meio de "GOOGLE": aqui ele quebra em duas
+        android.widget.TextView botao = v.findViewById(R.id.login_folha_entrar);
+        botao.setSingleLine(false);
+        botao.setHorizontallyScrolling(false);
+        botao.setMaxLines(2);
+        botao.setOnClickListener(x -> {
             folha.dismiss();
             entrar.run();
         });
