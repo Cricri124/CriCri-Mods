@@ -42,6 +42,7 @@ import java.nio.charset.StandardCharsets;
 
 import dev.allofus.fusioncore.EntradaRapidaActivity;
 import dev.allofus.fusioncore.R;
+import dev.allofus.fusioncore.hooks.GameRuntime;
 
 /**
  * CriCri Mods (16/11/2026, o CriCri: "dá pra deixar o mod fazer o jogo sobrepor em outros aplicativos? aí fica uma janela da sua posição na
@@ -106,6 +107,12 @@ public final class BolhaDaFila extends Service {
     /** O jogo que cai ao abrir leva o serviço junto e ele volta: não reabre sozinho de novo nestes 2 min (o aviso para tocar continua). */
     static final long NAO_INSISTE_MS = 120_000;
     private long abriuAntes;
+    /** Menos gente que uma sala na frente: hora de deixar o jogo aberto. Abrir do zero leva uns 20 s, e a chamada dura 30 s. */
+    static final int PERTO = 14;
+    /** Quem sai da fila e volta logo não recebe o mesmo aviso de novo. */
+    static final long PERTO_DE_NOVO_MS = 10L * 60 * 1000;
+    private boolean avisouPerto;
+    private static volatile boolean pertoNaTela;
 
     // ---------------- o que o mod chama (ponte do Unity: AndroidJavaClass.CallStatic) ----------------
 
@@ -177,7 +184,7 @@ public final class BolhaDaFila extends Service {
         android.app.ActivityManager.getMyMemoryState(eu);
         if (eu.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) telasDoAppNaFrente = 1;
         ((Application) app).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityResumed(Activity a) { telasDoAppNaFrente++; }
+            @Override public void onActivityResumed(Activity a) { telasDoAppNaFrente++; if (GameRuntime.jogoAberto()) tirarAvisoDePerto(a); }
             @Override public void onActivityPaused(Activity a) { telasDoAppNaFrente = Math.max(0, telasDoAppNaFrente - 1); }
             @Override public void onActivityCreated(Activity a, Bundle b) { }
             @Override public void onActivityStarted(Activity a) { }
@@ -198,6 +205,7 @@ public final class BolhaDaFila extends Service {
         rede = new Handler(fundo.getLooper());
         comecou = System.currentTimeMillis();
         abriuAntes = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("abriu", 0);
+        avisouPerto = Math.abs(comecou - getSharedPreferences(PREFS, MODE_PRIVATE).getLong("perto", 0)) < PERTO_DE_NOVO_MS;
         canais();
     }
 
@@ -229,6 +237,7 @@ public final class BolhaDaFila extends Service {
         rede.removeCallbacksAndMessages(null);
         fundo.quitSafely();
         tela.removeCallbacks(abrirDeNovo);
+        pertoNaTela = false;
         tirarAvisoDaVez();
         tela.post(this::tirarBolha);
         super.onDestroy();
@@ -354,7 +363,33 @@ public final class BolhaDaFila extends Service {
         } else if (bolha != null) {
             bolha.setVisibility(View.GONE);
         }
+        if (chamado) pertoNaTela = false;   // o aviso da vez toma o lugar deste
+        else avisarQueEstaPerto(posicao, jogoNaFrente);
         if (mudou && chamado) vez();   // depois da bolha: é com ela na tela que o Android deixa abrir o jogo
+    }
+
+    // (22/12) Entre os próximos e com o jogo fechado: um aviso, uma vez só. Com o jogo aberto, mesmo atrás de outro app, não precisa.
+    private void avisarQueEstaPerto(int posicao, boolean naFrente) {
+        if (GameRuntime.jogoAberto()) tirarAvisoDePerto(this);
+        if (avisouPerto || naFrente || posicao < 1 || posicao > PERTO || GameRuntime.jogoAberto()) return;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        avisouPerto = pertoNaTela = true;
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("perto", System.currentTimeMillis()).apply();
+        nm.notify(ID_VEZ, avisoDeAbrir(R.string.fila_perto_titulo, R.string.fila_perto_texto));
+    }
+
+    private static void tirarAvisoDePerto(Context c) {
+        if (!pertoNaTela) return;
+        pertoNaTela = false;
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(ID_VEZ);
+    }
+
+    private Notification avisoDeAbrir(int titulo, int texto) {
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL_VEZ) : new Notification.Builder(this);
+        return b.setSmallIcon(R.drawable.ic_notificacao).setColor(getColor(R.color.cricri_accent)).setContentTitle(getString(titulo))
+                .setContentText(getString(texto)).setAutoCancel(true).setContentIntent(abrirJogo()).build();
     }
 
     private void tirarAvisoDaVez() {
@@ -373,11 +408,7 @@ public final class BolhaDaFila extends Service {
 
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null && !jogoNaFrente) {
-            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL_VEZ) : new Notification.Builder(this);
-            b.setSmallIcon(R.drawable.ic_notificacao).setColor(getColor(R.color.cricri_accent))
-                    .setContentTitle(getString(naVez ? R.string.fila_vez_titulo : R.string.fila_proxima_titulo))
-                    .setContentText(getString(naVez ? R.string.fila_vez_texto : R.string.fila_proxima_texto)).setAutoCancel(true).setContentIntent(abrirJogo());
-            nm.notify(ID_VEZ, b.build());
+            nm.notify(ID_VEZ, avisoDeAbrir(naVez ? R.string.fila_vez_titulo : R.string.fila_proxima_titulo, naVez ? R.string.fila_vez_texto : R.string.fila_proxima_texto));
         }
 
         // Com a bolha visível o Android deixa abrir a tela do jogo daqui (sem ela, a pessoa toca no aviso). A bolha que acabou de nascer

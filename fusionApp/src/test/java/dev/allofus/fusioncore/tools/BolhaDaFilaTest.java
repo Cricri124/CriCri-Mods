@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 
 import org.json.JSONObject;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,6 +30,7 @@ import org.robolectric.util.ReflectionHelpers;
 import java.util.concurrent.TimeUnit;
 
 import dev.allofus.fusioncore.EntradaRapidaActivity;
+import dev.allofus.fusioncore.hooks.GameRuntime;
 
 /** A janelinha da fila: volta sozinha se o Android fechar o jogo, abre o jogo na vez e nunca deixa um aviso velho chamando. */
 @RunWith(RobolectricTestRunner.class)
@@ -51,7 +53,64 @@ public class BolhaDaFilaTest {
     }
 
     private void estado(String qual) throws Exception {
-        bolha.mostrar(new JSONObject().put("estado", qual).put("nick", "Teste").put("posicao", 1).put("total", 3));
+        estado(qual, qual.equals("esperando") ? 60 : 1);
+    }
+
+    private void estado(String qual, int posicao) throws Exception {
+        bolha.mostrar(new JSONObject().put("estado", qual).put("nick", "Teste").put("posicao", posicao).put("total", 80));
+    }
+
+    private String titulo() {
+        return avisoDaVez() == null ? null : String.valueOf(avisoDaVez().extras.getCharSequence(Notification.EXTRA_TITLE));
+    }
+
+    private void jogoAberto(boolean aberto) {
+        ReflectionHelpers.setStaticField(GameRuntime.class, "jogoAtividades", aberto ? 1 : 0);
+    }
+
+    @After
+    public void fecha() {
+        jogoAberto(false);
+    }
+
+    @Test
+    public void faltaPouco_eOJogoFechado_avisaUmaVezSo() throws Exception {
+        estado("esperando", 15);
+        assertNull("ainda longe", titulo());
+        estado("esperando", 14);
+        assertEquals("Falta pouco para a sua vez!", titulo());
+        assertNull("não abre nada sozinho", aberto());
+        jogoAberto(true);
+        estado("esperando", 13);
+        assertNull("abriu o jogo: o aviso sai", titulo());
+        jogoAberto(false);
+        estado("esperando", 5);
+        assertNull("uma vez só", titulo());
+        estado("embarque", 1);
+        assertEquals("a chamada vem do mesmo jeito", "Abra o jogo agora!", titulo());
+    }
+
+    @Test
+    public void saiuEVoltouLogo_naoRepete_eSairDaFilaTiraOAviso() throws Exception {
+        estado("esperando", 5);
+        assertEquals("Falta pouco para a sua vez!", titulo());
+        bolha.onDestroy();
+        assertNull("saiu da fila", titulo());
+        nasce();
+        estado("esperando", 5);
+        assertNull("voltou em poucos minutos", titulo());
+        bolha.onDestroy();
+        app.getSharedPreferences("fila_da_live", Context.MODE_PRIVATE).edit().putLong("perto", System.currentTimeMillis() - BolhaDaFila.PERTO_DE_NOVO_MS - 1).commit();
+        nasce();
+        estado("esperando", 5);
+        assertEquals("outra ida à fila, bem depois", "Falta pouco para a sua vez!", titulo());
+    }
+
+    @Test
+    public void faltaPouco_masOJogoJaEstaAberto_naoIncomoda() throws Exception {
+        jogoAberto(true);
+        estado("esperando", 3);
+        assertNull(titulo());
     }
 
     private Notification avisoDaVez() {

@@ -258,6 +258,8 @@
     <!-- (21/12) a tela única de quem a fila chamou, do toque até a sala -->
     <string name="entrada_titulo">É a sua vez!</string>
     <string name="entrada_titulo_proxima">Você joga na próxima!</string>
+    <string name="fila_perto_titulo">Falta pouco para a sua vez!</string>
+    <string name="fila_perto_texto">Toque aqui e deixe o jogo aberto.</string>
     <string name="fila_proxima_titulo">Abra o jogo agora!</string>
     <string name="fila_proxima_texto">A sua vez está chegando. Toque aqui.</string>
     <string name="fila_vez_titulo">É a sua vez!</string>
