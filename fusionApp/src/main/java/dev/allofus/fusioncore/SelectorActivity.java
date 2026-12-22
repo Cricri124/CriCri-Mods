@@ -383,6 +383,7 @@ public class SelectorActivity extends AppCompatActivity {
         findViewById(R.id.painel_mods).setVisibility(id == R.id.nav_mods ? View.VISIBLE : View.GONE);
         findViewById(R.id.secao_conta).setVisibility(id == R.id.nav_conta ? View.VISIBLE : View.GONE);
         colocarBlocos();
+        populateConta();
         if (id == R.id.nav_mods && !modsProntos) populateMods(versaoDoJogo);
         if (id == R.id.nav_conta) populateChaveBr();
         if (id == R.id.nav_inicio) populateModsDoInicio();
@@ -395,6 +396,8 @@ public class SelectorActivity extends AppCompatActivity {
         boolean naConta = aba == R.id.nav_conta;
         mover(findViewById(R.id.bloco_conta), findViewById(naConta ? R.id.conta_lugar_conta : R.id.inicio_lugar_conta));
         mover(findViewById(R.id.bloco_twitch), findViewById(naConta ? R.id.conta_lugar_twitch : R.id.inicio_lugar_twitch));
+        // in the numbered card the title is "Among Us" and "Trocar" opens the account's menu
+        findViewById(R.id.conta_linha).setVisibility(naConta ? View.GONE : View.VISIBLE);
         botaoConectarDoInicio();
     }
 
@@ -939,11 +942,11 @@ public class SelectorActivity extends AppCompatActivity {
         else dev.allofus.fusioncore.tools.AbaDoLogin.soltar();
     }
 
-    // Left without asking for the login (home, another app, the game): the browser is not needed. With the login tab open it stays.
+    // Left for home, another app or the game: the browser is not needed. Left to open the login tab: it stays.
     @Override
     protected void onStop() {
         super.onStop();
-        if (!Conta.loginFoiPedido(this)) dev.allofus.fusioncore.tools.AbaDoLogin.soltar();
+        dev.allofus.fusioncore.tools.AbaDoLogin.saiuDaTela();
     }
 
     // (06/12, ele: "faça uma tela pra pedir avaliaçao nas regras da playstore") A plain question, the same for everyone: no stars, no
@@ -1090,7 +1093,7 @@ public class SelectorActivity extends AppCompatActivity {
         }
         Conta.Login login = Conta.carregar(this);
         String quem = login != null && login.valido()
-                ? getString(R.string.resumo_conta_format, login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome)
+                ? (login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome)
                 : getString(R.string.resumo_convidado);
         int ligados = 0;
         for (ModsManager.Mod mod : catalogo) {
@@ -1100,8 +1103,79 @@ public class SelectorActivity extends AppCompatActivity {
         String mods = ligados == 0 ? getString(R.string.resumo_sem_mods)
                 : ligados == 1 ? getString(R.string.resumo_um_mod)
                 : getString(R.string.resumo_mods_format, ligados);
-        resumo.setText(getString(R.string.resumo_format, quem, mods));
+        String linha = getString(R.string.resumo_format, quem, mods);
+        boolean faltaBr = login != null && login.valido() && !ChaveBr.temChave(this);
+        resumo.setText(faltaBr ? getString(R.string.resumo_falta_br, linha) : linha);
+
+        // (21/12, login fácil; protótipo 01) the big button says the next step
+        MaterialButton jogar = findViewById(R.id.play_button);
+        if (login == null && Conta.nomeLembrado(this) == null && Conta.recusado(this) == null && !EntradaRapidaActivity.prefereConvidado(this)) {
+            jogar.setText(R.string.login_folha_entrar);
+        } else if (login != null && login.valido()) {
+            jogar.setText(faltaBr ? jogarEm2Linhas(R.string.jogar_ligar_br) : getString(R.string.play));
+        } else {
+            jogar.setText(Conta.nomeLembrado(this) != null ? jogarEm2Linhas(R.string.jogar_entrar_de_novo) : getString(R.string.play));
+        }
     }
+
+    // "JOGAR" big and, under it, what else this tap does.
+    private CharSequence jogarEm2Linhas(int segunda) {
+        String jogar = getString(R.string.play);
+        android.text.SpannableString texto = new android.text.SpannableString(jogar + "\n" + getString(segunda));
+        int fim = texto.length();
+        texto.setSpan(new android.text.style.RelativeSizeSpan(0.65f), jogar.length() + 1, fim, 0);
+        texto.setSpan(new android.text.style.MetricAffectingSpan() {
+            @Override public void updateMeasureState(android.text.TextPaint p) { p.setTypeface(android.graphics.Typeface.DEFAULT); }
+            @Override public void updateDrawState(android.text.TextPaint p) { p.setTypeface(android.graphics.Typeface.DEFAULT); }
+        }, jogar.length() + 1, fim, 0);
+        return texto;
+    }
+
+    // ---- (21/12, login fácil; protótipo aprovado 14/12, folha 01) "Sua conta" in numbered steps: ✓ done, orange = the next one, lock = not yet ----
+
+    private static final int DEPOIS = 0, AGORA = 1, FEITO = 2, TRAVADO = 3;
+
+    private void pintarPassos() {
+        Conta.Login login = Conta.carregar(this);
+        boolean google = login != null && login.valido(), br = ChaveBr.temChave(this);
+        pintarPasso(1, R.id.passo1_cartao, R.id.passo1_marca, R.id.passo1_barra, google ? FEITO : AGORA);
+        pintarPasso(2, R.id.passo2_cartao, R.id.passo2_marca, R.id.passo2_barra, br ? FEITO : google ? AGORA : DEPOIS);
+        pintarPasso(3, R.id.passo3_cartao, R.id.passo3_marca, R.id.passo3_barra, !br ? TRAVADO : twitchLigada ? FEITO : DEPOIS);
+        ((TextView) findViewById(R.id.passo3_titulo)).setTextColor(ContextCompat.getColor(this, br ? R.color.cricri_texto : R.color.cricri_secundario));
+        // the mini steps start with JOGAR: they make sense once the Google login is there
+        findViewById(R.id.chave_br_passos).setVisibility(google && !br ? View.VISIBLE : View.GONE);
+        int prontos = (google ? 1 : 0) + (br ? 1 : 0);
+        TextView selo = findViewById(R.id.passos_selo);
+        selo.setText(prontos == 2 ? getString(R.string.passos_todos) : getString(R.string.passos_prontos, prontos));
+        int cor = ContextCompat.getColor(this, prontos > 0 ? R.color.cricri_passo_feito : R.color.cricri_secundario);
+        selo.setTextColor(cor);
+        ((android.graphics.drawable.GradientDrawable) selo.getBackground().mutate())
+                .setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)), cor);
+    }
+
+    private void pintarPasso(int numero, int cartao, int marca, int barra, int estado) {
+        findViewById(cartao).setBackgroundResource(estado == AGORA ? R.drawable.bg_cartao_passo_agora : R.drawable.bg_cartao_passo);
+        int fundo = estado == FEITO ? R.color.cricri_passo_feito : estado == AGORA ? R.color.cricri_accent : R.color.cricri_tile;
+        findViewById(barra).setBackgroundTintList(ContextCompat.getColorStateList(this, fundo));
+        android.view.ViewGroup bola = findViewById(marca);
+        bola.setBackgroundTintList(ContextCompat.getColorStateList(this, fundo));
+        android.widget.ImageView desenho = (android.widget.ImageView) bola.getChildAt(0);
+        TextView texto = (TextView) bola.getChildAt(1);
+        boolean comDesenho = estado == FEITO || estado == TRAVADO;
+        desenho.setVisibility(comDesenho ? View.VISIBLE : View.GONE);
+        texto.setVisibility(comDesenho ? View.GONE : View.VISIBLE);
+        if (comDesenho) {
+            desenho.setImageResource(estado == FEITO ? R.drawable.ic_passo_feito : R.drawable.ic_cadeado);
+            desenho.setImageTintList(ContextCompat.getColorStateList(this, estado == FEITO ? R.color.cricri_sobre_feito : R.color.cricri_secundario));
+        } else {
+            texto.setText(String.valueOf(numero));
+            texto.setTextColor(ContextCompat.getColor(this, estado == AGORA ? R.color.cricri_sobre_accent : R.color.cricri_texto));
+        }
+        bola.setContentDescription(estado == FEITO ? getString(R.string.passo_feito)
+                : getString(estado == TRAVADO ? R.string.passo_travado : R.string.passo_numero, numero));
+    }
+
+    private static final int AVISAR_MINUTOS = 10;
 
     // "Conta": who the game will log in as. The token itself is never shown.
     private void populateConta() {
@@ -1113,20 +1187,31 @@ public class SelectorActivity extends AppCompatActivity {
         String[] recusado = login == null ? Conta.recusado(this) : null;
         // The last account, kept after its login expires: "Entrar de novo" goes straight back to it.
         String lembrado = Conta.nomeLembrado(this);
+        boolean naConta = aba == R.id.nav_conta;
         int corStatus = R.color.cricri_warning;
         String nomeConta;
         entrar.setVisibility(View.VISIBLE);
         if (login != null && login.valido()) {
             nomeConta = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
             String hora = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date(login.expiraEmMs));
-            status.setText(getString(R.string.conta_valido_format, hora));
+            status.setText(getString(naConta ? R.string.conta_passo_format : R.string.conta_valido_format, hora));
             corStatus = 0;
             // (11/11, ele: "menos complexidade") a login that is valid asks for nothing: the action is JOGAR. "Renovar" left the
             // screen and lives in the ⋮ of the account ("Renovar o login").
             entrar.setVisibility(View.GONE);
+            // (21/12) about to expire: say it before, with the button, so the next JOGAR does not stop for the login
+            long minutos = (login.expiraEmMs - System.currentTimeMillis()) / 60_000L;
+            if (minutos < AVISAR_MINUTOS) {
+                status.setText(getResources().getQuantityString(R.plurals.conta_vence_em, (int) minutos, (int) minutos));
+                corStatus = R.color.cricri_warning;
+                entrar.setText(R.string.conta_renovar_curto);
+                entrar.setVisibility(View.VISIBLE);
+            }
         } else if (recusado != null) {
             nomeConta = recusado[0].isEmpty() ? getString(R.string.conta_sem_nome) : recusado[0];
-            status.setText(R.string.conta_recusado_curto);
+            String motivo = recusado[1].trim();
+            status.setText(motivo.isEmpty() || motivo.length() > 40 ? getString(R.string.conta_recusado_curto)
+                    : getString(R.string.conta_recusado_format, motivo));
             entrar.setText(R.string.conta_entrar_de_novo);
         } else if (login != null || lembrado != null) {
             String n = login != null ? login.nome : lembrado;
@@ -1135,7 +1220,7 @@ public class SelectorActivity extends AppCompatActivity {
             entrar.setText(R.string.conta_entrar_de_novo);
         } else {
             nomeConta = null;
-            status.setText(R.string.conta_convidado_status);
+            status.setText(naConta ? R.string.conta_passo_convidado : R.string.conta_convidado_status);
             corStatus = 0;
             entrar.setText(R.string.conta_entrar_curto);
         }
@@ -1143,6 +1228,11 @@ public class SelectorActivity extends AppCompatActivity {
         avatar.setText(nomeConta != null && !nomeConta.isEmpty() ? nomeConta.substring(0, 1).toUpperCase() : "?");
         // amber only when something needs doing (expired or refused); otherwise the normal secondary text
         status.setTextColor(corStatus != 0 ? ContextCompat.getColor(this, corStatus) : corSecundaria());
+        TextView trocar = findViewById(R.id.conta_trocar);
+        trocar.setText(nomeConta != null ? R.string.conta_trocar : R.string.conta_ajuda);
+        trocar.setContentDescription(getString(R.string.conta_mais));
+        trocar.setOnClickListener(this::menuDaConta);
+        pintarPassos();
     }
 
     private int corSecundaria() {
@@ -1171,6 +1261,7 @@ public class SelectorActivity extends AppCompatActivity {
         Conta.Login atual = Conta.carregar(this);
         // with a valid login the "Renovar" button is not on the screen any more: it is the first item here
         if (atual != null && atual.valido()) menu.getMenu().add(0, 4, 0, R.string.conta_renovar);
+        if (atual != null || Conta.nomeLembrado(this) != null) menu.getMenu().add(0, 5, 0, R.string.conta_menu_outra);
         menu.getMenu().add(0, 1, 1, R.string.conta_menu_como);
         menu.getMenu().add(0, 2, 2, R.string.conta_menu_colar);
         boolean temConta = atual != null || Conta.recusado(this) != null || Conta.nomeLembrado(this) != null;
@@ -1180,6 +1271,9 @@ public class SelectorActivity extends AppCompatActivity {
                 case 4:
                     entrar();
                     return true;
+                case 5:
+                    if (abrirLoginDoGoogle(true)) Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+                    return true;
                 case 1:
                     explicarLogin(true);
                     return true;
@@ -1188,6 +1282,7 @@ public class SelectorActivity extends AppCompatActivity {
                     return true;
                 case 3:
                     Conta.sair(this);
+                    EntradaRapidaActivity.preferirConvidado(this);   // the toast says "O jogo entra como convidado": JOGAR must do just that
                     Toast.makeText(this, R.string.conta_sair_feito, Toast.LENGTH_SHORT).show();
                     refresh();
                     return true;
@@ -1199,7 +1294,12 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private boolean abrirLoginDoGoogle() {
-        if (Conta.abrirLogin(this)) return true;
+        return abrirLoginDoGoogle(false);
+    }
+
+    private boolean abrirLoginDoGoogle(boolean outraConta) {
+        EntradaRapidaActivity.marcarVoltarParaAConta(this, aba == R.id.nav_conta);
+        if (Conta.abrirLogin(this, outraConta)) return true;
         Toast.makeText(this, R.string.conta_sem_navegador, Toast.LENGTH_LONG).show();
         return false;
     }
@@ -1211,11 +1311,10 @@ public class SelectorActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.chave_br_status)).setText(tem ? R.string.chave_br_ligada : R.string.chave_br_sem);
         MaterialButton botao = findViewById(R.id.chave_br_botao);
         String aguardando = tem ? null : dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
-        // The account links by itself in the first CRICRI BR lobby. The button exists only while a link opened on the site waits to be
-        // confirmed ("Abrir site"). (11/11, ele: "menos complexidade") A linked account shows "Ligada" and nothing to press: erasing
+        // The account links by itself in the first CRICRI BR lobby (the card says so, with the 3 steps). The button exists only while a link
+        // opened on the site waits to be confirmed ("Abrir site"); starting one is in "Como funciona?" → "Ligar pelo site". (11/11, ele: "menos complexidade") A linked account shows "Ligada" and nothing to press: erasing
         // the key was a filled "Apagar" beside it, the loudest thing of the block, done in one tap with no question; it is in the ⋮ now.
-        botao.setVisibility(!tem ? View.VISIBLE : View.GONE);
-        botao.setText(aguardando != null ? R.string.chave_br_abrir_de_novo : R.string.chave_br_conectar);
+        botao.setVisibility(aguardando != null ? View.VISIBLE : View.GONE);
         View mais = findViewById(R.id.chave_br_mais);
         mais.setVisibility(tem ? View.VISIBLE : View.GONE);
         mais.setOnClickListener(this::menuDaChaveBr);
@@ -1226,10 +1325,22 @@ public class SelectorActivity extends AppCompatActivity {
         outroJeito.setOnClickListener(v -> { colarChaveBr(); populateChaveBr(); });
         TextView ajuda = findViewById(R.id.chave_br_ajuda_link);
         ajuda.setVisibility(tem ? View.GONE : View.VISIBLE);
-        ajuda.setOnClickListener(v -> comoPegarChaveBr());
+        ajuda.setOnClickListener(v -> comoLigarBr());
         botao.setOnClickListener(v -> conectarOuAbrirSite());
         populateTwitchBr(tem);
+        pintarPassos();
+        atualizarResumo(versaoDoJogo != null);   // the key came or went: the big button says the next step
         findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
+    }
+
+    // "Como funciona?": it links by itself; the site is the other way (one confirmation there), and the key by hand is the last one.
+    private void comoLigarBr() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.chave_br_ajuda)
+                .setMessage(R.string.chave_br_como_texto)
+                .setPositiveButton(R.string.chave_br_pelo_site, (d, w) -> conectarOuAbrirSite())
+                .setNegativeButton(R.string.conta_fechar, null)
+                .show();
     }
 
     private void conectarOuAbrirSite() {
@@ -1300,6 +1411,7 @@ public class SelectorActivity extends AppCompatActivity {
     // ---- (17/11) the Twitch of the CRICRI BR account (tools/TwitchBr): linked here, in the system browser; the server ties it to the key ----
 
     private boolean twitchLigada;
+    private boolean foiLigarTwitch;
     private String twitchNome = "";
 
     // The name once linked, or "Ligar a Twitch". Asked again on every return to the home screen (the browser comes back through onResume).
@@ -1329,8 +1441,9 @@ public class SelectorActivity extends AppCompatActivity {
             else if (e.ligada) {
                 status.setText(getString(R.string.twitch_ligada_na_br, e.nome.isEmpty() ? "sim" : e.nome));
                 status.setTextColor(ContextCompat.getColor(this, R.color.cricri_ok));
-            } else status.setText(R.string.twitch_nao_ligada);
+            } else status.setText(foiLigarTwitch ? R.string.twitch_voltou_sem_ligar : R.string.twitch_nao_ligada);
             ligar.setVisibility(e.conhecido && !e.ligada ? View.VISIBLE : View.GONE);
+            pintarPassos();
         });
     }
 
@@ -1341,6 +1454,7 @@ public class SelectorActivity extends AppCompatActivity {
             botao.setEnabled(true);
             if (isDestroyed()) return;
             if (r.url != null) {
+                foiLigarTwitch = true;   // back without it, the line says what usually goes wrong
                 Toast.makeText(this, R.string.twitch_br_abrindo, Toast.LENGTH_LONG).show();
                 abrirNoNavegador(r.url);
             } else {
@@ -1415,7 +1529,6 @@ public class SelectorActivity extends AppCompatActivity {
                     break;
                 default:
                     Toast.makeText(this, R.string.chave_br_sem_servidor, Toast.LENGTH_LONG).show();
-                    comoPegarChaveBr();
                     break;
             }
         });
@@ -1625,8 +1738,18 @@ public class SelectorActivity extends AppCompatActivity {
     private void jogar() {
         Conta.Login login = Conta.carregar(this);
         String lembrado = Conta.nomeLembrado(this);
-        if (lembrado == null || (login != null && login.valido())) {
+        boolean valido = login != null && login.valido();
+        if (valido || (lembrado == null && EntradaRapidaActivity.prefereConvidado(this))) {
             maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+            return;
+        }
+        // (21/12) never signed in: the button says ENTRAR COM O GOOGLE and the sheet explains it once; as a guest, never asked again here
+        if (lembrado == null) {
+            FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, () -> {
+                EntradaRapidaActivity.preferirConvidado(this);
+                atualizarResumo(true);
+                maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+            }, null);
             return;
         }
         // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the sheet only after a tab left without the ✓

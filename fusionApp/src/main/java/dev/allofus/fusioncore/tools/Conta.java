@@ -193,10 +193,16 @@ public final class Conta {
      * leaves out prompt=select_account, so Google goes straight back to Innersloth's page without the account list.
      */
     public static String linkLogin(Context context) {
+        return linkLogin(context, false);
+    }
+
+    /** {@code outraConta}: "Entrar com outra conta", with Google's account list instead of the remembered one. */
+    static String linkLogin(Context context, boolean outraConta) {
         // (07/12, decisão do CriCri: "Pela página da innersloth") Na Play o app não monta nenhum link do Google com o cliente da
         // Innersloth: abre a página oficial dela e a pessoa toca em "Merge Google Play" lá. A volta é a mesma (página da Innersloth com
         // o token, pelo ✓ ou pelo Compartilhar). Perde só o login_hint: a conta lembrada não pula a lista do Google.
         if (pelaPaginaDaInnersloth()) return PAGINA_DA_INNERSLOTH;
+        if (outraConta) return LINK_LOGIN;
         String sub = context.getSharedPreferences(PREFS_ULTIMA_CONTA, Context.MODE_PRIVATE).getString("sub", null);
         if (sub == null) {
             // Logins saved before the account was remembered.
@@ -221,6 +227,10 @@ public final class Conta {
      * address, and the ✓ in a blue circle. It never hides on scroll. With a warmed session (AbaDoLogin) it opens faster.
      */
     public static boolean abrirLogin(android.app.Activity tela) {
+        return abrirLogin(tela, false);
+    }
+
+    public static boolean abrirLogin(android.app.Activity tela, boolean outraConta) {
         tela.getSharedPreferences(PREFS_LOGIN, Context.MODE_PRIVATE).edit().putLong(PEDIDO_EM, System.currentTimeMillis()).apply();
 
         // mutable: the browser fills in the page's address
@@ -230,7 +240,7 @@ public final class Conta {
         String rotulo = tela.getString(R.string.login_usar_este);
         int barra = tela.getColor(R.color.cricri_navegador);
 
-        CustomTabsIntent.Builder aba = new CustomTabsIntent.Builder(AbaDoLogin.sessao())
+        CustomTabsIntent.Builder aba = new CustomTabsIntent.Builder(AbaDoLogin.sessaoParaAbrir())
                 .setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT)
                 .setDefaultColorSchemeParams(new CustomTabColorSchemeParams.Builder().setToolbarColor(barra).build())
                 .setShowTitle(false)
@@ -239,7 +249,7 @@ public final class Conta {
                 .addMenuItem(rotulo, usar);
         Bitmap icone = icone(tela, R.drawable.ic_usar_login_azul);
         if (icone != null) aba.setActionButton(icone, rotulo, usar, false);
-        Intent abrir = aba.build().intent.setData(Uri.parse(linkLogin(tela))).addCategory(Intent.CATEGORY_BROWSABLE);
+        Intent abrir = aba.build().intent.setData(Uri.parse(linkLogin(tela, outraConta))).addCategory(Intent.CATEGORY_BROWSABLE);
         try {
             tela.startActivity(abrir);
             return true;

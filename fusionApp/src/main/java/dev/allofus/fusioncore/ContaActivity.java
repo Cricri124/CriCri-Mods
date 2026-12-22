@@ -62,6 +62,7 @@ public class ContaActivity extends AppCompatActivity {
     // (21/12, login fácil; protótipo aprovado 14/12, folha 02 "Na volta") It was a toast that nobody read.
     private void mostrarEntrou(Conta.Login login, boolean jogar) {
         boolean jogoAberto = GameRuntime.jogoAberto();
+        boolean naConta = EntradaRapidaActivity.consumirVoltarParaAConta(this);
         setContentView(R.layout.activity_entrou);
         String nome = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
         ((TextView) findViewById(R.id.entrou_titulo)).setText(getString(R.string.entrou_titulo_format, nome));
@@ -79,10 +80,12 @@ public class ContaActivity extends AppCompatActivity {
             Intent inicio = new Intent(this, SelectorActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             if (jogar) inicio.putExtra(SelectorActivity.EXTRA_JOGAR_AGORA, true);
+            else if (naConta) inicio.putExtra(SelectorActivity.EXTRA_ABA_CONTA, true);
             startActivity(inicio);
             finish();
         };
-        barra.postDelayed(() -> { if (seguir != null) seguir.run(); }, LER_MS);
+        // on the main looper, not on the view: the game must open even if the screen was never drawn
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (seguir != null) seguir.run(); }, LER_MS);
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { if (seguir != null) seguir.run(); }
         });

@@ -3,7 +3,6 @@ package dev.allofus.fusioncore.tools;
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.net.Uri;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -13,9 +12,9 @@ import androidx.browser.customtabs.CustomTabsSession;
 
 /**
  * (21/12, login fácil) O navegador do login já aquecido, para a aba abrir rápido ("demora carregar", queixa de dois jogadores).
- * Com o login vencido, a tela inicial pede ao navegador (Custom Tabs, API oficial) para ligar antes e buscar a página de contas da
- * Innersloth, que é pública e a mesma para todo mundo. O link do Google nunca é buscado antes: ele leva a conta da pessoa e só pode
- * sair com o toque dela. Nada de cookie, senha ou endereço da página passa por aqui.
+ * Com o login vencido, a tela inicial pede ao navegador (Custom Tabs, API oficial) para ligar antes do toque. Nenhuma página é buscada
+ * antes: nem o link do Google, nem a da Innersloth (a política do app promete que só sai do celular o que a pessoa usar; buscar antes
+ * com mayLaunchUrl pediria mudar esse texto). Nada de cookie, senha ou endereço da página passa por aqui.
  * Só na thread principal. Sem navegador com Custom Tabs, ou em celular com pouca memória, não faz nada e o login abre como sempre.
  */
 public final class AbaDoLogin {
@@ -24,6 +23,7 @@ public final class AbaDoLogin {
     private static Context app;
     private static CustomTabsServiceConnection ligacao;
     private static CustomTabsSession sessao;
+    private static boolean abrindo;
 
     private AbaDoLogin() {}
 
@@ -41,7 +41,6 @@ public final class AbaDoLogin {
                 try {
                     cliente.warmup(0);
                     sessao = cliente.newSession(null);
-                    if (sessao != null) sessao.mayLaunchUrl(Uri.parse(Conta.PAGINA_DA_INNERSLOTH), null, null);
                 } catch (RuntimeException e) {
                     Log.w(TAG, "o navegador nao aqueceu: " + e.getClass().getSimpleName());
                     sessao = null;
@@ -67,6 +66,7 @@ public final class AbaDoLogin {
         CustomTabsServiceConnection velha = ligacao;
         ligacao = null;
         sessao = null;
+        abrindo = false;
         if (velha == null) return;
         try {
             app.unbindService(velha);
@@ -75,8 +75,15 @@ public final class AbaDoLogin {
         }
     }
 
-    /** A sessão aquecida, ou null (a aba abre do mesmo jeito, só sem a vantagem). */
-    static CustomTabsSession sessao() {
+    /** A tela inicial saiu da frente: solta, a não ser que tenha saído justamente para abrir a aba do login. */
+    public static void saiuDaTela() {
+        if (abrindo) abrindo = false;
+        else soltar();
+    }
+
+    /** A sessão aquecida para a aba que vai abrir agora, ou null (ela abre do mesmo jeito, só sem a vantagem). */
+    static CustomTabsSession sessaoParaAbrir() {
+        abrindo = sessao != null;
         return sessao;
     }
 }

@@ -177,7 +177,8 @@ public class PessoaUsandoTest {
         foto(tela.getWindow().getDecorView(), "home-convidado");
         assertEquals("Convidado", texto(tela, R.id.conta_nome));
         assertEquals("Entrar", ((Button) tela.findViewById(R.id.conta_entrar)).getText().toString());
-        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Entra como convidado"));
+        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Convidado · "));
+        assertEquals("o botão grande diz o próximo passo", "ENTRAR COM O GOOGLE", texto(tela, R.id.play_button));
         assertTrue(texto(tela, R.id.game_status).startsWith("Pronto pra jogar"));
 
         // (21/12) first "Entrar": the sheet with the 3 steps (the step people miss is the ✓)
@@ -220,8 +221,12 @@ public class PessoaUsandoTest {
         esperar(100);
         foto(tela.getWindow().getDecorView(), "home-logado");
         assertEquals("Jogador Teste", texto(tela, R.id.conta_nome));
-        assertTrue(texto(tela, R.id.conta_status).startsWith("Login vale até"));
-        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Entra como Jogador Teste"));
+        assertTrue(texto(tela, R.id.conta_status).startsWith("Entrou com o Google · vale até"));
+        assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Jogador Teste · "));
+        assertTrue(texto(tela, R.id.jogar_resumo).endsWith("falta ligar o CRICRI BR"));
+        assertEquals("JOGAR\ne ligar a conta do CRICRI BR", texto(tela, R.id.play_button));
+        tela.findViewById(R.id.nav_inicio).performClick();
+        assertTrue("no Início, a linha curta de sempre", texto(tela, R.id.conta_status).startsWith("Login vale até"));
 
         // the next "Entrar de novo" goes straight to the same account (no list)
         if (Conta.pelaPaginaDaInnersloth()) {
@@ -264,6 +269,7 @@ public class PessoaUsandoTest {
         // the ✓: the browser sends the page's address to ContaActivity
         Intent usar = new Intent(Conta.ACAO_USAR).setData(android.net.Uri.parse(
                 "https://accounts.innersloth.com/?store=google&token=" + tokenFalso("Fulano", 3600)));
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true);   // senão a animação da barra adianta o relógio do teste sozinha
         ActivityController<ContaActivity> conta = Robolectric.buildActivity(ContaActivity.class, usar).setup();
         assertEquals("Entrou como Fulano", ((TextView) conta.get().findViewById(R.id.entrou_titulo)).getText().toString());
         assertEquals("Abrindo o Among Us…", ((TextView) conta.get().findViewById(R.id.entrou_texto)).getText().toString());
@@ -650,7 +656,8 @@ public class PessoaUsandoTest {
         for (int i = 0; i < b.getLayout().getLineCount(); i++) {
             assertEquals("\"" + b.getText() + "\" cortado com ...", 0, b.getLayout().getEllipsisCount(i));
         }
-        assertEquals("\"" + b.getText() + "\" quebrou em duas linhas", 1, b.getLayout().getLineCount());
+        // (21/12) o JOGAR pode ter a linha pequena de baixo ("e ligar a conta do CRICRI BR"); quebra fora dela é defeito
+        assertEquals("\"" + b.getText() + "\" quebrou de linha", b.getText().toString().split("\n").length, b.getLayout().getLineCount());
     }
 
     // The view as the phone would draw it, saved as PNG.

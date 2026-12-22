@@ -23,6 +23,8 @@ import dev.allofus.fusioncore.tools.Conta;
 public class EntradaRapidaActivity extends AppCompatActivity {
     private static final String PREFS = "cricri_entrada_rapida";
     private static final String JOGAR_DEPOIS_DO_LOGIN = "jogar_depois_do_login";
+    private static final String CONVIDADO = "convidado";
+    private static final String VOLTAR_PARA_A_CONTA = "voltar_para_a_conta";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +104,27 @@ public class EntradaRapidaActivity extends AppCompatActivity {
         }
         marcarJogarDepoisDoLogin(tela, false);
         return false;
+    }
+
+    /** (21/12) The login was asked from the "Conta" tab: after the ✓ the app comes back to it, not to "Início". */
+    static void marcarVoltarParaAConta(Context context, boolean valor) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(VOLTAR_PARA_A_CONTA, valor).apply();
+    }
+
+    static boolean consumirVoltarParaAConta(Context context) {
+        var prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean marcado = prefs.getBoolean(VOLTAR_PARA_A_CONTA, false);
+        prefs.edit().remove(VOLTAR_PARA_A_CONTA).apply();
+        return marcado;
+    }
+
+    /** (21/12, login fácil) "Jogar como convidado" was chosen once: JOGAR stops asking for the login first. "Conta" still offers it. */
+    static void preferirConvidado(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(CONVIDADO, true).apply();
+    }
+
+    static boolean prefereConvidado(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(CONVIDADO, false);
     }
 
     static void marcarJogarDepoisDoLogin(Context context, boolean valor) {

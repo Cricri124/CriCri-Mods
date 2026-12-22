@@ -104,8 +104,12 @@ public class NavegacaoReworkTest {
         assertNull(inicio.findViewById(R.id.conta_entrar));
         assertNotNull(a.findViewById(R.id.secao_conta).findViewById(R.id.bloco_twitch));
         assertEquals(View.GONE,a.findViewById(R.id.twitch_br_conectar).getVisibility());
-        assertEquals(View.VISIBLE,a.findViewById(R.id.chave_br_botao).getVisibility());
+        // (21/12, folha 01) o CRICRI BR liga sozinho: o botão só existe com um link do site esperando; o outro jeito é um link
+        assertEquals(View.GONE,a.findViewById(R.id.chave_br_botao).getVisibility());
+        assertEquals(View.VISIBLE,a.findViewById(R.id.chave_br_colar_link).getVisibility());
+        assertEquals("no cartão, a linha da conta vira o título",View.GONE,a.findViewById(R.id.conta_linha).getVisibility());
         a.getOnBackPressedDispatcher().onBackPressed();
+        assertEquals(View.VISIBLE,a.findViewById(R.id.conta_linha).getVisibility());
         assertSame(entrar,inicio.findViewById(R.id.conta_entrar));
         assertEquals(View.VISIBLE,a.findViewById(R.id.twitch_br_conectar).getVisibility());
     }
@@ -118,7 +122,7 @@ public class NavegacaoReworkTest {
         SelectorActivity a=Robolectric.buildActivity(SelectorActivity.class).setup().get();
         a.findViewById(R.id.nav_conta).performClick();
         assertEquals(View.VISIBLE,a.findViewById(R.id.secao_conta).getVisibility());
-        assertEquals(View.VISIBLE,a.findViewById(R.id.chave_br_botao).getVisibility());
+        assertEquals(View.VISIBLE,a.findViewById(R.id.chave_br_ajuda_link).getVisibility());
         assertEquals(View.VISIBLE,a.findViewById(R.id.install_game_button).getVisibility());
     }
 }
