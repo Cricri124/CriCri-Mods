@@ -1,5 +1,8 @@
 # MonoMod.Core.dll com um método corrigido (22/12/2026)
 
+> **SITE: publicar e assinar `interop-7794-5af623fb.json` ANTES do APK do site.** Sem ele, o celular gera o interop sozinho (2 a 3 GB de
+> memória). Só com o "pode" do CriCri. O AAB da Play leva o interop dentro e não depende disso.
+
 O MonoMod.Core.dll do `BepInEx-arm64.zip` fechava o mesmo descritor de arquivo duas vezes em `PosixNativeLibraryDrop.DropLibrary`
 (o `FileStream` fecha e o `finally` chamava `close` de novo). O segundo `close` podia fechar um arquivo de outra parte do app e derrubar o
 jogo na abertura. O MonoMod oficial já corrigiu o mesmo método (lá o `FileStream` não é dono e só o `finally` fecha).
@@ -14,8 +17,7 @@ jogo na abertura. O MonoMod oficial já corrigiu o mesmo método (lá o `FileStr
     py -P corrige_monomod.py MonoMod.Core.original.dll MonoMod.Core.dll
     py -P troca_no_zip.py BepInEx-arm64.original.zip core/MonoMod.Core.dll MonoMod.Core.dll BepInEx-arm64.zip
 
-O manifesto do interop leva o sha256 do zip: o de dentro do app virou `interop-7794-5af623fb.json` (o zip do interop é o mesmo). No SITE, um
-app com este BepInEx só acha o interop pronto depois de publicar e assinar `interop-7794-5af623fb.json`; sem ele, o celular gera (até 3 GB).
+O manifesto do interop leva o sha256 do zip: o de dentro do app virou `interop-7794-5af623fb.json` (o zip do interop é o mesmo).
 
-Ao trocar a versão do BepInEx/MonoMod: a nova já vem corrigida (`new FileStream(fd, FileAccess.Write, false)`), este conserto sai.
+Ao trocar a versão do BepInEx/MonoMod, confira se a DLL nova já traz `new FileStream(fd, FileAccess.Write, false)`. Se trouxer, este conserto sai.
 MonoMod é MIT (github.com/MonoMod/MonoMod); a licença e o crédito continuam em `assets/legal/TERCEIROS.txt`.

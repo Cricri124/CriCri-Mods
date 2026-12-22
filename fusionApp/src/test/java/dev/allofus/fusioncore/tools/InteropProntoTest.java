@@ -202,6 +202,60 @@ public class InteropProntoTest {
         assertEquals("true", opcao());
     }
 
+    @Test
+    public void bepInExNovoComOMesmoInteropNaoAbreOZipDeNovo() throws Exception {
+        // (22/12) o app 40206 deixou o interop e a marca com o sha do BepInEx antigo; o 40207 traz outro BepInEx e o mesmo zip do interop
+        publicar(pacote(arquivosDoInterop()), CODIGO, bepinex);
+        assertTrue(InteropPronto.preparar(ctx, bepInExDir, JOGO, fonte, null));
+        File marca = new File(ctx.getNoBackupFilesDir(), InteropPronto.MARCA);
+        String nova = ler(marca);
+        String zip = nova.split("\\|")[2];
+        File hash = new File(bepInExDir, "interop/assembly-hash.txt");
+        assertTrue(hash.setLastModified(500L));   // aberto antes da atualização do app
+        assertTrue(new File(bepInExDir, "interop/Assembly-CSharp.dll").setLastModified(500L));
+        escrever(marca, CODIGO + "|" + "a".repeat(64) + "|" + zip);
+        site.remove("interop-7616-teste.zip");   // se tentasse abrir de novo, falharia
+        assertTrue(InteropPronto.preparar(ctx, bepInExDir, JOGO, fonte, null));
+        assertEquals("false", opcao());
+        assertEquals(nova, ler(marca));
+        assertEquals(500L, hash.lastModified());
+        // a integridade continua valendo: um arquivo trocado depois é apagado como hoje
+        escrever(new File(bepInExDir, "interop/Assembly-CSharp.dll"), "trocado");
+        assertTrue(Integridade.conferirInterop(new File(bepInExDir, "interop"), new File(ctx.getNoBackupFilesDir(), "interop-conferido.txt"), versaoDoJogo()));
+    }
+
+    @Test
+    public void marcaDeOutroZipOuInteropFaltandoAbreDeNovo() throws Exception {
+        assertFalse(InteropPronto.mesmoInterop(null, CODIGO, "b".repeat(64)));
+        assertFalse(InteropPronto.mesmoInterop("lixo", CODIGO, "b".repeat(64)));
+        assertFalse(InteropPronto.mesmoInterop((CODIGO - 1) + "|" + "a".repeat(64) + "|" + "b".repeat(64), CODIGO, "b".repeat(64)));
+        assertFalse(InteropPronto.mesmoInterop(CODIGO + "|" + "a".repeat(64) + "|" + "c".repeat(64), CODIGO, "b".repeat(64)));
+        assertTrue(InteropPronto.mesmoInterop(CODIGO + "|" + "a".repeat(64) + "|" + "b".repeat(64), CODIGO, "b".repeat(64)));
+        publicar(pacote(arquivosDoInterop()), CODIGO, bepinex);
+        assertTrue(InteropPronto.preparar(ctx, bepInExDir, JOGO, fonte, null));
+        File marca = new File(ctx.getNoBackupFilesDir(), InteropPronto.MARCA);
+        String zip = ler(marca).split("\\|")[2];
+        escrever(marca, CODIGO + "|" + "a".repeat(64) + "|" + zip);
+        assertTrue(new File(bepInExDir, "interop/Assembly-CSharp.dll").delete());
+        assertTrue(InteropPronto.preparar(ctx, bepInExDir, JOGO, fonte, null));
+        assertTrue(new File(bepInExDir, "interop/Assembly-CSharp.dll").isFile());
+
+        // faltou um arquivo que não é dos obrigatórios, ou um mudou de conteúdo: a marca não basta, o zip é aberto de novo
+        for (String estrago : new String[] { "falta", "trocado", "memoria" }) {
+            escrever(marca, CODIGO + "|" + "a".repeat(64) + "|" + zip);
+            assertTrue(new File(bepInExDir, "interop/assembly-hash.txt").setLastModified(500L));
+            File g = new File(bepInExDir, "interop/__Generated.dll");
+            String certo = ler(g);
+            if (estrago.equals("falta")) assertTrue(g.delete());
+            else if (estrago.equals("trocado")) escrever(g, "outro conteúdo");
+            else assertTrue(new File(ctx.getNoBackupFilesDir(), "interop-conferido.txt").delete());
+            chamadas = 0;
+            assertTrue(estrago, InteropPronto.preparar(ctx, bepInExDir, JOGO, fonte, null));
+            assertEquals(estrago, certo, ler(g));
+            assertEquals(estrago, 3, chamadas);   // manifesto, assinatura e o zip
+        }
+    }
+
     // ---------------- o manifesto ----------------
 
     @Test

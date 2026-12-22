@@ -298,6 +298,17 @@ public final class Integridade {
         escreverTexto(memoria, formatar(versaoDoJogo(context, pacoteDoJogo), agora));
     }
 
+    /**
+     * (22/12) Só pergunta, não apaga nada: o interop inteiro está aqui e o sha256 de cada arquivo é o que foi lembrado quando ele chegou,
+     * nesta mesma versão do jogo? Sem memória, com arquivo a mais, a menos ou diferente = false.
+     */
+    static boolean interopAprovado(Context context, File interop, String pacoteDoJogo) {
+        String guardado = lerTexto(new File(context.getNoBackupFilesDir(), MEMORIA_INTEROP));
+        if (guardado == null || !memoriaDeInteropInteiro(guardado)) return false;
+        Map<String, String> agora = hashes(interop);
+        return agora != null && !agora.isEmpty() && guardado.equals(formatar(versaoDoJogo(context, pacoteDoJogo), agora));
+    }
+
     private static String formatar(String versao, Map<String, String> arquivos) {
         StringBuilder sb = new StringBuilder(versao).append('\n');
         for (Map.Entry<String, String> e : arquivos.entrySet()) sb.append(e.getKey()).append('\t').append(e.getValue()).append('\n');

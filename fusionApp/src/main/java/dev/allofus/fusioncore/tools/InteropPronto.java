@@ -162,6 +162,13 @@ public final class InteropPronto {
                 return false;
             }
 
+            if (mesmoInterop(guardada, codigo, m.sha256) && completo(interop) && Integridade.interopAprovado(context, interop, pacoteDoJogo)) {
+                escreverTexto(marca, chave + m.sha256);
+                opcao(bepInExDir, false);
+                Log.i(TAG, "O BepInEx mudou e o interop do jogo " + codigo + " e o mesmo que ja esta aqui: nada a abrir de novo");
+                return true;
+            }
+
             if (andamento != null) andamento.comecou(m.tamanho);
             if (fonte.doApp()) Log.i(TAG, "Interop do jogo " + codigo + " de dentro do app: nada a gerar");
             long baixados = baixarComTentativas(fonte, m, zip, andamento);
@@ -301,6 +308,18 @@ public final class InteropPronto {
                 Log.w(TAG, "Download do interop, tentativa " + vez + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+    }
+
+    /**
+     * (22/12) Uma atualização do app que só troca uma DLL do BepInEx (o conserto do MonoMod) muda o sha256 dele, mas o manifesto novo aponta
+     * o MESMO zip do interop que a marca diz que está aqui. Abrir de novo pediria ~60 MB livres e, sem espaço, o celular geraria o interop
+     * (2 a 3 GB de memória). A marca sozinha não basta: quem chama exige que TODO arquivo do interop confira agora com o que a
+     * Integridade lembra (sha256 de cada um). Faltou ou mudou um arquivo = abre o zip, como antes.
+     */
+    static boolean mesmoInterop(String marca, long codigo, String sha256DoZip) {
+        if (marca == null) return false;
+        String[] p = marca.trim().split("\\|", -1);
+        return p.length == 3 && p[0].equals(String.valueOf(codigo)) && p[1].matches("[0-9a-f]{64}") && p[2].equals(sha256DoZip);
     }
 
     /** O interop tem o que um BepInEx que terminou de gerar deixa (o hash é escrito por último). */
