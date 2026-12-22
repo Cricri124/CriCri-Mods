@@ -47,6 +47,7 @@ public final class TelaDaEntrada {
         TextView titulo = loader.findViewById(R.id.loadingTitulo);
         titulo.setText(BolhaDaFila.tituloDaEntrada());
         titulo.setVisibility(View.VISIBLE);
+        loader.setBackgroundResource(R.color.cricri_fundo);   // sem transparência: o logo e o menu do jogo apareciam fraquinhos atrás
     }
 
     /** O BepInEx terminou e o aviso ia sumir. true = fica, com a frase nova. */
