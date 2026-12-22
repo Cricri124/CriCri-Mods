@@ -34,7 +34,7 @@ Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nen
 
 **4. O que os outros jogadores veem nas salas do CRICRI BR** 
 - O seu **nível do CriCri Mods**: na bolinha azul (para quem tem o mod), no seu nick durante a votação da reunião (para quem não tem o mod), no comando /nivel e na mensagem de boas-vindas.
-- Se você for da equipe: o **selo do cargo** (Dono, Moderador ou Ajudante) ao lado do seu nick.
+- Se você for da equipe, artista ou criador verificado do CRICRI BR: o **selo do seu cargo** ou do seu nível de criador ao lado do seu nick, que todos na sala veem.
 - Se você estiver sem o mod do CRICRI BR ou com ele desatualizado: os outros na sala veem um aviso em cima do seu nick.
 - Se alguém esperar a sua partida acabar (Lobby Vivo): o seu nick e a sua roupa do começo da partida, num boneco parado na sala de espera. Nada do que acontece na partida.
 - Nas partidas gravadas para replay (Replay Cloud e Comunidade): o seu nick, a sua cor, a sua roupa do jogo, as skins do CriCri que você vestiu, a kill especial que tocou, os movimentos, as ações e as opções da sala, como os braços. Quem publica na Comunidade pode esconder os nicks. Nas partidas em 3D, quando esse recurso sair: para onde você olhava e o layout do seu HUD, que outros jogadores podem ver e copiar no replay.

@@ -57,7 +57,7 @@ public class BoasVindasActivity extends AppCompatActivity {
 
     /** (21/12) quem já tinha aceitado o texto 3 vê uma página só: o que mudou. Os outros veem os 3 passos. Ao subir a VERSAO, trocar os textos bv4. */
     private static final int[][] SO_O_QUE_MUDOU = {
-            { R.string.bv5_titulo, R.string.bv5_texto, R.string.bv5_item1, R.string.bv5_item2 },
+            { R.string.bv5_titulo, R.string.bv5_texto, R.string.bv5_item1, R.string.bv5_item2, R.string.bv5_item3 },
     };
 
     private int[][] passos = PASSOS;
