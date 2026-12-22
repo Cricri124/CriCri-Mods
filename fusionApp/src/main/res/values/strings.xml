@@ -262,6 +262,11 @@
     <string name="fila_proxima_texto">A sua vez está chegando. Toque aqui.</string>
     <string name="fila_vez_titulo">É a sua vez!</string>
     <string name="fila_vez_texto">Toque aqui para entrar na sala.</string>
+    <string name="bateria_titulo">Para o jogo não fechar enquanto você espera</string>
+    <string name="bateria_texto">Toque em ABRIR e depois em Bateria. Escolha a opção que deixa o app sem restrições.</string>
+    <string name="bateria_texto_xiaomi">Toque em ABRIR e depois em Energia. Escolha Nenhuma restrição.</string>
+    <string name="bateria_abrir">ABRIR</string>
+    <string name="bateria_agora_nao">AGORA NÃO</string>
     <string name="entrada_abrindo">Abrindo o Among Us…</string>
     <string name="entrada_conectando">Procurando a sala…</string>
     <string name="entrada_entrando">Entrando na sala…</string>

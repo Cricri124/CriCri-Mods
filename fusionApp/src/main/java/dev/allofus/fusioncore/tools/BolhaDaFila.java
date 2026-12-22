@@ -87,6 +87,13 @@ public final class BolhaDaFila extends Service {
         return naVez ? R.string.entrada_titulo : R.string.entrada_titulo_proxima;
     }
 
+    private static volatile boolean viva;
+
+    /** A janelinha está ligada neste processo. */
+    static boolean ligada() {
+        return viva;
+    }
+
     private static boolean ouvindoTelas;
 
     private HandlerThread fundo;
@@ -199,6 +206,8 @@ public final class BolhaDaFila extends Service {
         comecou = System.currentTimeMillis();
         abriuAntes = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("abriu", 0);
         canais();
+        BateriaDaFila.comecouAEsperar(this);
+        viva = true;
     }
 
     @Override
@@ -226,6 +235,8 @@ public final class BolhaDaFila extends Service {
     @Override
     public void onDestroy() {
         chamado = false;
+        viva = false;
+        BateriaDaFila.parouDeEsperar(this);
         rede.removeCallbacksAndMessages(null);
         fundo.quitSafely();
         tela.removeCallbacks(abrirDeNovo);
