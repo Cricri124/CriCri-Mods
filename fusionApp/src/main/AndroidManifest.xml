@@ -64,6 +64,9 @@
         <action android:name="android.intent.action.MAIN" />
       </intent-filter>
     </activity>
+    <!-- (22/12, seen on the Redmi) No excludeFromRecents on the screens that open the game (this one, the links and Reabrir): the first screen
+         decides it for the whole task, and Android destroys a task that is out of "recent apps" 3 seconds after the player goes to another
+         app. Unity ends the process with its screen, so the game closed by itself for whoever opened it by a link or by the shortcut. -->
     <!-- Opens the game with the mods in one tap (asks to sign in first only when the player's Google login expired). It is what the
          "Among Us com mods" home-screen shortcut and the site's cricrimods://jogar open. CriCri, 11/11: no second app icon ("tire esse
          jogar com mods do apk tambem pq ja tem o atalho do among us mod"), so no MAIN/LAUNCHER filter here. -->
@@ -73,7 +76,6 @@
         android:label="@string/entrada_label"
         android:icon="@mipmap/jogar_icon"
         android:roundIcon="@mipmap/jogar_icon"
-        android:excludeFromRecents="true"
         android:noHistory="true"
         android:exported="true">
       <!-- cricrimods://jogar: the "Abrir Among Us" button of the CRICRI BR site, after a verification started from the mod. It only opens the game: no data is read from the link. -->
@@ -91,7 +93,6 @@
     <activity
         android:name="dev.allofus.fusioncore.LinkDaFilaActivity"
         android:theme="@style/Theme.CriCriMods.Transparente"
-        android:excludeFromRecents="true"
         android:noHistory="true"
         android:exported="true">
       <intent-filter>
@@ -112,7 +113,6 @@
     <activity
         android:name="dev.allofus.fusioncore.LinkDoReplayActivity"
         android:theme="@style/Theme.CriCriMods.Transparente"
-        android:excludeFromRecents="true"
         android:noHistory="true"
         android:exported="true">
       <intent-filter>
@@ -127,7 +127,6 @@
     <activity
         android:name="dev.allofus.fusioncore.LinkDaContaActivity"
         android:theme="@style/Theme.CriCriMods.Transparente"
-        android:excludeFromRecents="true"
         android:noHistory="true"
         android:exported="true">
       <intent-filter>
@@ -174,7 +173,6 @@
     <activity android:name="dev.allofus.fusioncore.ReabrirActivity"
         android:process=":reabrir"
         android:theme="@style/Theme.CriCriMods.Transparente"
-        android:excludeFromRecents="true"
         android:noHistory="true"
         android:exported="false" />
     <activity android:name="dev.allofus.fusioncore.NivelContaActivity"

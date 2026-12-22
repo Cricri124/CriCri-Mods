@@ -31,7 +31,7 @@ public class EntradaRapidaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         if (GameRuntime.jogoAberto()) {
-            voltarProApp();
+            GameRuntime.voltarAoJogo(this);
             return;
         }
         if (!amongUsInstalado()) {
@@ -70,12 +70,6 @@ public class EntradaRapidaActivity extends AppCompatActivity {
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (jogar) inicio.putExtra(SelectorActivity.EXTRA_JOGAR_AGORA, true);
         startActivity(inicio);
-        finish();
-    }
-
-    private void voltarProApp() {
-        Intent abrir = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        if (abrir != null) startActivity(abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         finish();
     }
 

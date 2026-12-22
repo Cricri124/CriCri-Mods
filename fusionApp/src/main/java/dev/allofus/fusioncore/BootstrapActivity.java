@@ -146,9 +146,9 @@ public class BootstrapActivity extends AppCompatActivity {
         if (GameRuntime.jogoAberto()) {
             // (11/11, "queda na volta do login") O jogo já está aberto neste processo e alguém tocou em JOGAR de novo (a tela inicial pode
             // aparecer por cima do jogo na volta do login). Preparar tudo outra vez por cima do jogo vivo (ganchos, bibliotecas, arquivos
-            // que ele está usando) é pedir queda: esta tela só sai da frente e o jogo, que está logo atrás, volta.
+            // que ele está usando) é pedir queda: esta tela só sai da frente e o jogo volta.
             Log.i(TAG, "The game is already open in this process: going back to it");
-            finish();
+            GameRuntime.voltarAoJogo(this);
             return;
         }
 

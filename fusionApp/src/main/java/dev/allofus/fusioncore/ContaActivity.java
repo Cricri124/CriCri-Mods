@@ -73,7 +73,7 @@ public class ContaActivity extends AppCompatActivity {
         seguir = () -> {
             seguir = null;
             if (jogoAberto) {
-                voltarProApp();   // never restart the task under a running game
+                GameRuntime.voltarAoJogo(this);   // never restart the task under a running game
                 return;
             }
             // a fresh home screen: clearing the app's task also closes the login tab that was opened in it
@@ -108,14 +108,5 @@ public class ContaActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.conta_fechar, null)
                 .setOnDismissListener(d -> finish())
                 .show();
-    }
-
-    private void voltarProApp() {
-        Intent abrir = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        if (abrir != null) {
-            abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(abrir);
-        }
-        finish();
     }
 }

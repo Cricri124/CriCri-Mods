@@ -4,11 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.app.Notification;
-import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -21,8 +19,12 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowApplication;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowNotificationManager;
 import org.robolectric.shadows.ShadowSettings;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.concurrent.TimeUnit;
 
@@ -39,6 +41,8 @@ public class BolhaDaFilaTest {
     public void liga() {
         app.getSharedPreferences("fila_da_live", Context.MODE_PRIVATE).edit().clear().commit();
         ShadowSettings.setCanDrawOverlays(true);
+        ReflectionHelpers.setStaticField(BolhaDaFila.class, "ouvindoTelas", true);
+        ReflectionHelpers.setStaticField(BolhaDaFila.class, "telasDoAppNaFrente", 0);   // a pessoa está em outro app
         nasce();
     }
 
@@ -51,11 +55,11 @@ public class BolhaDaFilaTest {
     }
 
     private Notification avisoDaVez() {
-        return shadowOf((NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).getNotification(7102);
+        return ((ShadowNotificationManager) Shadow.extract(app.getSystemService(Context.NOTIFICATION_SERVICE))).getNotification(7102);
     }
 
     private Intent aberto() {
-        Intent i = shadowOf(app).getNextStartedActivity();
+        Intent i = ((ShadowApplication) Shadow.extract(app)).getNextStartedActivity();
         if (i != null) assertEquals(EntradaRapidaActivity.class.getName(), i.getComponent().getClassName());
         return i;
     }

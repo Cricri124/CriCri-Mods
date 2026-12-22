@@ -40,6 +40,46 @@ public final class GameRuntime {
     private static volatile int jogoAtividades;
     public static boolean jogoAberto() { return jogoAtividades > 0; }
 
+    /** The task the game is in, and whether the app's home screen was opened on top of it (the phone's app icon, with the game open). */
+    private static volatile int tarefaDoJogo = -1;
+    public static volatile boolean inicioPorCima;
+
+    /**
+     * (22/12, visto no Redmi) Back to the running game from {@code de}, which then finishes. The launcher intent only does it when the app
+     * was opened by its icon: with the game opened by a link (the live queue's case), Android put a new home screen on top of the game.
+     */
+    public static void voltarAoJogo(Activity de) {
+        try {
+            if (inicioPorCima) {
+                de.startActivity(new Intent(de, dev.allofus.fusioncore.StubActivity.class));   // singleTask: comes back alone in front
+            } else if (tarefaDoJogo != -1 && de.getTaskId() != tarefaDoJogo) {
+                for (android.app.ActivityManager.AppTask t : de.getSystemService(android.app.ActivityManager.class).getAppTasks()) {
+                    if (t.getTaskInfo().id == tarefaDoJogo) t.moveToFront();
+                }
+            }   // same task: the game is right behind this screen
+        } catch (RuntimeException e) {
+            Log.w("GameRuntime", "voltar ao jogo: " + e.getClass().getSimpleName());
+        }
+        de.finish();
+    }
+
+    /**
+     * (22/12) The links stay in "recent apps" now (AndroidManifest). Tapping that card after the game closed sends the same link again, hours
+     * later: it only opens the app then, and never enters a queue or opens a replay by itself. True = already handled, and {@code de} finished.
+     */
+    public static boolean voltouDosRecentes(Activity de) {
+        Intent link = de.getIntent();
+        if (link == null || (link.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) return false;
+        if (jogoAberto()) {
+            voltarAoJogo(de);
+        } else {
+            de.startActivity(new Intent(de, dev.allofus.fusioncore.SelectorActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            de.finish();
+        }
+        return true;
+    }
+
     public static void initializeApplication(Context gameContext, Context fusionContext)
             throws ReflectiveOperationException {
         String className = gameContext.getApplicationInfo().className;
@@ -203,6 +243,7 @@ public final class GameRuntime {
         }
         @Override public void callActivityOnResume(Activity activity) {
             if (gameActivities.contains(activity)) {
+                tarefaDoJogo = activity.getTaskId();
                 InstrumentationHooks.applyTargetOrientation(activity);
                 // CriCri Mods: the screen refresh rate that matches the frame rate picked in the game's "Mods" tab.
                 dev.allofus.fusioncore.tools.Otimizacoes.pedirTaxaDaTela(activity);

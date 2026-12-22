@@ -20,6 +20,7 @@ public class LinkDaFilaActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (dev.allofus.fusioncore.hooks.GameRuntime.voltouDosRecentes(this)) return;
         String codigo = LinkDaFila.codigoDoLink(getIntent() == null ? null : getIntent().getData());
         if (codigo == null) {
             Toast.makeText(this, R.string.link_fila_invalido, Toast.LENGTH_LONG).show();
@@ -77,8 +78,6 @@ public class LinkDaFilaActivity extends AppCompatActivity {
                 Toast.makeText(app, R.string.link_fila_feche_o_jogo, Toast.LENGTH_LONG).show();
             }
         });
-        Intent abrir = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        if (abrir != null) startActivity(abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        finish();
+        dev.allofus.fusioncore.hooks.GameRuntime.voltarAoJogo(this);
     }
 }
