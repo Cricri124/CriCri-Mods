@@ -37,7 +37,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.6.5",
+      "version": "0.6.7",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -50,19 +50,22 @@
         "No lobby do CRICRI BR, a aba CRICRI BR mostra as opções da sala: o dono muda no computador, os outros veem em Ver configurações.",
         "Fila da live do CriCri: entre, veja o seu lugar e receba o aviso quando for a sua vez. Ligar a Twitch é opcional, mas algumas filas pedem. Ligar o canal do YouTube também é opcional.",
         "Botão FILA VIP na fila da live, quando estiver liberado no CRICRI BR: quem é VIP usa ali a sua vez na frente. O CRICRI BR guarda se a sua conta é VIP e se você já usou a vez de hoje.",
-        "Modos de jogo (Infecção, Batata quente e outros), quando estiverem liberados no CRICRI BR: o dono da sala escolhe na aba MODOS DE JOGO, e o placar aparece na partida. Quem não tem o mod também joga e lê os avisos no nome.",
+        "Modos de jogo (Infecção, Batata quente e outros), quando estiverem liberados no CRICRI BR: o dono da sala escolhe na aba MODOS DE JOGO, e o placar aparece na partida, com música e sons de cada modo para quem tem o mod. O volume segue as barras de Música e de Efeitos do jogo. Quem não tem o mod também joga e lê os avisos no nome.",
         "Lobby Vivo, quando estiver liberado no CRICRI BR: no PROCURAR, toque numa sala em partida e em ESPERAR. Você espera num lobby com quem também quer entrar e vai sozinho para a sala quando a partida acaba.",
         "Placar Bem x Mal do Natal, quando estiver liberado no CRICRI BR: os tripulantes somam para o Bem e os impostores para o Mal. O placar aparece no menu, no tablet do lobby e no fim da partida. O site do CRICRI BR guarda quanto a sua conta somou; o menu busca só os totais, sem a sua conta.",
+        "Cada pedido ao site do CRICRI BR diz a versão deste mod e se o jogo é de computador ou de celular.",
         "Pra conta, avisos e suporte aparecerem, ligue a sua conta do CRICRI BR (entre numa sala do CRICRI BR e aceite ligar)."
       ],
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "25612d5d5ac676e0c79d5b0db9cc0ae6b9ec3725087bbb172835a9619d76ac95",
+      "sha256": "9b351f25ebb7f2ed2a34842ae33766a86653b45c50f3e80bf965f4b61aefeba1",
       "novidades": [
         "Fila da live com menu novo: dá para ver se ela está aberta, o seu lugar, o motivo da espera e quando é a sua vez.",
+        "O X da janela da fila fecha sem abrir o chat.",
         "Botão FILA VIP na fila da live, quando estiver liberado no CRICRI BR.",
-        "Modos de jogo, quando estiverem liberados no CRICRI BR: o dono escolhe na sala e o placar aparece na partida.",
+        "Modos de jogo, quando estiverem liberados no CRICRI BR: o dono escolhe na sala e o placar, a música e os sons entram na partida.",
+        "Sala com mais de 15 lugares: quando o dono toca em INICIAR, a entrada fecha e a contagem não zera.",
         "Lobby Vivo, quando estiver liberado no CRICRI BR: esperar uma partida acabar e entrar na sala.",
         "Tablet do Natal no lobby: a Lista de Bondades, os presentes que você pegou e os prêmios.",
         "Placar Bem x Mal do Natal, quando estiver liberado no CRICRI BR: veja quem está na frente e quanto você somou.",
@@ -143,7 +146,7 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
@@ -158,7 +161,7 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "dde44b008cdb93f35926349f51aa011a63d4d904962806355c4d9d72606b144c",
+      "sha256": "a18fe5a389e2ce75714bc76af156eddcf4df2e810e60ade2021965ec1b6c99d0",
       "novidades": [
         "Na nevasca caem presentes no mapa: ande até um e pegue.",
         "Impostor: botão SABOTAR PRESENTE na nevasca, quando estiver liberado no CRICRI BR.",
@@ -171,20 +174,30 @@
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.2",
+      "version": "0.2.4",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
         "Na tela Personalizar do jogo, as skins do CriCri aparecem junto com as do jogo, em CORPO e ROUPAS, e cada uma mostra como ganhar.",
         "Só quem tem os mods do CriCri vê essas skins. Quem não tem vê a sua roupa oficial.",
         "As skins não mudam nada na partida: são só aparência.",
+        "Clicar numa skin já veste. O que você veste aparece também no chat, na reunião e nas telas de início e de fim da partida.",
+        "Skins com kill especial têm o botão ESPECIAIS: numa sala, ele mostra a cena da kill.",
+        "Quando estiver liberado no CRICRI BR, o Ladrão do Natal vem em 3 peças (pele, roupa e gorro), que você veste separadas.",
         "Em breve: cabelo e chapéu ao mesmo tempo.",
         "Precisa da conta do CRICRI BR ligada. O mod fala com o site do CRICRI BR, com a chave da sua conta, para saber as suas skins e guardar a que você vestiu."
       ],
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "f7244c42a0ec6eb597c1225452d8de8faa60adf8265154b4c80c143d8c658911"
+      "sha256": "2c535697c9be1c3822b1d64020ac737dfeb3bf9bc08f66293b576225b70bf594",
+      "novidades": [
+        "Clicar numa skin já veste.",
+        "O que você veste aparece também no chat e nas telas de início e de fim da partida.",
+        "Botão ESPECIAIS: a cena da kill especial da skin.",
+        "O Ladrão do Natal em 3 peças, quando estiver liberado no CRICRI BR."
+      ],
+      "atualizado": "2026-12-21"
     }
   ],
   "removidos": [
