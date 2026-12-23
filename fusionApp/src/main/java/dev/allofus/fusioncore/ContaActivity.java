@@ -42,7 +42,12 @@ public class ContaActivity extends AppCompatActivity {
             // here, it is just the person visiting Innersloth's page: it goes on in the browser.
             texto = intent.getDataString();
             android.net.Uri pagina = intent.getData();
-            if (!Conta.loginFoiPedido(this) || pagina == null || pagina.getQueryParameter("token") == null) {
+            boolean pedido = Conta.loginFoiPedido(this), comLogin = pagina != null && pagina.getQueryParameter("token") != null;
+            if (pedido && !comLogin && Conta.abrirLogin(this, true)) {   // no meio de um login: a aba de novo, com o ✓
+                finish();
+                return;
+            }
+            if (!pedido || !comLogin) {
                 seguirNoNavegador(pagina);
                 return;
             }
@@ -69,7 +74,7 @@ public class ContaActivity extends AppCompatActivity {
     }
 
     private void seguirNoNavegador(android.net.Uri pagina) {
-        String navegador = androidx.browser.customtabs.CustomTabsClient.getPackageName(this, null);
+        String navegador = Conta.navegador(this);
         if (pagina != null && navegador != null) {
             Intent abrir = new androidx.browser.customtabs.CustomTabsIntent.Builder().build().intent.setData(pagina).setPackage(navegador)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

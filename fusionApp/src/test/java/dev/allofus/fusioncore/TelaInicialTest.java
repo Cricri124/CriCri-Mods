@@ -116,6 +116,36 @@ public class TelaInicialTest {
 
     // ------------------------------------------------------------------ as nove situações
 
+    /** (23/12) O vídeo que ensina a jogar: destacado até abrir uma vez, depois uma linha fina no mesmo lugar. */
+    @Test
+    public void tutorial() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_tutorial_selo).getVisibility());
+        assertEquals("NÃO SABE COMO JOGAR?", texto(tela, R.id.inicio_tutorial_titulo));
+        assertEquals("MAIS OPÇÕES não repete o tutorial em pé", View.GONE, tela.findViewById(R.id.inicio_op_tutorial).getVisibility());
+        conferir(tela, "tutorial-novo");
+        tela.findViewById(R.id.inicio_tutorial).performClick();
+        esperar();
+        assertEquals(SelectorActivity.TUTORIAL, sombra(tela).getNextStartedActivity().getDataString());
+        assertEquals("VER O TUTORIAL DE NOVO", texto(tela, R.id.inicio_tutorial_titulo));
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_tutorial_selo).getVisibility());
+        conferir(tela, "tutorial-visto");
+        tela.finish();
+        assertEquals("continua fino ao abrir de novo", "VER O TUTORIAL DE NOVO", texto(abrir(), R.id.inicio_tutorial_titulo));
+    }
+
+    @Test @Config(qualifiers = DEITADO)
+    public void tutorialDeitado() throws Exception {
+        instalarJogo();
+        SelectorActivity tela = abrir();
+        tela.findViewById(R.id.inicio_mais).performClick();
+        esperar();
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_op_tutorial).getVisibility());
+        tela.findViewById(R.id.inicio_op_tutorial).performClick();
+        assertEquals(SelectorActivity.TUTORIAL, sombra(tela).getNextStartedActivity().getDataString());
+    }
+
     @Test
     public void primeiraVez() throws Exception {
         instalarJogo();

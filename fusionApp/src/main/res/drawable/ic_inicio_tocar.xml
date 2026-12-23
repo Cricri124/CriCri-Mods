@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (23/12) o triângulo de vídeo em cima da capa do tutorial -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="34dp" android:height="34dp" android:viewportWidth="34" android:viewportHeight="34">
+    <path android:fillColor="#E0262B" android:strokeColor="#000000" android:strokeWidth="2.5" android:pathData="M17,2.5a14.5,14.5 0 1,0 0,29a14.5,14.5 0 1,0 0,-29z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M13,10.5l11,6.5l-11,6.5z" />
+</vector>

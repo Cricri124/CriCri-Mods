@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (23/12) qual filtro recebe a volta do login: ver o AndroidManifest -->
+<resources>
+    <bool name="volta_so_com_login">true</bool>
+    <bool name="volta_pela_pagina">false</bool>
+</resources>

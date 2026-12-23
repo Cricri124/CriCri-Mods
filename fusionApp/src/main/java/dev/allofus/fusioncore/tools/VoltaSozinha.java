@@ -55,6 +55,11 @@ public final class VoltaSozinha {
         }
     }
 
+    /** Neste Android o app só recebe a página que já traz o login (o filtro do AndroidManifest, 15 em diante). */
+    public static boolean soComLogin(Context context) {
+        return context.getResources().getBoolean(dev.allofus.fusioncore.R.bool.volta_so_com_login);
+    }
+
     /** Abre a tela do Android onde fica "Adicionar link". */
     public static boolean abrirAjuste(Activity tela) {
         try {

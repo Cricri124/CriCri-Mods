@@ -317,7 +317,10 @@ public class SelectorActivity extends AppCompatActivity {
             findViewById(R.id.mods_procurar).performClick();
             return true;
         });
-        if (savedInstanceState != null) aba = savedInstanceState.getInt("aba", R.id.nav_inicio);
+        if (savedInstanceState != null) {
+            aba = savedInstanceState.getInt("aba", R.id.nav_inicio);
+            ligandoPara = savedInstanceState.getInt("ligandoPara");
+        }
         if (getIntent().getBooleanExtra(EXTRA_ABA_CONTA, false)) {
             aba = R.id.nav_conta;
             getIntent().removeExtra(EXTRA_ABA_CONTA);
@@ -367,6 +370,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     @Override protected void onSaveInstanceState(Bundle out) {
         out.putInt("aba", aba);
+        out.putInt("ligandoPara", ligandoPara);
         super.onSaveInstanceState(out);
     }
 
@@ -425,11 +429,27 @@ public class SelectorActivity extends AppCompatActivity {
             FilaBr.Live live = liveComLink();
             if (live != null) abrirNoNavegador(live.url);
         });
+        inicio.achar(R.id.inicio_op_tutorial).setOnClickListener(v -> abrirTutorial());
+        View tutorial = findViewById(R.id.inicio_tutorial);
+        if (tutorial != null) tutorial.setOnClickListener(v -> abrirTutorial());
+        inicio.pintarTutorial(tutorialVisto());
         inicio.achar(R.id.inicio_op_atalho).setOnClickListener(v -> pedirAtalho());
         inicio.achar(R.id.inicio_op_live).setOnClickListener(v -> mostrarGuiaDaLive());
         inicio.achar(R.id.inicio_op_nivel).setOnClickListener(v -> abrirNivel());
         inicio.achar(R.id.inicio_op_ajustes).setOnClickListener(v -> abrirAjustes());
         inicio.achar(R.id.inicio_op_sobre).setOnClickListener(v -> showAbout());
+    }
+
+    // ---- (23/12) o vídeo que ensina a jogar: a página é nossa, então o vídeo pode mudar sem versão nova do app ----
+
+    static final String TUTORIAL = BuildConfig.SITE_URL + "/tutorial";
+
+    private boolean tutorialVisto() { return getSharedPreferences("cricri_tutorial", MODE_PRIVATE).getBoolean("visto", false); }
+
+    private void abrirTutorial() {
+        abrirNoNavegador(TUTORIAL);
+        getSharedPreferences("cricri_tutorial", MODE_PRIVATE).edit().putBoolean("visto", true).apply();
+        inicio.pintarTutorial(true);
     }
 
     private void abrirAba(int id) { ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(id); }
@@ -1386,7 +1406,7 @@ public class SelectorActivity extends AppCompatActivity {
         }
         View auto = findViewById(R.id.conta_auto);
         auto.setVisibility(temConta && recusado == null && VoltaSozinha.existe(this) && !VoltaSozinha.ligada(this) ? View.VISIBLE : View.GONE);
-        auto.setOnClickListener(v -> FolhaDoLoginAutomatico.mostrar(this, () -> ligarLoginAutomatico(false), null));
+        auto.setOnClickListener(v -> ligarEEntrar(FolhaDoLoginAutomatico.SO_LIGAR, false));
         // amber only when something needs doing (expired or refused); otherwise the normal secondary text
         status.setTextColor(corStatus != 0 ? ContextCompat.getColor(this, corStatus) : corSecundaria());
         TextView trocar = findViewById(R.id.conta_trocar);
@@ -1399,36 +1419,54 @@ public class SelectorActivity extends AppCompatActivity {
     // ---- (23/12) o login automático (tools/VoltaSozinha) ----
 
     private static final String PREFS_LOGIN_AUTO = "cricri_login_auto";
-    private boolean ligandoLoginAutomatico, jogarDepoisDeLigar;
+    /** O que fazer na volta dos ajustes do Android (FolhaDoLoginAutomatico.SO_LIGAR...); 0 = não foi lá. */
+    private int ligandoPara;
 
-    private void ligarLoginAutomatico(boolean jogar) {
-        if (!VoltaSozinha.abrirAjuste(this)) {
-            if (jogar) renovarEJogar();
-            return;
-        }
-        ligandoLoginAutomatico = true;
-        jogarDepoisDeLigar = jogar;
+    /** Os 3 toques e, na volta, o login. {@code false}: não precisa ou este Android não tem (segue o jeito com o ✓). */
+    private boolean ligarEEntrar(int depois, boolean faltou) {
+        if (!VoltaSozinha.existe(this) || VoltaSozinha.ligada(this)) return false;
+        FolhaDoLoginAutomatico.mostrar(this, depois, faltou, () -> {
+            if (VoltaSozinha.abrirAjuste(this)) ligandoPara = depois;
+            else entrarComOV(depois);
+        }, () -> entrarComOV(depois));
+        return true;
     }
 
-    /** De volta dos ajustes do Android: diz se ligou e, quando veio do JOGAR, segue para o jogo. */
+    /** O jeito de sempre: a folha com o ✓ para quem nunca entrou; quem já entrou vai direto ao navegador. */
+    private void entrarComOV(int depois) {
+        if (depois == FolhaDoLoginAutomatico.SO_LIGAR) return;
+        boolean jogar = depois == FolhaDoLoginAutomatico.ENTRAR_E_JOGAR;
+        if (jogar && Conta.nomeLembrado(this) != null) renovarEJogar();
+        else if (jogar) FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, this::jogarSemConta, null);
+        else explicarLogin(false);
+    }
+
+    /** De volta dos ajustes do Android: ligou, a conta do Google abre na hora; não ligou, a folha diz o que faltou. */
     private void voltouDosAjustesDoLogin() {
-        if (!ligandoLoginAutomatico) return;
-        ligandoLoginAutomatico = false;
-        boolean ligou = VoltaSozinha.ligada(this), jogar = jogarDepoisDeLigar;
-        jogarDepoisDeLigar = false;
-        Toast.makeText(this, ligou ? R.string.login_auto_pronto : R.string.login_auto_faltou, Toast.LENGTH_LONG).show();
-        if (ligou && jogar) renovarEJogar();
+        int depois = ligandoPara;
+        ligandoPara = 0;
+        if (depois == 0) return;
+        if (!VoltaSozinha.ligada(this)) {
+            ligarEEntrar(depois, true);
+            return;
+        }
+        Toast.makeText(this, R.string.login_auto_pronto, Toast.LENGTH_LONG).show();
+        if (depois == FolhaDoLoginAutomatico.ENTRAR_E_JOGAR) entrarEDepoisJogar();
+        else if (depois == FolhaDoLoginAutomatico.ENTRAR) abrirLoginDoGoogle();
     }
 
     /** No JOGAR com o login vencido, no máximo duas vezes: é na hora de entrar de novo que ele faz falta. */
     private boolean oferecerLoginAutomatico() {
-        if (!VoltaSozinha.existe(this) || VoltaSozinha.ligada(this)) return false;
         android.content.SharedPreferences prefs = getSharedPreferences(PREFS_LOGIN_AUTO, MODE_PRIVATE);
         int vezes = prefs.getInt("oferecido", 0);
-        if (vezes >= 2) return false;
+        if (vezes >= 2 || !ligarEEntrar(FolhaDoLoginAutomatico.ENTRAR_E_JOGAR, false)) return false;
         prefs.edit().putInt("oferecido", vezes + 1).apply();
-        FolhaDoLoginAutomatico.mostrar(this, () -> ligarLoginAutomatico(true), this::renovarEJogar);
         return true;
+    }
+
+    /** O link já está ligado e nenhum login ficou pela metade: a conta do Google abre direto, sem explicar o ✓. */
+    private boolean entraDireto() {
+        return VoltaSozinha.ligada(this) && VoltaSozinha.soComLogin(this) && !Conta.loginFoiPedido(this);
     }
 
     private int corSecundaria() {
@@ -1444,7 +1482,8 @@ public class SelectorActivity extends AppCompatActivity {
             abrirLoginDoGoogle();
             return;
         }
-        explicarLogin(false);
+        if (entraDireto()) abrirLoginDoGoogle();
+        else if (!ligarEEntrar(FolhaDoLoginAutomatico.ENTRAR, false)) explicarLogin(false);
     }
 
     // The sheet with the 3 steps, from the account row (the game does not open by itself after it).
@@ -1494,6 +1533,7 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private boolean abrirLoginDoGoogle(boolean outraConta) {
+        EntradaRapidaActivity.esquecerConvidado(this);
         EntradaRapidaActivity.marcarVoltarParaAConta(this, aba == R.id.nav_conta);
         if (Conta.abrirLogin(this, outraConta)) return true;
         Toast.makeText(this, R.string.conta_sem_navegador, Toast.LENGTH_LONG).show();
@@ -1957,7 +1997,8 @@ public class SelectorActivity extends AppCompatActivity {
         }
         // (21/12) never signed in: the button says ENTRAR COM O GOOGLE and the sheet explains it once; as a guest, never asked again here
         if (lembrado == null) {
-            FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, this::jogarSemConta, null);
+            if (entraDireto()) entrarEDepoisJogar();
+            else if (!ligarEEntrar(FolhaDoLoginAutomatico.ENTRAR_E_JOGAR, false)) entrarComOV(FolhaDoLoginAutomatico.ENTRAR_E_JOGAR);
             return;
         }
         if (!oferecerLoginAutomatico()) renovarEJogar();

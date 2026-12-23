@@ -241,7 +241,7 @@ public class LoginFacilTest {
             assertTrue(Conta.abrirLogin(tela));
             Intent segunda = ultimoIntent(tela);
             assertEquals(Conta.PAGINA_DA_INNERSLOTH, segunda.getDataString());
-            assertFalse(segunda.getBooleanExtra(EXTRA_VOLTAR, false));
+            assertEquals(dev.allofus.fusioncore.tools.VoltaSozinha.soComLogin(ctx), segunda.getBooleanExtra(EXTRA_VOLTAR, false));
         }
     }
 
@@ -583,6 +583,80 @@ public class LoginFacilTest {
         assertTrue(FolhaDoLogin.ultima.isShowing());
         if (sufixo != null) foto(FolhaDoLogin.ultima.getWindow().getDecorView(), "folha" + sufixo);
         return tela;
+    }
+
+    /** (23/12, ele: "faz os dois juntos") Nunca entrou: os 3 toques e, na volta, a conta do Google abre sozinha e o jogo vem depois. */
+    @Test
+    public void automatico_primeiraVez_ligaEEntraJunto() throws Exception {
+        comNavegador();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = false;
+        SelectorActivity tela = (SelectorActivity) abrirApp();
+        FolhaDoLogin.ultima = null;
+        tela.findViewById(R.id.play_button).performClick();
+        esperar(300);
+        Dialog folha = FolhaDoLoginAutomatico.ultima;
+        assertEquals("Entrar com o Google", texto(folha, R.id.login_auto_titulo));
+        assertNull("uma folha só", FolhaDoLogin.ultima);
+        foto(folha.getWindow().getDecorView(), "junto-folha");
+        assertTudoNaTela(folha, R.id.login_auto_titulo, R.id.login_auto_desenho, R.id.login_auto_entrar, R.id.login_auto_depois);
+        assertNadaCortado(folha.getWindow().getDecorView());
+        folha.findViewById(R.id.login_auto_entrar).performClick();
+        assertEquals(android.provider.Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, ultimoIntent(tela).getAction());
+        // voltou sem marcar: a folha diz o que faltou
+        tela.onResume();
+        esperar(300);
+        folha = FolhaDoLoginAutomatico.ultima;
+        assertEquals("Faltou marcar o endereço", texto(folha, R.id.login_auto_titulo));
+        foto(folha.getWindow().getDecorView(), "junto-faltou");
+        folha.findViewById(R.id.login_auto_entrar).performClick();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = true;
+        tela.onResume();
+        esperar(300);
+        Intent aba = ultimoIntent(tela);
+        assertEquals(NAVEGADOR, aba.getPackage());
+        assertNotNull("o ✓ continua lá", aba.getBundleExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_ACTION_BUTTON_BUNDLE));
+        assertTrue("o jogo abre depois", EntradaRapidaActivity.consumirJogarDepoisDoLogin(ctx));
+    }
+
+    /** Quem não quer os 3 toques entra pelo jeito de sempre, com o ✓ e o convidado. */
+    @Test
+    public void automatico_primeiraVez_outroJeito() throws Exception {
+        comNavegador();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = false;
+        SelectorActivity tela = (SelectorActivity) abrirApp();
+        FolhaDoLogin.ultima = null;
+        tela.findViewById(R.id.play_button).performClick();
+        esperar(300);
+        FolhaDoLoginAutomatico.ultima.findViewById(R.id.login_auto_depois).performClick();
+        esperar(300);
+        assertEquals("Entrar no jogo", texto(FolhaDoLogin.ultima, R.id.login_folha_titulo));
+        assertEquals(View.VISIBLE, FolhaDoLogin.ultima.findViewById(R.id.login_folha_convidado).getVisibility());
+    }
+
+    /** (23/12, ele: "sair da conta e entrar dnv e nao apareceu o V") Com a volta ligada, entrar do zero abre no navegador, com o ✓. */
+    @Test
+    public void automatico_sairEEntrarDeNovoTemOV() throws Exception {
+        comNavegador();
+        loginVencido();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = true;
+        Conta.sair(ctx);
+        EntradaRapidaActivity.preferirConvidado(ctx);
+        Activity conta = naConta();
+        FolhaDoLogin.ultima = null;
+        conta.findViewById(R.id.conta_entrar).performClick();
+        esperar(300);
+        if (FolhaDoLogin.ultima != null) FolhaDoLogin.ultima.findViewById(R.id.login_folha_entrar).performClick();   // até o Android 14
+        esperar(300);
+        Intent aba = ultimoIntent(conta);
+        assertEquals("no navegador, nunca no próprio app", NAVEGADOR, aba.getPackage());
+        assertNotNull("o ✓", aba.getBundleExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_ACTION_BUTTON_BUNDLE));
+        assertFalse("o JOGAR pergunta de novo", EntradaRapidaActivity.prefereConvidado(ctx));
+        // e se a página voltar ao app sem o login, a aba abre de novo com o ✓
+        Activity volta = Robolectric.buildActivity(ContaActivity.class, new Intent(Intent.ACTION_VIEW, Uri.parse(Conta.PAGINA_DA_INNERSLOTH))).setup().get();
+        Intent deNovo = ultimoIntent(volta);
+        assertEquals(NAVEGADOR, deNovo.getPackage());
+        assertNotNull(deNovo.getBundleExtra(androidx.browser.customtabs.CustomTabsIntent.EXTRA_ACTION_BUTTON_BUNDLE));
+        assertTrue(volta.isFinishing());
     }
 
     /** O botão e o link do convidado aparecem inteiros, sem rolar. */

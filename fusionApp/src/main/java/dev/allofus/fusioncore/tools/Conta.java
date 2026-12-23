@@ -261,16 +261,28 @@ public final class Conta {
                 .addMenuItem(rotulo, usar);
         Bitmap icone = icone(tela, R.drawable.ic_usar_login_azul);
         if (icone != null) aba.setActionButton(icone, rotulo, usar, false);
-        // (23/12) com a volta ligada, o navegador entrega a página final ao app mesmo sem toque. Nunca com a própria página da Innersloth como
-        // começo: o endereço dela é o que o app recebe, e o navegador devolveria a aba na hora, sem login.
-        if (VoltaSozinha.ligada(tela) && !PAGINA_DA_INNERSLOTH.equals(link)) aba.setSendToExternalDefaultHandlerEnabled(true);
-        Intent abrir = aba.build().intent.setData(Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE);
+        // (23/12) com a volta ligada, o navegador entrega a página final ao app mesmo sem toque. Até o Android 14 o app recebe também a página
+        // da Innersloth sem login: se o começo é ela, o navegador devolveria a aba na hora.
+        if (VoltaSozinha.ligada(tela) && (VoltaSozinha.soComLogin(tela) || !PAGINA_DA_INNERSLOTH.equals(link))) aba.setSendToExternalDefaultHandlerEnabled(true);
+        // (23/12) sempre no navegador, pelo nome: com a volta ligada, a página da Innersloth sem dono abriria este app, e a aba saía sem o ✓
+        Intent abrir = aba.build().intent.setData(Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(navegador(tela));
         try {
             tela.startActivity(abrir);
             return true;
         } catch (android.content.ActivityNotFoundException e) {
             return false;
         }
+    }
+
+    /** O navegador da pessoa; null se o Android não disser (a aba abre como sempre). Nunca este app. */
+    public static String navegador(Context context) {
+        String comAbas = androidx.browser.customtabs.CustomTabsClient.getPackageName(context, null);
+        if (comAbas != null) return comAbas;
+        android.content.pm.ResolveInfo padrao = context.getPackageManager().resolveActivity(
+                new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.example.com/")).addCategory(Intent.CATEGORY_BROWSABLE),
+                android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+        String pacote = padrao == null || padrao.activityInfo == null ? null : padrao.activityInfo.packageName;
+        return pacote == null || pacote.equals("android") || pacote.equals(context.getPackageName()) ? null : pacote;
     }
 
     private static Bitmap icone(Context context, int id) {

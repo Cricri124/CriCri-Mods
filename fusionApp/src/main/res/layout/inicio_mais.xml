@@ -49,6 +49,10 @@
         android:visibility="gone">
 
         <include
+            android:id="@+id/inicio_op_tutorial"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
             android:id="@+id/inicio_op_assistir"
             layout="@layout/item_inicio_opcao" />
 

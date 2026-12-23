@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import dev.allofus.fusioncore.hooks.GameRuntime;
 import dev.allofus.fusioncore.tools.Conta;
+import dev.allofus.fusioncore.tools.VoltaSozinha;
 
 /**
  * CriCri Mods: the second icon on the home screen ("Jogar com mods"). One tap opens Among Us with the mods.
@@ -102,7 +103,8 @@ public class EntradaRapidaActivity extends AppCompatActivity {
 
     /** O que dizer enquanto a aba do login abre: com a volta sozinha ligada não há ✓ para tocar. */
     static int lembreteDoLogin(Context context) {
-        return Conta.renovaSozinho(context) ? R.string.login_auto_renovando : R.string.login_lembrete;
+        return Conta.renovaSozinho(context) ? R.string.login_auto_renovando
+                : VoltaSozinha.ligada(context) && VoltaSozinha.soComLogin(context) ? R.string.login_auto_escolha : R.string.login_lembrete;
     }
 
     /** (21/12) The login was asked from the "Conta" tab: after the ✓ the app comes back to it, not to "Início". */
@@ -120,6 +122,11 @@ public class EntradaRapidaActivity extends AppCompatActivity {
     /** (21/12, login fácil) "Jogar como convidado" was chosen once: JOGAR stops asking for the login first. "Conta" still offers it. */
     static void preferirConvidado(Context context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(CONVIDADO, true).apply();
+    }
+
+    /** (23/12) Pediu para entrar com a conta: o JOGAR volta a perguntar, em vez de entrar como convidado sem avisar. */
+    static void esquecerConvidado(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(CONVIDADO).apply();
     }
 
     static boolean prefereConvidado(Context context) {

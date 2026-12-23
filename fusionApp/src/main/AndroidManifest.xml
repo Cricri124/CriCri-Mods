@@ -151,15 +151,38 @@
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="text/plain" />
       </intent-filter>
-      <!-- (23/12, login automático) a página da conta volta sozinha para o app, só para quem ligou "Adicionar link" nos ajustes do
-           Android (tools/VoltaSozinha). Sem autoVerify: o endereço é da Innersloth, quem autoriza é a pessoa. Só a página "/". -->
+    </activity>
+    <!-- (23/12, login automático) a página da conta volta sozinha para o app, só para quem ligou "Adicionar link" nos ajustes do Android
+         (tools/VoltaSozinha). Sem autoVerify: o endereço é da Innersloth, quem autoriza é a pessoa. Do Android 15 em diante o filtro só
+         aceita a página que já traz o login (token=), então ela pode começar na página da Innersloth e mesmo assim voltar sozinha. -->
+    <activity-alias
+        android:name="dev.allofus.fusioncore.VoltaDoLogin"
+        android:targetActivity="dev.allofus.fusioncore.ContaActivity"
+        android:enabled="@bool/volta_so_com_login"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="accounts.innersloth.com" />
+        <uri-relative-filter-group android:allow="true">
+          <data android:path="/" />
+          <data android:queryPrefix="token=" />
+        </uri-relative-filter-group>
+      </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="dev.allofus.fusioncore.VoltaDoLoginAntiga"
+        android:targetActivity="dev.allofus.fusioncore.ContaActivity"
+        android:enabled="@bool/volta_pela_pagina"
+        android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="https" android:host="accounts.innersloth.com" android:path="/" />
       </intent-filter>
-    </activity>
+    </activity-alias>
     <!-- (11/11, app-telas) the app's theme, not the plain Material one: the "Não deu pra abrir" window had its button in the default purple -->
     <activity
         android:name="dev.allofus.fusioncore.BootstrapActivity"

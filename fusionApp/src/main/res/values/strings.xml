@@ -210,7 +210,14 @@
     <string name="login_auto_ligar">LIGAR</string>
     <string name="login_auto_botao">Ligar o login automático</string>
     <string name="login_auto_pronto">Login automático ligado!</string>
-    <string name="login_auto_faltou">Ainda não ligou. Marque o endereço e toque em Adicionar.</string>
+    <string name="login_auto_titulo_entrar">Entrar com o Google</string>
+    <string name="login_auto_titulo_faltou">Faltou marcar o endereço</string>
+    <string name="login_auto_texto_faltou">Sem ele, o login não volta sozinho. São 3 toques:</string>
+    <string name="login_auto_passo3_entrar">Toque em \"Adicionar\", volte para cá e escolha a sua conta</string>
+    <string name="login_auto_comecar">COMEÇAR</string>
+    <string name="login_auto_de_novo">TENTAR DE NOVO</string>
+    <string name="login_auto_outro">Entrar de outro jeito</string>
+    <string name="login_auto_escolha">Escolha a sua conta do Google. O app volta sozinho.</string>
     <string name="login_auto_renovando">Renovando o login…</string>
     <string name="conta_auto_ligado">Entrou com o Google.\nO login se renova sozinho.</string>
     <string name="login_lembrete">Escolha a sua conta e toque no ✓ lá em cima</string>

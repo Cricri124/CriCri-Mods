@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (23/12, pedido do CriCri: "em baixo do mods e conta entre o mais opções", "não é pra ficar vago") O vídeo que ensina a jogar. Diz o que
+     se aprende e quanto dura. Destacado até a pessoa abrir uma vez; depois fica fino (TelaInicial.pintarTutorial). Só em pé. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/inicio_tutorial"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="10dp"
+    android:layout_marginTop="@dimen/inicio_dupla_cima"
+    android:layout_marginEnd="10dp"
+    android:foreground="@drawable/toque_inicio"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="13dp">
+
+    <FrameLayout
+        android:id="@+id/inicio_tutorial_capa"
+        android:layout_width="84dp"
+        android:layout_height="58dp"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="3dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/icone_cricri_arte" />
+
+        <ImageView
+            android:id="@+id/inicio_tutorial_tocar"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_inicio_tocar" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/inicio_tutorial_selo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="4dp"
+            android:background="@drawable/bg_selo_tutorial"
+            android:fontFamily="@font/barlow_black"
+            android:importantForAccessibility="no"
+            android:paddingStart="7dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
+            android:text="@string/inicio_tutorial_selo"
+            android:textColor="#241C00"
+            android:textSize="12sp" />
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            android:id="@+id/inicio_tutorial_titulo"
+            style="@style/CriCri.Inicio.Letra"
+            android:layout_width="match_parent"
+            android:maxLines="2"
+            android:text="@string/inicio_tutorial"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            android:id="@+id/inicio_tutorial_sub"
+            style="@style/CriCri.Inicio.Pequena"
+            android:layout_width="match_parent"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/barlow_bold"
+            android:importantForAccessibility="no"
+            android:maxLines="4"
+            android:text="@string/inicio_tutorial_sub"
+            android:textColor="#D5DEE0"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

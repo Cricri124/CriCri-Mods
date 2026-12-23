@@ -142,6 +142,11 @@ public final class TelaInicial {
         achar(R.id.bloco_atualizacao).setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF15181F, 0xFF0B0D10, 3, 11, 0, 0, 0xFF3B424E, 1.5f));
         achar(R.id.inicio_mods).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
         achar(R.id.inicio_conta).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.TEAL));
+        View capa = raiz.findViewById(R.id.inicio_tutorial_capa);   // só em pé; deitado o tutorial fica em MAIS OPÇÕES
+        if (capa != null) {
+            capa.setBackground(new DesenhoDoMenu.Caixa(tela, 0xFF0B0D10, PRETO, 2.5f, 7));
+            ehBotao(achar(R.id.inicio_tutorial));
+        }
         View jogar = achar(R.id.inicio_jogar);
         jogar.setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.AGUA));
         // o brilho que passa fica por cima, junto do desenho do toque (que continua igual)
@@ -159,6 +164,9 @@ public final class TelaInicial {
             this.<TextView>achar(R.id.inicio_selo_vip).setCompoundDrawablesRelative(vip, null, null, null);
         }
 
+        opcao(R.id.inicio_op_tutorial, R.drawable.ic_inicio_tocar, R.string.inicio_op_tutorial);
+        achar(R.id.inicio_op_tutorial).setVisibility(capa == null ? View.VISIBLE : View.GONE);
+        ehBotao(achar(R.id.inicio_op_tutorial));
         opcao(R.id.inicio_op_assistir, R.drawable.ic_inicio_live, R.string.inicio_op_assistir);
         opcao(R.id.inicio_op_atalho, R.drawable.ic_inicio_atalho, R.string.inicio_op_atalho);
         opcao(R.id.inicio_op_live, R.drawable.ic_inicio_live, R.string.inicio_op_live);
@@ -171,6 +179,26 @@ public final class TelaInicial {
                 R.id.inicio_jogar, R.id.inicio_op_assistir, R.id.inicio_op_atalho, R.id.inicio_op_live, R.id.inicio_op_nivel,
                 R.id.inicio_op_ajustes, R.id.inicio_op_sobre }) ehBotao(achar(id));
         achar(R.id.inicio_mais).setOnClickListener(v -> mostrarMais(!maisAberto));
+    }
+
+    /** (23/12) O tutorial: destacado até ser aberto uma vez ({@code visto}); depois, uma linha fina no mesmo lugar. */
+    public void pintarTutorial(boolean visto) {
+        View cartao = raiz.findViewById(R.id.inicio_tutorial);
+        if (cartao == null) return;
+        cartao.setBackground(visto ? new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.CINZA)
+                : new DesenhoDoMenu.Caixa(tela, 0xFF15181F, PRETO, 3, 11, 0, 0, 0xFFF7C71F, 2.5f));
+        achar(R.id.inicio_tutorial_selo).setVisibility(visto ? View.GONE : View.VISIBLE);
+        achar(R.id.inicio_tutorial_sub).setVisibility(visto ? View.GONE : View.VISIBLE);
+        this.<TextView>achar(R.id.inicio_tutorial_titulo).setText(visto ? R.string.inicio_tutorial_visto : R.string.inicio_tutorial);
+        View capa = achar(R.id.inicio_tutorial_capa);
+        ViewGroup.LayoutParams lp = capa.getLayoutParams();
+        lp.width = dp(visto ? 34 : 84);
+        lp.height = dp(visto ? 34 : 58);
+        capa.setLayoutParams(lp);
+        ((ViewGroup) capa).getChildAt(0).setVisibility(visto ? View.GONE : View.VISIBLE);
+        if (visto) capa.setBackground(null);
+        cartao.setContentDescription(tela.getString(visto ? R.string.inicio_tutorial_visto : R.string.inicio_tutorial)
+                + (visto ? "" : " " + tela.getString(R.string.inicio_tutorial_sub)));
     }
 
     private void opcao(int linha, int icone, int nome) {
