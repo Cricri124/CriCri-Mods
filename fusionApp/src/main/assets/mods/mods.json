@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.7",
+      "version": "1.9.8",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,19 +22,20 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "a0e1edaaac74885fa5d9b831badd68216fcb08adfb3dcaf70d1714591f271d70",
+      "sha256": "a5b073644740cd14af38fd33b25fa2bb12872719c2fb0c550b9e1996527eeb8b",
       "novidades": [
-        "O botão REPLAY do menu usa a câmera do próprio jogo.",
-        "O replay mostra as skins do CriCri e as kills especiais da partida."
+        "Logo depois da partida, o replay já abre com as roupas certas.",
+        "O replay mostra as skins do CriCri e as kills especiais da partida.",
+        "O botão REPLAY do menu usa a câmera do próprio jogo."
       ],
-      "atualizado": "2026-12-22"
+      "atualizado": "2026-12-23"
     },
     {
       "id": "br.com.cricribr.servidor",
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.7.2",
+      "version": "0.8.2",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -56,15 +57,15 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "494f3d5a933107114785222d659687d24d5317ca0f75cb948388ec57fd4724f5",
+      "sha256": "ee8ededecd91d0bf6ab368328a948756c0cf8ada6657981faa3d3dd3cac21f11",
       "novidades": [
-        "Fila da live: botão SUA FILA no menu; na sua vez, você entra mais rápido, com o aviso ESTOU AQUI.",
-        "Entrar numa sala do CRICRI BR ficou mais rápido.",
-        "Na primeira vez que você abre esta versão, o CriCri BR já vem escolhido. Se quiser, dá para trocar.",
-        "O painel da sala ficou no tamanho certo e mostra o modo de jogo escolhido.",
-        "O Ver configurações mostra as regras do CRICRI BR, com imagem."
+        "Sala cheia: com 16 pessoas ou mais, a votação vem em páginas, com setas e busca por cor.",
+        "Os botões USAR e REPORTAR acendem mesmo com muita gente em volta.",
+        "Fila da live: na sua vez, toque em ESTOU AQUI para garantir o lugar.",
+        "Criador de conteúdo: agora a partir de 1 mil inscritos, com quatro selos: Cinza, Colorido, Ouro e Diamante.",
+        "Entrar numa sala do CRICRI BR ficou mais rápido."
       ],
-      "atualizado": "2026-12-22"
+      "atualizado": "2026-12-23"
     },
     {
       "id": "br.com.cricribr.otimizacao",
@@ -141,7 +142,7 @@
       "id": "com.cricri.natal",
       "name": "CriCri Natal",
       "author": "CriCri",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "file": "CriCriNatal.dll",
       "description": "O evento Natal Roubado: lobby e mapas decorados, a neve das nevascas e os presentes.",
       "details": [
@@ -156,21 +157,20 @@
       "where": "Na região CriCri BR, durante o evento",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "950ebed654dc54b74eea0da9119b5481d9d8a081ba56b9eaa585f04b49782842",
+      "sha256": "289d540f217618fa72dbf16b740eec367193981f8da0bcb7a03b185cdacd1e51",
       "novidades": [
+        "A neve não fica mais parada na tela depois da reunião.",
+        "O enfeite de Natal não some mais no meio da partida em sala cheia.",
         "Na nevasca caem presentes no mapa: ande até um e pegue.",
-        "Impostor: botão SABOTAR PRESENTE na nevasca, quando estiver liberado no CRICRI BR.",
-        "Aparece quem está nevando, quantos presentes você pegou e o que veio dentro.",
-        "O lobby muda com quem ganhar o Placar Bem x Mal.",
         "Com a conta ligada, o enfeite de Natal aparece no menu e já na primeira sala."
       ],
-      "atualizado": "2026-12-22"
+      "atualizado": "2026-12-23"
     },
     {
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.10",
+      "version": "0.2.13",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
@@ -178,6 +178,7 @@
         "Só quem tem os mods do CriCri vê essas skins. Quem não tem vê a sua roupa oficial.",
         "As skins não mudam nada na partida: são só aparência.",
         "Clicar numa skin já veste. O que você veste aparece também no chat, na reunião e nas telas de início e de fim da partida.",
+        "As roupas salvas e as favoritas ficam guardadas neste aparelho.",
         "Skins com kill especial têm o botão ESPECIAIS: numa sala, ele mostra a cena da kill.",
         "Quando estiver liberado no CRICRI BR, o Ladrão do Natal vem em 3 peças (pele, roupa e gorro), que você veste separadas.",
         "Quando estiver liberado no CRICRI BR: cabelo e chapéu ao mesmo tempo, com a cor do cabelo.",
@@ -186,15 +187,15 @@
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "b868c21edc3cd000f85906ed1de603d1a8c85cb0116c2d19a4df3585822dc527",
+      "sha256": "4f95455ec4a5badf130e1e18651efa1f89cfa1600b007dca1d475842579523ea",
       "novidades": [
-        "O cartão de quem chama a reunião já abre com a roupa certa.",
+        "Salve até 5 roupas e troque de uma para outra com um toque.",
+        "Marque as suas peças favoritas: elas aparecem no começo da lista.",
+        "Cabelo e chapéu ao mesmo tempo, quando estiver liberado no CRICRI BR.",
         "O chapéu e a roupa aparecem certos desde o começo da partida.",
-        "As cores da roupa ficam certas na ejeção do mapa Fungle.",
-        "Tela de fim de jogo nova, quando estiver liberado no CRICRI BR.",
         "Corrigido: o Cosmicubo abre de novo ao tocar em Ver cubo."
       ],
-      "atualizado": "2026-12-22"
+      "atualizado": "2026-12-23"
     }
   ],
   "removidos": [
