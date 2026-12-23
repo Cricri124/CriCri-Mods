@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.8",
+      "version": "1.9.9",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,8 +22,9 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "a5b073644740cd14af38fd33b25fa2bb12872719c2fb0c550b9e1996527eeb8b",
+      "sha256": "48b8489f004d69d2c74de1cf5f9c125b1b4bc8fec3a3726f92aef7ed980417fe",
       "novidades": [
+        "Os modos de jogo aparecem no replay do mesmo jeito da partida.",
         "Logo depois da partida, o replay já abre com as roupas certas.",
         "O replay mostra as skins do CriCri e as kills especiais da partida.",
         "O botão REPLAY do menu usa a câmera do próprio jogo."
@@ -35,7 +36,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.8.2",
+      "version": "0.8.5",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -57,12 +58,12 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "ee8ededecd91d0bf6ab368328a948756c0cf8ada6657981faa3d3dd3cac21f11",
+      "sha256": "1b24adacd523ad6da8cf131408e52d9946b40efeb3c3d2920ce34aab23801992",
       "novidades": [
+        "As barras Música e Efeitos do jogo voltaram a funcionar com o mod.",
+        "Modos de jogo: sons, efeitos e cenários novos, quando estiverem liberados no CRICRI BR.",
         "Sala cheia: com 16 pessoas ou mais, a votação vem em páginas, com setas e busca por cor.",
-        "Os botões USAR e REPORTAR acendem mesmo com muita gente em volta.",
         "Fila da live: na sua vez, toque em ESTOU AQUI para garantir o lugar.",
-        "Criador de conteúdo: agora a partir de 1 mil inscritos, com quatro selos: Cinza, Colorido, Ouro e Diamante.",
         "Entrar numa sala do CRICRI BR ficou mais rápido."
       ],
       "atualizado": "2026-12-23"
