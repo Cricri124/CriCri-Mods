@@ -75,6 +75,7 @@ public final class ContaNivelRepositorio {
             conexao.setConnectTimeout(8000); conexao.setReadTimeout(10000);
             conexao.setRequestProperty("Accept", "application/json");
             conexao.setRequestProperty("Authorization", "Bearer " + chave);
+            if (rota == Rota.FILA) FilaBr.contrato(conexao);
             if (c.etag != null && c.json != null) conexao.setRequestProperty("If-None-Match", c.etag);
             int status = conexao.getResponseCode();
             if (status == 200) {

@@ -238,6 +238,20 @@ public final class FilaBr {
         }
     }
 
+    /**
+     * (23/12) O contrato 2 da fila: quem confirma é a pessoa, no ESTOU AQUI do jogo. Sem este cabeçalho o servidor acha que é um app antigo e
+     * toma cada pergunta como "estou aqui": a janelinha confirmava sozinha quem nem estava olhando. Vale para toda pergunta de GET /api/mod/fila.
+     */
+    static void contrato(HttpURLConnection c) {
+        c.setRequestProperty("X-CriCri-Fila", "2");
+    }
+
+    static void cabecalhos(HttpURLConnection c, String chave) {
+        c.setRequestProperty("Authorization", "Bearer " + chave);
+        c.setRequestProperty("Accept", "application/json");
+        contrato(c);
+    }
+
     private static Resposta pedir(Context app, String metodo, String caminho, String json) throws IOException {
         String chave = ChaveBr.ler(app);
         if (chave == null) return null;
@@ -246,8 +260,7 @@ public final class FilaBr {
             c.setConnectTimeout(8000);
             c.setReadTimeout(12000);   // entrar pergunta à Twitch se é sub: pode levar uns segundos
             c.setRequestMethod(metodo);
-            c.setRequestProperty("Authorization", "Bearer " + chave);
-            c.setRequestProperty("Accept", "application/json");
+            cabecalhos(c, chave);
             if ("POST".equals(metodo)) {
                 byte[] corpo = (json == null ? "{}" : json).getBytes(StandardCharsets.UTF_8);
                 c.setDoOutput(true);

@@ -259,8 +259,7 @@ public final class BolhaDaFila extends Service {
             HttpURLConnection c = (HttpURLConnection) new URL(base + "/api/mod/fila").openConnection();
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
-            c.setRequestProperty("Authorization", "Bearer " + chave);
-            c.setRequestProperty("Accept", "application/json");
+            FilaBr.cabecalhos(c, chave);
             int status = c.getResponseCode();
             if (status == 200) {
                 String corpo;
