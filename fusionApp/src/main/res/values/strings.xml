@@ -26,16 +26,20 @@
     <string name="atalho_negado_texto">O celular não deixou. Permita “Atalhos da tela inicial” nas permissões do app.</string>
     <string name="atalho_abrir_permissoes">Abrir permissões</string>
     <string name="chave_br_titulo">Conta do CRICRI BR</string>
-    <string name="chave_br_sem">Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.</string>
-    <string name="chave_br_ligada">Ligada</string>
+    <string name="chave_br_sem">Não tem senha. Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.</string>
+    <string name="chave_br_ligada">Ligada. Não precisa entrar de novo.</string>
+    <string name="chave_br_site">Abrir o site já logado</string>
+    <string name="chave_br_site_abrindo">Abrindo o site…</string>
+    <string name="chave_br_site_sem_conta">Primeiro toque em JOGAR e entre numa sala do CRICRI BR: a conta liga sozinha.</string>
+    <string name="chave_br_site_espere">Você abriu o site muitas vezes. Espere 1 minuto.</string>
     <string name="chave_br_outro_jeito">Tenho uma chave do site</string>
     <string name="chave_br_ajuda">Como funciona?</string>
     <!-- (21/12, login fácil; protótipo aprovado 14/12, folha 01) a aba Conta em passos -->
     <string name="passos_titulo">Sua conta</string>
     <string name="passos_prontos">%1$d de 2 pronto</string>
     <string name="passos_todos">2 de 2 prontos</string>
-    <string name="passo1_titulo" translatable="false">Among Us</string>
-    <string name="passo2_titulo" translatable="false">CRICRI BR</string>
+    <string name="passo1_titulo">Login do Among Us</string>
+    <string name="passo2_titulo">Conta CRICRI BR</string>
     <string name="passo3_titulo">Twitch · só para a fila da live</string>
     <string name="passo_feito">Feito</string>
     <string name="passo_numero">Passo %1$d</string>
@@ -48,10 +52,10 @@
     <string name="conta_trocar">Trocar</string>
     <string name="conta_ajuda">Ajuda</string>
     <string name="conta_menu_outra">Entrar com outra conta</string>
-    <string name="conta_passo_format">Entrou com o Google · vale até %1$s</string>
+    <string name="conta_passo_format">Entrou com o Google · vale até %1$s\nO jogo pede de novo a cada 1 hora.</string>
     <string name="conta_passo_convidado">Entre com o Google para jogar com o seu nome.</string>
-    <string name="jogar_ligar_br">e ligar a conta do CRICRI BR</string>
-    <string name="jogar_entrar_de_novo">e entrar de novo com o Google</string>
+    <string name="jogar_ligar_br">a conta CRICRI BR liga sozinha</string>
+    <string name="jogar_entrar_de_novo">e renovar o login do jogo</string>
     <string name="chave_br_conectar_site">Conectar pelo site</string>
     <string name="chave_br_colar">Colar chave</string>
     <string name="chave_br_apagar">Apagar a chave deste celular</string>
@@ -165,7 +169,7 @@
         <item quantity="other">O login vence em %1$d minutos</item>
     </plurals>
     <string name="conta_renovar_curto">Renovar agora</string>
-    <string name="conta_vencido_curto">O login venceu</string>
+    <string name="conta_vencido_curto">Venceu. O jogo pede a cada 1 hora.</string>
     <string name="conta_recusado_curto">O jogo não aceitou a sua entrada. Entre de novo com o Google.</string>
     <string name="conta_recusado_format">O jogo não aceitou a sua entrada (%1$s). Entre de novo com o Google.</string>
     <string name="entrou_titulo_format">Entrou como %1$s</string>
@@ -182,9 +186,10 @@
     <string name="conta_menu_sair">Sair desta conta</string>
     <string name="conta_sair_feito">Você saiu. O jogo entra como convidado.</string>
     <!-- (21/12, login fácil; protótipo aprovado 14/12, folha 02) a folha dos 3 passos -->
-    <string name="login_folha_de_novo">Entrar de novo com o Google</string>
-    <string name="login_folha_primeira">Entrar com o Google</string>
-    <string name="login_folha_dura">O login do jogo dura 1 hora. Leva uns 20 segundos:</string>
+    <string name="login_folha_de_novo">Renovar o login do jogo</string>
+    <string name="login_folha_primeira">Entrar no jogo</string>
+    <string name="login_folha_dura">O Among Us pede o Google a cada 1 hora. Leva uns 20 segundos:</string>
+    <string name="login_folha_dura_br">O Among Us pede o Google a cada 1 hora. A sua conta CRICRI BR continua ligada.</string>
     <string name="login_folha_passo1">Escolha a sua conta do Google</string>
     <string name="login_folha_passo2">Depois, toque no ✓ lá em cima</string>
     <string name="login_folha_dica">Não achou o ✓? Toque nos 3 pontinhos (⋮), em Compartilhar e em CriCri Mods.</string>

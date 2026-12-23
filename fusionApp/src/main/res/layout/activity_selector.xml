@@ -405,6 +405,14 @@
                                 style="@style/CriCri.Button.Secondary"
                                 android:textAllCaps="false" />
                             <com.google.android.material.button.MaterialButton
+                                android:id="@+id/chave_br_site"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:text="@string/chave_br_site"
+                                style="@style/CriCri.Button.Secondary"
+                                android:textAllCaps="false" />
+                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/conta_nivel"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"

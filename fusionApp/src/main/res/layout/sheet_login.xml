@@ -32,6 +32,7 @@
             android:textColor="@color/cricri_texto"
             android:textSize="21sp" />
         <TextView
+            android:id="@+id/login_folha_dura"
             android:fontFamily="@font/barlow_semibold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

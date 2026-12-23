@@ -72,6 +72,8 @@ public class SelectorActivity extends AppCompatActivity {
     private String pendingLaunchPackage;
     private String pendingMetadataPackage;
     public static final String EXTRA_ABA_CONTA = "dev.allofus.fusioncore.ABA_CONTA";
+    /** (23/12) veio do "ENTRAR PELO APP" do site: além da aba Conta, pede o link e volta ao navegador já logado. */
+    public static final String EXTRA_SITE_LOGADO = "dev.allofus.fusioncore.SITE_LOGADO";
     private int aba = R.id.nav_inicio;
     private List<ModsManager.Mod> catalogo = java.util.Collections.emptyList();
     private String versaoDoJogo;
@@ -340,6 +342,8 @@ public class SelectorActivity extends AppCompatActivity {
         if (filaSePedida(getIntent())) lancandoAgora = true;
         if (linkSePedido(getIntent())) lancandoAgora = true;
         if (avisosSePedidos(getIntent())) lancandoAgora = true;
+        if (getIntent().getBooleanExtra(EXTRA_SITE_LOGADO, false)) lancandoAgora = true;   // o guia não abre por cima de quem só veio buscar o link
+        siteSePedido(getIntent());
     }
 
     // true while this screen was opened only to launch the game ("Jogar com mods"): no guide over it then
@@ -357,6 +361,7 @@ public class SelectorActivity extends AppCompatActivity {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
             intent.removeExtra(EXTRA_ABA_CONTA);
         }
+        siteSePedido(intent);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
@@ -1458,6 +1463,10 @@ public class SelectorActivity extends AppCompatActivity {
         mais.setOnClickListener(this::menuDaChaveBr);
         // (06/12) the level needs the CRICRI BR account: without it the line above says so and the button logs in
         findViewById(R.id.conta_nivel).setVisibility(tem ? View.VISIBLE : View.GONE);
+        // (23/12) o site sem número e sem código: a conta deste celular já basta
+        View site = findViewById(R.id.chave_br_site);
+        site.setVisibility(tem ? View.VISIBLE : View.GONE);
+        site.setOnClickListener(v -> abrirSiteLogado());
         TextView outroJeito = findViewById(R.id.chave_br_colar_link);
         outroJeito.setVisibility(tem ? View.GONE : View.VISIBLE);
         outroJeito.setOnClickListener(v -> { colarChaveBr(); populateChaveBr(); });
@@ -1479,6 +1488,33 @@ public class SelectorActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.chave_br_pelo_site, (d, w) -> conectarOuAbrirSite())
                 .setNegativeButton(R.string.conta_fechar, null)
                 .show();
+    }
+
+    private boolean pedindoSite;
+
+    // "Abrir o site já logado" (tools/SiteLogado). Sem resposta do servidor, abre o site como antes, que ensina a entrar pelo jogo.
+    private void abrirSiteLogado() {
+        if (pedindoSite) return;
+        if (!ChaveBr.temChave(this)) {
+            Toast.makeText(this, R.string.chave_br_site_sem_conta, Toast.LENGTH_LONG).show();
+            return;
+        }
+        pedindoSite = true;
+        Toast.makeText(this, R.string.chave_br_site_abrindo, Toast.LENGTH_SHORT).show();
+        dev.allofus.fusioncore.tools.SiteLogado.pedir(this, (link, motivo) -> {
+            pedindoSite = false;
+            if (isFinishing()) return;
+            if (link != null) abrirNoNavegador(link);
+            else if ("espere".equals(motivo)) Toast.makeText(this, R.string.chave_br_site_espere, Toast.LENGTH_LONG).show();
+            else if ("conta".equals(motivo)) abrirNoNavegador(BuildConfig.SITE_URL + "/entrar");
+            else Toast.makeText(this, R.string.chave_br_sem_servidor, Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void siteSePedido(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_SITE_LOGADO, false)) return;
+        intent.removeExtra(EXTRA_SITE_LOGADO);
+        abrirSiteLogado();
     }
 
     private void conectarOuAbrirSite() {

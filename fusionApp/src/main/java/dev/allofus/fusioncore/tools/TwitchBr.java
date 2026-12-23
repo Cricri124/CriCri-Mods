@@ -124,7 +124,7 @@ public final class TwitchBr {
         });
     }
 
-    private static final class Resposta {
+    static final class Resposta {
         final int status;
         final String corpo;
 
@@ -134,7 +134,7 @@ public final class TwitchBr {
         }
     }
 
-    private static Resposta pedir(Context app, String metodo, String caminho) throws IOException {
+    static Resposta pedir(Context app, String metodo, String caminho) throws IOException {
         String chave = ChaveBr.ler(app);
         if (chave == null) return null;
         HttpURLConnection c = (HttpURLConnection) new URL(BASE + caminho).openConnection();

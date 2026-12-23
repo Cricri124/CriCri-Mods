@@ -186,7 +186,7 @@ public class PessoaUsandoTest {
         Dialog como = ShadowDialog.getLatestDialog();
         assertNotNull(como);
         assertTrue(como.isShowing());
-        assertEquals("Entrar com o Google", ((TextView) como.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals("Entrar no jogo", ((TextView) como.findViewById(R.id.login_folha_titulo)).getText().toString());
         assertEquals("pela conta não há jogo para abrir como convidado", View.GONE, como.findViewById(R.id.login_folha_convidado).getVisibility());
         foto(como.getWindow().getDecorView(), "dialogo-como-entrar");
         como.findViewById(R.id.login_folha_entrar).performClick();
@@ -222,7 +222,7 @@ public class PessoaUsandoTest {
         assertTrue(texto(tela, R.id.conta_status).startsWith("Entrou com o Google · vale até"));
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Jogador Teste · "));
         assertTrue(texto(tela, R.id.jogar_resumo).endsWith("falta ligar o CRICRI BR"));
-        assertEquals("JOGAR\ne ligar a conta do CRICRI BR", texto(tela, R.id.play_button));
+        assertEquals("JOGAR\na conta CRICRI BR liga sozinha", texto(tela, R.id.play_button));
         tela.findViewById(R.id.nav_inicio).performClick();
         // (22/12, 40208) entrou com o Google: nada falta antes de jogar (a conta do CRICRI BR liga sozinha na sala)
         assertEquals("a primeira tela diz que pode jogar", "PODE JOGAR!", texto(tela, R.id.inicio_titulo));
@@ -304,7 +304,7 @@ public class PessoaUsandoTest {
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
         assertTrue(pergunta.isShowing());
-        assertEquals("Entrar de novo com o Google", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals("Renovar o login do jogo", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
         assertEquals(View.VISIBLE, pergunta.findViewById(R.id.login_folha_convidado).getVisibility());
         assertTrue(temTexto(pergunta.getWindow().getDecorView(), "Jogar como convidado"));
         assertTrue("diz o que o convidado perde", temTexto(pergunta.getWindow().getDecorView(), "não entra nas salas do CriCri"));
@@ -573,7 +573,7 @@ public class PessoaUsandoTest {
         esperar(100);
         Dialog pergunta = ShadowDialog.getLatestDialog();
         assertNotNull(pergunta);
-        assertEquals("Entrar de novo com o Google", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
+        assertEquals("Renovar o login do jogo", ((TextView) pergunta.findViewById(R.id.login_folha_titulo)).getText().toString());
         assertEquals(View.VISIBLE, pergunta.findViewById(R.id.login_folha_convidado).getVisibility());
         foto(pergunta.getWindow().getDecorView(), "folha-icone-login-vencido");
     }

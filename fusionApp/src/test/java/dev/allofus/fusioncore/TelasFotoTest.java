@@ -93,7 +93,8 @@ public class TelasFotoTest {
         assertUmaAcaoPrincipal(tela);
 
         assertEquals("login valendo: sem botão (o Renovar foi pro menu)", View.GONE, tela.findViewById(R.id.conta_entrar).getVisibility());
-        assertEquals("Ligada", texto(tela, R.id.chave_br_status));
+        assertEquals("Ligada. Não precisa entrar de novo.", texto(tela, R.id.chave_br_status));
+        assertEquals("o site abre já logado", View.VISIBLE, tela.findViewById(R.id.chave_br_site).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_botao).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
         assertEquals(View.GONE, tela.findViewById(R.id.chave_br_ajuda_link).getVisibility());
@@ -118,7 +119,8 @@ public class TelasFotoTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.chave_br_colar_link).getVisibility());
         // (06/12) without the account: no "Nível da conta"; the line says why and the button logs in; code and help apart
         assertEquals(View.GONE, tela.findViewById(R.id.conta_nivel).getVisibility());
-        assertEquals("Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.", texto(tela, R.id.chave_br_status));
+        assertEquals("Não tem senha. Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.", texto(tela, R.id.chave_br_status));
+        assertEquals("sem a conta, sem o botão do site", View.GONE, tela.findViewById(R.id.chave_br_site).getVisibility());
         assertEquals("sem link aberto no site, nenhum botão", View.GONE, tela.findViewById(R.id.chave_br_botao).getVisibility());
         assertEquals("os 3 passos de como liga", View.VISIBLE, tela.findViewById(R.id.chave_br_passos).getVisibility());
         assertEquals("Tenho uma chave do site", texto(tela, R.id.chave_br_colar_link));
@@ -138,7 +140,7 @@ public class TelasFotoTest {
         esperar(100);
         foto(tela.getWindow().getDecorView(), "home-login-vencido");
         assertUmaAcaoPrincipal(tela);
-        assertEquals("O login venceu", texto(tela, R.id.conta_status));
+        assertEquals("Venceu. O jogo pede a cada 1 hora.", texto(tela, R.id.conta_status));
         assertEquals(1, ((TextView) tela.findViewById(R.id.conta_status)).getLineCount());
         assertEquals(View.VISIBLE, tela.findViewById(R.id.conta_entrar).getVisibility());
         assertEquals("Entrar de novo", ((Button) tela.findViewById(R.id.conta_entrar)).getText().toString());

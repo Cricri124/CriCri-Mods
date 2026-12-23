@@ -35,6 +35,8 @@ final class FolhaDoLogin {
         BottomSheetDialog folha = new BottomSheetDialog(tela, R.style.CriCri_Sheet_Login);
         View v = LayoutInflater.from(folha.getContext()).inflate(R.layout.sheet_login, null, false);
         ((TextView) v.findViewById(R.id.login_folha_titulo)).setText(deNovo ? R.string.login_folha_de_novo : R.string.login_folha_primeira);
+        // (23/12) quem já tem a conta do CRICRI BR lê que ela não caiu junto com o login do jogo
+        if (dev.allofus.fusioncore.tools.ChaveBr.temChave(tela)) ((TextView) v.findViewById(R.id.login_folha_dura)).setText(R.string.login_folha_dura_br);
         ((TextView) v.findViewById(R.id.login_folha_passo3)).setText(vaiJogar ? R.string.login_folha_passo3 : R.string.login_folha_passo3_app);
         v.findViewById(R.id.login_folha_dica).setVisibility(dica ? View.VISIBLE : View.GONE);
         // o botão do Material nasce em linha única e, com a letra do celular a 150%, cortava no meio de "GOOGLE": aqui ele quebra em duas

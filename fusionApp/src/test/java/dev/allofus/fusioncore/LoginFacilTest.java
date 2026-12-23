@@ -101,7 +101,7 @@ public class LoginFacilTest {
     public void folha_osTresPassosOBotaoEOConvidado() throws Exception {
         SelectorActivity tela = comAFolha("");
         Dialog folha = FolhaDoLogin.ultima;
-        assertEquals("Entrar de novo com o Google", texto(folha, R.id.login_folha_titulo));
+        assertEquals("Renovar o login do jogo", texto(folha, R.id.login_folha_titulo));
         assertEquals("O jogo abre sozinho, com o seu nome", texto(folha, R.id.login_folha_passo3));
         assertEquals("ENTRAR COM O GOOGLE", texto(folha, R.id.login_folha_entrar));
         assertEquals(BuildConfig.LOGIN_PELA_INNERSLOTH ? "Toque no botão \"Merge Google Play\" e escolha a sua conta"
@@ -147,7 +147,7 @@ public class LoginFacilTest {
         esperar(300);
         Dialog folha = FolhaDoLogin.ultima;
         assertTrue(folha.isShowing());
-        assertEquals("Entrar com o Google", texto(folha, R.id.login_folha_titulo));
+        assertEquals("Entrar no jogo", texto(folha, R.id.login_folha_titulo));
         assertEquals("Pronto: você volta para o app", texto(folha, R.id.login_folha_passo3));
         assertEquals(View.GONE, folha.findViewById(R.id.login_folha_convidado).getVisibility());
         assertEquals(View.GONE, folha.findViewById(R.id.login_folha_dica).getVisibility());
@@ -163,7 +163,7 @@ public class LoginFacilTest {
         esperar(300);
         Dialog folha = FolhaDoLogin.ultima;
         assertTrue(folha.isShowing());
-        assertEquals("Entrar com o Google", texto(folha, R.id.login_folha_titulo));
+        assertEquals("Entrar no jogo", texto(folha, R.id.login_folha_titulo));
         assertEquals("O jogo abre sozinho, com o seu nome", texto(folha, R.id.login_folha_passo3));
         folha.findViewById(R.id.login_folha_convidado).performClick();
         esperar(100);
@@ -187,7 +187,7 @@ public class LoginFacilTest {
         assertEquals("Passo 3, ainda não dá", tela.findViewById(R.id.passo3_marca).getContentDescription().toString());
         assertEquals(View.GONE, tela.findViewById(R.id.conta_entrar).getVisibility());
         assertEquals("Depois do passo 2.", texto(tela, R.id.twitch_br_status));
-        assertEquals("JOGAR\ne ligar a conta do CRICRI BR", texto(tela, R.id.play_button));
+        assertEquals("JOGAR\na conta CRICRI BR liga sozinha", texto(tela, R.id.play_button));
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Jogador · "));
         tela.findViewById(R.id.chave_br_ajuda_link).performClick();
         esperar(100);
@@ -206,8 +206,8 @@ public class LoginFacilTest {
         loginVencido();
         Activity vencido = naConta();
         foto(vencido.getWindow().getDecorView(), "conta-vencido");
-        assertEquals("O login venceu", texto(vencido, R.id.conta_status));
-        assertEquals("JOGAR\ne entrar de novo com o Google", texto(vencido, R.id.play_button));
+        assertEquals("Venceu. O jogo pede a cada 1 hora.", texto(vencido, R.id.conta_status));
+        assertEquals("JOGAR\ne renovar o login do jogo", texto(vencido, R.id.play_button));
     }
 
     /** Faltam poucos minutos: avisa antes, com o botão de renovar, e o JOGAR continua entrando no jogo. */
@@ -457,6 +457,25 @@ public class LoginFacilTest {
         assertEquals(View.VISIBLE, tela.findViewById(R.id.secao_conta).getVisibility());
         for (Intent i; (i = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity()) != null; ) {
             assertFalse("o link não abre login nem site", Intent.ACTION_VIEW.equals(i.getAction()));
+        }
+    }
+
+    /** (23/12) "ENTRAR PELO APP" do site: sem a conta neste celular, o app diz o que fazer e não abre nada. */
+    @Test
+    public void linkDoSiteLogado_semConta_dizOQueFazer() {
+        Intent link = new Intent(Intent.ACTION_VIEW, Uri.parse("cricrimods://conta?site=1")).addCategory(Intent.CATEGORY_BROWSABLE)
+                .setPackage(ctx.getPackageName());
+        assertEquals(LinkDaContaActivity.class.getName(), ctx.getPackageManager().resolveActivity(link, 0).activityInfo.name);
+        LinkDaContaActivity porta = Robolectric.buildActivity(LinkDaContaActivity.class, link).setup().get();
+        Intent inicio = ((ShadowActivity) Shadow.extract(porta)).getNextStartedActivity();
+        assertTrue(inicio.getBooleanExtra(SelectorActivity.EXTRA_SITE_LOGADO, false));
+        SelectorActivity tela = Robolectric.buildActivity(SelectorActivity.class, inicio).setup().get();
+        esperar(300);
+        assertEquals(View.VISIBLE, tela.findViewById(R.id.secao_conta).getVisibility());
+        assertEquals("sem conta, sem o botão do site", View.GONE, tela.findViewById(R.id.chave_br_site).getVisibility());
+        assertEquals(ctx.getString(R.string.chave_br_site_sem_conta), org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+        for (Intent i; (i = ((ShadowActivity) Shadow.extract(tela)).getNextStartedActivity()) != null; ) {
+            assertFalse("sem conta não abre o site", Intent.ACTION_VIEW.equals(i.getAction()));
         }
     }
 
