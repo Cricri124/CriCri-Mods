@@ -20,6 +20,9 @@ final class Tutorial {
 
     static String endereco(String parte) { return BuildConfig.SITE_URL + "/tutorial?parte=" + parte; }
 
+    /** "com.cricri.replay" → "mod-replay": sem tempo próprio, o site abre na parte dos mods. */
+    static String doMod(String id) { return "mod-" + id.substring(id.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", ""); }
+
     static String parte(EstadoDoInicio.Situacao situacao) {
         switch (situacao) {
             case SEM_JOGO: return INSTALAR;

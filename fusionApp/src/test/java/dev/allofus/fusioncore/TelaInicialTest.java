@@ -134,6 +134,21 @@ public class TelaInicialTest {
         assertEquals("continua fino", View.GONE, abrir().findViewById(R.id.inicio_tutorial_sub).getVisibility());
     }
 
+    /** (23/12) Cada mod abre a parte dele no vídeo. */
+    @Test
+    public void tutorial_cadaModTemASuaParte() throws Exception {
+        assertEquals("mod-replay", Tutorial.doMod("com.cricri.replay"));
+        SelectorActivity tela = abrirPronto();
+        tela.findViewById(R.id.inicio_mods).performClick();
+        esperar();
+        android.widget.LinearLayout lista = tela.findViewById(R.id.mods_list);
+        lista.getChildAt(0).performClick();
+        esperar();
+        View folha = tela.ultimaFolha.findViewById(R.id.sheet_video);
+        folha.performClick();
+        assertTrue(sombra(tela).getNextStartedActivity().getDataString().startsWith(BuildConfig.SITE_URL + "/tutorial?parte=mod-"));
+    }
+
     @Test
     public void tutorial_cadaPassoTemASuaParte() {
         java.util.Set<String> partes = new java.util.HashSet<>(java.util.Arrays.asList("instalar", "login", "link", "conta", "mods", "jogar", "fila"));

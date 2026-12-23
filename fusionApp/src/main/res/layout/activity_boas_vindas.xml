@@ -69,7 +69,8 @@
                 android:accessibilityHeading="true"
                 android:gravity="center"
                 android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textSize="24sp" />
+                android:fontFamily="@font/barlow_black"
+            android:textSize="26sp" />
 
             <TextView
                 android:id="@+id/bv_texto"

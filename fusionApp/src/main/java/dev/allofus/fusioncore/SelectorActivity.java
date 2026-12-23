@@ -2152,6 +2152,7 @@ public class SelectorActivity extends AppCompatActivity {
         ((TextView) v.findViewById(R.id.sheet_autor)).setText(autorEVersao(mod, R.string.sheet_autor_format));
         ((TextView) v.findViewById(R.id.sheet_resumo)).setText(mod.description);
         mostrarNovidades(v, mod);
+        v.findViewById(R.id.sheet_video).setOnClickListener(x -> Tutorial.abrir(this, mod.hidden ? Tutorial.LOGIN : Tutorial.doMod(mod.id)));
 
         LinearLayout itens = v.findViewById(R.id.sheet_itens);
         for (String item : mod.details) itens.addView(itemComMarca(item));
