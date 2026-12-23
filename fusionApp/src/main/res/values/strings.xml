@@ -200,6 +200,19 @@
     <string name="login_folha_entrar">ENTRAR COM O GOOGLE</string>
     <string name="login_folha_convidado_perde">(não entra nas salas do CriCri nem na fila da live)</string>
     <string name="login_cancelar">Agora não</string>
+    <!-- (23/12) login automático: tools/VoltaSozinha -->
+    <string name="login_auto_titulo">Ligar o login automático</string>
+    <string name="login_auto_texto">Você faz isto uma vez. Depois é só tocar em JOGAR.</string>
+    <string name="login_auto_passo1">Toque em \"Adicionar link\"</string>
+    <string name="login_auto_passo2">Marque este endereço</string>
+    <string name="login_auto_passo3">Toque em \"Adicionar\" e volte para cá</string>
+    <string name="login_auto_desenho">O endereço accounts.innersloth.com com a marca à direita</string>
+    <string name="login_auto_ligar">LIGAR</string>
+    <string name="login_auto_botao">Ligar o login automático</string>
+    <string name="login_auto_pronto">Login automático ligado!</string>
+    <string name="login_auto_faltou">Ainda não ligou. Marque o endereço e toque em Adicionar.</string>
+    <string name="login_auto_renovando">Renovando o login…</string>
+    <string name="conta_auto_ligado">Entrou com o Google.\nO login se renova sozinho.</string>
     <string name="login_lembrete">Escolha a sua conta e toque no ✓ lá em cima</string>
     <string name="login_usar_este">Usar este login</string>
     <string name="conta_colar_vazio">Não tem nada copiado. Primeiro, copie o endereço da página do login.</string>

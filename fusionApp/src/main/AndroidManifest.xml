@@ -151,6 +151,14 @@
         <category android:name="android.intent.category.DEFAULT" />
         <data android:mimeType="text/plain" />
       </intent-filter>
+      <!-- (23/12, login automático) a página da conta volta sozinha para o app, só para quem ligou "Adicionar link" nos ajustes do
+           Android (tools/VoltaSozinha). Sem autoVerify: o endereço é da Innersloth, quem autoriza é a pessoa. Só a página "/". -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="https" android:host="accounts.innersloth.com" android:path="/" />
+      </intent-filter>
     </activity>
     <!-- (11/11, app-telas) the app's theme, not the plain Material one: the "Não deu pra abrir" window had its button in the default purple -->
     <activity

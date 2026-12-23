@@ -103,6 +103,8 @@ android {
         buildConfigField("String", "TARGET_PACKAGE", "\"com.innersloth.spacemafia\"")
         // (07/12) Conta.linkLogin: true = abre a página oficial da Innersloth (a Play); false = o link do Google de 1 toque
         buildConfigField("boolean", "LOGIN_PELA_INNERSLOTH", "false")
+        // (23/12) login automático: quem já entrou e ligou a volta sozinha renova pelo link direto da mesma conta; false = sempre a página da Innersloth
+        buildConfigField("boolean", "RENOVAR_DIRETO", (project.findProperty("cricriRenovarDireto") ?: "true").toString())
         // (07/12) Tester Fundador: só o AAB do teste fechado leva "teste-fechado" (tools/TesterFundador)
         buildConfigField("String", "FAIXA", "\"$faixaDaPlay\"")
         // GPL-3.0: where people get the source of the exact build they have. Must be filled before

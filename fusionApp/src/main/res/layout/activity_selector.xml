@@ -261,6 +261,14 @@
                                     android:text="@string/conta_entrar_curto"
                                     style="@style/CriCri.Button.Secondary"
                                     android:textAllCaps="false" />
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/conta_auto"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/login_auto_botao"
+                                    style="@style/CriCri.Button.Secondary"
+                                    android:visibility="gone"
+                                    android:textAllCaps="false" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>

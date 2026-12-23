@@ -61,6 +61,7 @@ import dev.allofus.fusioncore.tools.ModsManager;
 import dev.allofus.fusioncore.tools.ModsRemotos;
 import dev.allofus.fusioncore.tools.Otimizacoes;
 import dev.allofus.fusioncore.tools.Utilities;
+import dev.allofus.fusioncore.tools.VoltaSozinha;
 
 // CriCri Mods: the home screen. One game (Among Us), the mods packaged in the app with an on/off switch each,
 // and the PLAY button. The launch flow below (permissions, metadata, BootstrapActivity) is Fusion Core's.
@@ -455,6 +456,11 @@ public class SelectorActivity extends AppCompatActivity {
             d.nome = login.nome;
             d.minutosDoLogin = (login.expiraEmMs - System.currentTimeMillis()) / 60_000L;
         }
+        if (!d.loginValido && Conta.renovaSozinho(this)) {
+            // (23/12, login automático) vencido, mas o JOGAR renova sem toque: não falta nada
+            d.loginValido = true;
+            d.nome = Conta.nomeLembrado(this);
+        } else if (Conta.renovaSozinho(this)) d.minutosDoLogin = Long.MAX_VALUE;
         d.modsLigados = modsLigados();
         d.modsTestados = jogo == null || modsConferidos(jogo.versionName);
         if (filaVista != null) {
@@ -1032,6 +1038,7 @@ public class SelectorActivity extends AppCompatActivity {
         // The game may have been installed or updated while we were in the background.
         refresh();
         aquecerLogin();
+        voltouDosAjustesDoLogin();
         // (22/11) an entry in the queue waiting for the key or the Twitch goes on by itself on the way back
         retomarFilaPendente();
         // (06/12) the live queue link: the step-by-step asks again, or opens again if it was waiting
@@ -1244,22 +1251,24 @@ public class SelectorActivity extends AppCompatActivity {
             return;
         }
         Conta.Login login = Conta.carregar(this);
-        String quem = login != null && login.valido()
-                ? (login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome)
+        boolean entra = (login != null && login.valido()) || Conta.renovaSozinho(this);
+        String nome = login != null ? login.nome : Conta.nomeLembrado(this);
+        String quem = entra
+                ? (nome == null || nome.isEmpty() ? getString(R.string.conta_sem_nome) : nome)
                 : getString(R.string.resumo_convidado);
         int ligados = modsLigados();
         String mods = ligados == 0 ? getString(R.string.resumo_sem_mods)
                 : ligados == 1 ? getString(R.string.resumo_um_mod)
                 : getString(R.string.resumo_mods_format, ligados);
         String linha = getString(R.string.resumo_format, quem, mods);
-        boolean faltaBr = login != null && login.valido() && !ChaveBr.temChave(this);
+        boolean faltaBr = entra && !ChaveBr.temChave(this);
         resumo.setText(faltaBr ? getString(R.string.resumo_falta_br, linha) : linha);
 
         // (21/12, login fácil; protótipo 01) the big button says the next step
         MaterialButton jogar = findViewById(R.id.play_button);
         if (login == null && Conta.nomeLembrado(this) == null && Conta.recusado(this) == null && !EntradaRapidaActivity.prefereConvidado(this)) {
             jogar.setText(R.string.login_folha_entrar);
-        } else if (login != null && login.valido()) {
+        } else if ((login != null && login.valido()) || Conta.renovaSozinho(this)) {
             jogar.setText(faltaBr ? jogarEm2Linhas(R.string.jogar_ligar_br) : getString(R.string.play));
         } else {
             jogar.setText(Conta.nomeLembrado(this) != null ? jogarEm2Linhas(R.string.jogar_entrar_de_novo) : getString(R.string.play));
@@ -1286,7 +1295,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void pintarPassos() {
         Conta.Login login = Conta.carregar(this);
-        boolean google = login != null && login.valido(), br = ChaveBr.temChave(this);
+        boolean google = (login != null && login.valido()) || Conta.renovaSozinho(this), br = ChaveBr.temChave(this);
         pintarPasso(1, R.id.passo1_cartao, R.id.passo1_marca, R.id.passo1_barra, google ? FEITO : AGORA);
         pintarPasso(2, R.id.passo2_cartao, R.id.passo2_marca, R.id.passo2_barra, br ? FEITO : google ? AGORA : DEPOIS);
         pintarPasso(3, R.id.passo3_cartao, R.id.passo3_marca, R.id.passo3_barra, !br ? TRAVADO : twitchLigada ? FEITO : DEPOIS);
@@ -1369,6 +1378,15 @@ public class SelectorActivity extends AppCompatActivity {
             corStatus = 0;
             entrar.setText(R.string.conta_entrar_curto);
         }
+        // (23/12, login automático) ligado: nada a fazer aqui, nem com o login vencido; desligado: o botão que ensina a ligar
+        if (temConta && recusado == null && Conta.renovaSozinho(this)) {
+            status.setText(R.string.conta_auto_ligado);
+            corStatus = 0;
+            entrar.setVisibility(View.GONE);
+        }
+        View auto = findViewById(R.id.conta_auto);
+        auto.setVisibility(temConta && recusado == null && VoltaSozinha.existe(this) && !VoltaSozinha.ligada(this) ? View.VISIBLE : View.GONE);
+        auto.setOnClickListener(v -> FolhaDoLoginAutomatico.mostrar(this, () -> ligarLoginAutomatico(false), null));
         // amber only when something needs doing (expired or refused); otherwise the normal secondary text
         status.setTextColor(corStatus != 0 ? ContextCompat.getColor(this, corStatus) : corSecundaria());
         TextView trocar = findViewById(R.id.conta_trocar);
@@ -1376,6 +1394,41 @@ public class SelectorActivity extends AppCompatActivity {
         trocar.setContentDescription(getString(R.string.conta_mais));
         trocar.setOnClickListener(this::menuDaConta);
         pintarPassos();
+    }
+
+    // ---- (23/12) o login automático (tools/VoltaSozinha) ----
+
+    private static final String PREFS_LOGIN_AUTO = "cricri_login_auto";
+    private boolean ligandoLoginAutomatico, jogarDepoisDeLigar;
+
+    private void ligarLoginAutomatico(boolean jogar) {
+        if (!VoltaSozinha.abrirAjuste(this)) {
+            if (jogar) renovarEJogar();
+            return;
+        }
+        ligandoLoginAutomatico = true;
+        jogarDepoisDeLigar = jogar;
+    }
+
+    /** De volta dos ajustes do Android: diz se ligou e, quando veio do JOGAR, segue para o jogo. */
+    private void voltouDosAjustesDoLogin() {
+        if (!ligandoLoginAutomatico) return;
+        ligandoLoginAutomatico = false;
+        boolean ligou = VoltaSozinha.ligada(this), jogar = jogarDepoisDeLigar;
+        jogarDepoisDeLigar = false;
+        Toast.makeText(this, ligou ? R.string.login_auto_pronto : R.string.login_auto_faltou, Toast.LENGTH_LONG).show();
+        if (ligou && jogar) renovarEJogar();
+    }
+
+    /** No JOGAR com o login vencido, no máximo duas vezes: é na hora de entrar de novo que ele faz falta. */
+    private boolean oferecerLoginAutomatico() {
+        if (!VoltaSozinha.existe(this) || VoltaSozinha.ligada(this)) return false;
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS_LOGIN_AUTO, MODE_PRIVATE);
+        int vezes = prefs.getInt("oferecido", 0);
+        if (vezes >= 2) return false;
+        prefs.edit().putInt("oferecido", vezes + 1).apply();
+        FolhaDoLoginAutomatico.mostrar(this, () -> ligarLoginAutomatico(true), this::renovarEJogar);
+        return true;
     }
 
     private int corSecundaria() {
@@ -1387,7 +1440,7 @@ public class SelectorActivity extends AppCompatActivity {
     // "Entrar": the first time, say what will happen (the step people miss is the ✓); after that, go.
     private void entrar() {
         if (Conta.nomeLembrado(this) != null) {
-            Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, EntradaRapidaActivity.lembreteDoLogin(this), Toast.LENGTH_LONG).show();
             abrirLoginDoGoogle();
             return;
         }
@@ -1415,7 +1468,7 @@ public class SelectorActivity extends AppCompatActivity {
                     entrar();
                     return true;
                 case 5:
-                    if (abrirLoginDoGoogle(true)) Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+                    if (abrirLoginDoGoogle(true)) Toast.makeText(this, EntradaRapidaActivity.lembreteDoLogin(this), Toast.LENGTH_LONG).show();
                     return true;
                 case 1:
                     explicarLogin(true);
@@ -1907,6 +1960,10 @@ public class SelectorActivity extends AppCompatActivity {
             FolhaDoLogin.mostrar(this, false, true, Conta.loginFoiPedido(this), this::entrarEDepoisJogar, this::jogarSemConta, null);
             return;
         }
+        if (!oferecerLoginAutomatico()) renovarEJogar();
+    }
+
+    private void renovarEJogar() {
         // (06/12) straight to the login tab: one tap on its ✓ and the game starts; the sheet only after a tab left without the ✓
         if (EntradaRapidaActivity.abrirLoginDireto(this)) return;
         FolhaDoLogin.mostrar(this, true, true, true, this::entrarEDepoisJogar, () -> maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE), null);
@@ -1914,7 +1971,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void entrarEDepoisJogar() {
         EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, true);
-        if (abrirLoginDoGoogle()) Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+        if (abrirLoginDoGoogle()) Toast.makeText(this, EntradaRapidaActivity.lembreteDoLogin(this), Toast.LENGTH_LONG).show();
         else EntradaRapidaActivity.marcarJogarDepoisDoLogin(this, false);
     }
 

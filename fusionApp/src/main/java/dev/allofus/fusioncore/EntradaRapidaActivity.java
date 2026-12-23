@@ -56,7 +56,7 @@ public class EntradaRapidaActivity extends AppCompatActivity {
     private void entrarEDepoisJogar() {
         marcarJogarDepoisDoLogin(this, true);
         if (Conta.abrirLogin(this)) {
-            Toast.makeText(this, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, lembreteDoLogin(this), Toast.LENGTH_LONG).show();
         } else {
             marcarJogarDepoisDoLogin(this, false);
             Toast.makeText(this, R.string.conta_sem_navegador, Toast.LENGTH_LONG).show();
@@ -93,11 +93,16 @@ public class EntradaRapidaActivity extends AppCompatActivity {
         if (Conta.loginFoiPedido(tela)) return false;
         marcarJogarDepoisDoLogin(tela, true);
         if (Conta.abrirLogin(tela)) {
-            Toast.makeText(tela, R.string.login_lembrete, Toast.LENGTH_LONG).show();
+            Toast.makeText(tela, lembreteDoLogin(tela), Toast.LENGTH_LONG).show();
             return true;
         }
         marcarJogarDepoisDoLogin(tela, false);
         return false;
+    }
+
+    /** O que dizer enquanto a aba do login abre: com a volta sozinha ligada não há ✓ para tocar. */
+    static int lembreteDoLogin(Context context) {
+        return Conta.renovaSozinho(context) ? R.string.login_auto_renovando : R.string.login_lembrete;
     }
 
     /** (21/12) The login was asked from the "Conta" tab: after the ✓ the app comes back to it, not to "Início". */

@@ -37,6 +37,15 @@ public class ContaActivity extends AppCompatActivity {
         } else if (intent != null && Conta.ACAO_USAR.equals(intent.getAction())) {
             // the ✓ "Usar este login" button of the login tab: the browser sends the page's address as the data
             texto = intent.getDataString();
+        } else if (intent != null && Intent.ACTION_VIEW.equals(intent.getAction())) {
+            // (23/12, login automático) the page came back by itself (tools/VoltaSozinha). Without a login in it, or one nobody asked
+            // here, it is just the person visiting Innersloth's page: it goes on in the browser.
+            texto = intent.getDataString();
+            android.net.Uri pagina = intent.getData();
+            if (!Conta.loginFoiPedido(this) || pagina == null || pagina.getQueryParameter("token") == null) {
+                seguirNoNavegador(pagina);
+                return;
+            }
         }
         if (!Conta.loginFoiPedido(this)) {
             Log.w(TAG, "login recebido sem o jogador ter pedido: ignorado");
@@ -57,6 +66,20 @@ public class ContaActivity extends AppCompatActivity {
             Log.w(TAG, "nao salvei o login: " + e.getClass().getSimpleName());
             mostrarErro(R.string.conta_erro_salvar);
         }
+    }
+
+    private void seguirNoNavegador(android.net.Uri pagina) {
+        String navegador = androidx.browser.customtabs.CustomTabsClient.getPackageName(this, null);
+        if (pagina != null && navegador != null) {
+            Intent abrir = new androidx.browser.customtabs.CustomTabsIntent.Builder().build().intent.setData(pagina).setPackage(navegador)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(abrir);
+            } catch (android.content.ActivityNotFoundException e) {
+                Log.w(TAG, "sem navegador para a pagina da conta");
+            }
+        }
+        finish();
     }
 
     // (21/12, login fácil; protótipo aprovado 14/12, folha 02 "Na volta") It was a toast that nobody read.

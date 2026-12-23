@@ -55,6 +55,13 @@ final class FolhaDoLogin {
             convidado.run();
         });
         folha.setContentView(v);
+        acabar(tela, folha, desistiu);
+        ultima = folha;
+        return folha;
+    }
+
+    /** O contorno, a folha inteira de uma vez e o fundo embaçado: igual para as folhas do login. Mostra a folha. */
+    static void acabar(Activity tela, BottomSheetDialog folha, Runnable desistiu) {
         // (22/12, 40208) o contorno preto das caixas da tela inicial nova, em cima e dos lados (embaixo a folha encosta na borda). Na caixa da
         // folha, e não no conteúdo: o conteúdo rola e o contorno não pode rolar junto.
         View caixa = folha.findViewById(com.google.android.material.R.id.design_bottom_sheet);
@@ -79,7 +86,5 @@ final class FolhaDoLogin {
             }
         }
         folha.show();
-        ultima = folha;
-        return folha;
     }
 }

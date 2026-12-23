@@ -92,6 +92,7 @@ public class LoginFacilTest {
     @After
     public void soltarNavegador() {
         AbaDoLogin.soltar();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = null;
     }
 
     // ---------- a folha ----------
@@ -172,6 +173,96 @@ public class LoginFacilTest {
         tela.findViewById(R.id.play_button).performClick();
         esperar(100);
         assertNull("não pergunta de novo", FolhaDoLogin.ultima);
+    }
+
+    // ---------- (23/12) o login automático ----------
+
+    private static final String EXTRA_VOLTAR = "android.support.customtabs.extra.SEND_TO_EXTERNAL_HANDLER";
+
+    /** Desligado: tudo como antes, com a oferta no JOGAR (duas vezes, no máximo) e o botão na aba Conta. */
+    @Test
+    public void automatico_desligado_ofereceESegueComoAntes() throws Exception {
+        comNavegador();
+        loginVencido();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = false;
+        SelectorActivity tela = (SelectorActivity) abrirApp();
+        for (int i = 0; i < 2; i++) {
+            FolhaDoLoginAutomatico.ultima = null;
+            Conta.esquecerPedidoDeLogin(ctx);
+            tela.findViewById(R.id.play_button).performClick();
+            esperar(300);
+            Dialog folha = FolhaDoLoginAutomatico.ultima;
+            assertNotNull(folha);
+            if (i == 0) {
+                foto(folha.getWindow().getDecorView(), "auto-folha");
+                assertEquals("Toque em \"Adicionar link\"", texto(folha, R.id.login_auto_passo1));
+                assertTudoNaTela(folha, R.id.login_auto_titulo, R.id.login_auto_desenho, R.id.login_auto_entrar, R.id.login_auto_depois);
+                assertNadaCortado(folha.getWindow().getDecorView());
+            }
+            folha.findViewById(R.id.login_auto_depois).performClick();
+            esperar(100);
+            Intent aba = ultimoIntent(tela);
+            assertEquals(Conta.linkLogin(ctx), aba.getDataString());
+            assertFalse("sem a volta ligada, o navegador não recebe a opção", aba.getBooleanExtra(EXTRA_VOLTAR, false));
+        }
+        FolhaDoLoginAutomatico.ultima = null;
+        Conta.esquecerPedidoDeLogin(ctx);
+        tela.findViewById(R.id.play_button).performClick();
+        esperar(200);
+        assertNull("não insiste pela terceira vez", FolhaDoLoginAutomatico.ultima);
+
+        Activity conta = naConta();
+        assertEquals(View.VISIBLE, conta.findViewById(R.id.conta_auto).getVisibility());
+        foto(conta.getWindow().getDecorView(), "auto-conta-desligado");
+    }
+
+    /** Ligado: o login vencido não falta mais em lugar nenhum e o JOGAR renova a mesma conta pelo link direto. */
+    @Test
+    public void automatico_ligado_oJogarRenovaSemToque() throws Exception {
+        comNavegador();
+        loginVencido();
+        dev.allofus.fusioncore.tools.VoltaSozinha.paraTeste = true;
+        Activity conta = naConta();
+        assertEquals("Entrou com o Google.\nO login se renova sozinho.", texto(conta, R.id.conta_status));
+        assertEquals(View.GONE, conta.findViewById(R.id.conta_auto).getVisibility());
+        assertEquals(View.GONE, conta.findViewById(R.id.conta_entrar).getVisibility());
+        assertTrue(texto(conta, R.id.jogar_resumo), texto(conta, R.id.jogar_resumo).startsWith("Jogador · "));
+        foto(conta.getWindow().getDecorView(), "auto-conta-ligado");
+        SelectorActivity tela = (SelectorActivity) abrirApp();
+        foto(tela.getWindow().getDecorView(), "auto-inicio");
+        tela.findViewById(R.id.play_button).performClick();
+        esperar(200);
+        Intent aba = ultimoIntent(tela);
+        assertTrue(aba.getDataString(), aba.getDataString().startsWith("https://accounts.google.com/") && aba.getDataString().endsWith("&login_hint=123"));
+        assertTrue(aba.getBooleanExtra(EXTRA_VOLTAR, false));
+        assertTrue("o jogo abre depois", EntradaRapidaActivity.consumirJogarDepoisDoLogin(ctx));
+        // o Google perguntou algo e a pessoa voltou sem o login: a tentativa seguinte é a página de sempre, sem a opção (senão ela volta na hora)
+        if (BuildConfig.LOGIN_PELA_INNERSLOTH) {
+            assertTrue(Conta.abrirLogin(tela));
+            Intent segunda = ultimoIntent(tela);
+            assertEquals(Conta.PAGINA_DA_INNERSLOTH, segunda.getDataString());
+            assertFalse(segunda.getBooleanExtra(EXTRA_VOLTAR, false));
+        }
+    }
+
+    /** A página que volta sozinha: salva o login pedido; sem pedido ou sem login nela, segue no navegador e não mexe em nada. */
+    @Test
+    public void automatico_aVolta() throws Exception {
+        comNavegador();
+        Uri pagina = Uri.parse("https://accounts.innersloth.com/?store=google&token=" + token("Jogador"));
+        Activity semPedido = Robolectric.buildActivity(ContaActivity.class, new Intent(Intent.ACTION_VIEW, pagina)).setup().get();
+        assertNull(Conta.carregar(ctx));
+        assertTrue(semPedido.isFinishing());
+        assertEquals(NAVEGADOR, ultimoIntent(semPedido).getPackage());
+
+        assertTrue(Conta.abrirLogin(abrirApp()));
+        Activity semLogin = Robolectric.buildActivity(ContaActivity.class, new Intent(Intent.ACTION_VIEW, Uri.parse(Conta.PAGINA_DA_INNERSLOTH))).setup().get();
+        assertNull(Conta.carregar(ctx));
+        assertTrue(semLogin.isFinishing());
+
+        Activity volta = Robolectric.buildActivity(ContaActivity.class, new Intent(Intent.ACTION_VIEW, pagina)).setup().get();
+        assertEquals("Jogador", Conta.carregar(ctx).nome);
+        assertTrue(texto(volta, R.id.entrou_titulo), texto(volta, R.id.entrou_titulo).contains("Jogador"));
     }
 
     // ---------- a aba Conta em passos (folha 01) ----------
@@ -496,8 +587,12 @@ public class LoginFacilTest {
 
     /** O botão e o link do convidado aparecem inteiros, sem rolar. */
     private static void assertTudoNaTela(Dialog folha) {
+        assertTudoNaTela(folha, R.id.login_folha_titulo, R.id.login_folha_desenho, R.id.login_folha_entrar, R.id.login_folha_convidado);
+    }
+
+    private static void assertTudoNaTela(Dialog folha, int... ids) {
         android.graphics.Rect r = new android.graphics.Rect();
-        for (int id : new int[]{R.id.login_folha_titulo, R.id.login_folha_desenho, R.id.login_folha_entrar, R.id.login_folha_convidado}) {
+        for (int id : ids) {
             View v = folha.findViewById(id);
             String nome = v.getResources().getResourceEntryName(id);
             assertTrue(nome + " fora da tela", v.getGlobalVisibleRect(r));

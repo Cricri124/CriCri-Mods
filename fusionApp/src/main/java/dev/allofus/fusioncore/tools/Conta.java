@@ -201,7 +201,9 @@ public final class Conta {
         // (07/12, decisão do CriCri: "Pela página da innersloth") Na Play o app não monta nenhum link do Google com o cliente da
         // Innersloth: abre a página oficial dela e a pessoa toca em "Merge Google Play" lá. A volta é a mesma (página da Innersloth com
         // o token, pelo ✓ ou pelo Compartilhar). Perde só o login_hint: a conta lembrada não pula a lista do Google.
-        if (pelaPaginaDaInnersloth()) return PAGINA_DA_INNERSLOTH;
+        // (23/12, login automático) Quem já entrou por lá e ligou a volta sozinha só renova a mesma conta: o link direto, sem toque nenhum.
+        // Se ele não voltou (o Google perguntou algo), a tentativa seguinte é a página oficial de novo.
+        if (pelaPaginaDaInnersloth() && (outraConta || !renovaSozinho(context) || loginFoiPedido(context))) return PAGINA_DA_INNERSLOTH;
         if (outraConta) return LINK_LOGIN;
         String sub = context.getSharedPreferences(PREFS_ULTIMA_CONTA, Context.MODE_PRIVATE).getString("sub", null);
         if (sub == null) {
@@ -213,6 +215,15 @@ public final class Conta {
             }
         }
         return sub == null ? LINK_LOGIN : LINK_BASE + "&login_hint=" + Uri.encode(sub);
+    }
+
+    /** (23/12) O próximo login vencido se renova sem toque: a volta sozinha está ligada e o app sabe qual é a conta. */
+    public static boolean renovaSozinho(Context context) {
+        if (pelaPaginaDaInnersloth() && !dev.allofus.fusioncore.BuildConfig.RENOVAR_DIRETO) return false;
+        if (!VoltaSozinha.ligada(context) || recusado(context) != null) return false;
+        if (context.getSharedPreferences(PREFS_ULTIMA_CONTA, Context.MODE_PRIVATE).getString("sub", null) != null) return true;
+        Login salvo = carregar(context);
+        return salvo != null && !salvo.sub.isEmpty();
     }
 
     /** What the "Usar este login" button sends ContaActivity (the browser puts the page's address as the data). */
@@ -231,6 +242,7 @@ public final class Conta {
     }
 
     public static boolean abrirLogin(android.app.Activity tela, boolean outraConta) {
+        String link = linkLogin(tela, outraConta);   // antes de marcar o pedido: ele muda o link
         tela.getSharedPreferences(PREFS_LOGIN, Context.MODE_PRIVATE).edit().putLong(PEDIDO_EM, System.currentTimeMillis()).apply();
 
         // mutable: the browser fills in the page's address
@@ -249,7 +261,10 @@ public final class Conta {
                 .addMenuItem(rotulo, usar);
         Bitmap icone = icone(tela, R.drawable.ic_usar_login_azul);
         if (icone != null) aba.setActionButton(icone, rotulo, usar, false);
-        Intent abrir = aba.build().intent.setData(Uri.parse(linkLogin(tela, outraConta))).addCategory(Intent.CATEGORY_BROWSABLE);
+        // (23/12) com a volta ligada, o navegador entrega a página final ao app mesmo sem toque. Nunca com a própria página da Innersloth como
+        // começo: o endereço dela é o que o app recebe, e o navegador devolveria a aba na hora, sem login.
+        if (VoltaSozinha.ligada(tela) && !PAGINA_DA_INNERSLOTH.equals(link)) aba.setSendToExternalDefaultHandlerEnabled(true);
+        Intent abrir = aba.build().intent.setData(Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE);
         try {
             tela.startActivity(abrir);
             return true;
