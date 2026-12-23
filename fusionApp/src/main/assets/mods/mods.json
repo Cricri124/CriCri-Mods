@@ -73,7 +73,7 @@
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
@@ -90,7 +90,7 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "91789a36962f04831933d3f4abdce5963321204570fced3d1222fad8a7c0d0d5",
+      "sha256": "b8dd59b624efc8272366f939daef5654dc0be00bc3d7011dae826a2a2d24aee3",
       "novidades": [
         "Correção de segurança: o mod não lê mais comandos de teste guardados em arquivo.",
         "O jogo fica mais leve em salas grandes.",
