@@ -88,6 +88,18 @@ public final class Atalho {
         return b;
     }
 
+    /**
+     * (23/12, teste de quem começa do zero) Só depois de jogar uma vez por aqui: antes disso a pessoa ainda está instalando o jogo ou
+     * entrando na conta, e o atalho aparecia por cima do login. Um pedido por vez.
+     */
+    public static boolean horaDeOferecer(Context context) {
+        return !jaOferecido(context) && context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("jogou", false);
+    }
+
+    public static void marcarJogou(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("jogou", true).apply();
+    }
+
     /** The first-run tip is shown once. */
     public static boolean jaOferecido(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("oferecido", false);

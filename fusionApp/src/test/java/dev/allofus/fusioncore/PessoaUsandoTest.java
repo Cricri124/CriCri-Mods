@@ -346,13 +346,36 @@ public class PessoaUsandoTest {
         assertEquals(View.VISIBLE, ShadowDialog.getLatestDialog().findViewById(R.id.avaliar_link).getVisibility());
     }
 
-    /** Opens the plain game by habit: after the guide, the app offers the "Among Us mods" shortcut once; it opens the
+    /** (23/12) Quem começa do zero: o atalho não aparece antes da primeira partida por aqui, nem por cima do login. */
+    @Test
+    public void doZero_oAtalhoEsperaAPrimeiraPartida() {
+        instalarJogo("2026.11.3");
+        Guia.marcarVisto(ctx);
+        ctx.getSharedPreferences("cricri_atalho", Context.MODE_PRIVATE).edit().clear().commit();
+        ShadowDialog.reset();
+        org.robolectric.android.controller.ActivityController<SelectorActivity> c = abrirApp();
+        esperar(800);
+        c.pause().resume();
+        esperar(800);
+        assertNull("um pedido por vez", ShadowDialog.getLatestDialog());
+        assertFalse(dev.allofus.fusioncore.tools.Atalho.jaOferecido(ctx));
+
+        dev.allofus.fusioncore.tools.Atalho.marcarJogou(ctx);
+        c.pause().resume();
+        esperar(800);
+        Dialog dica = ShadowDialog.getLatestDialog();
+        assertNotNull("jogou: agora serve", dica);
+        assertTrue(temTexto(dica.getWindow().getDecorView(), "selo MOD"));
+    }
+
+    /** Opens the plain game by habit: after the first game through the app, it offers the "Among Us mods" shortcut once; it opens the
      *  game with the mods and carries the MOD badge on the game's own icon. */
     @Test
     public void costume_ofereceOAtalhoComSeloMod() {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         ctx.getSharedPreferences("cricri_atalho", Context.MODE_PRIVATE).edit().clear().commit();
+        dev.allofus.fusioncore.tools.Atalho.marcarJogou(ctx);
         SelectorActivity tela = abrirApp().get();
         esperar(800);
         Dialog dica = ShadowDialog.getLatestDialog();

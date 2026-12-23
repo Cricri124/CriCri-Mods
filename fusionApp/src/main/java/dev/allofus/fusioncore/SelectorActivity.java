@@ -1019,11 +1019,14 @@ public class SelectorActivity extends AppCompatActivity {
         atualizarSino(false);
         // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
         dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
-        if (android.os.Build.VERSION.SDK_INT >= 33 && ChaveBr.temChave(this)
+        // (23/12) um pedido por vez: voltando dos ajustes do login, nada mais aparece; o aviso de live e o atalho esperam a próxima
+        boolean ocupado = ligandoPara != 0;
+        if (!ocupado && android.os.Build.VERSION.SDK_INT >= 33 && ChaveBr.temChave(this)
                 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 && !getSharedPreferences("aviso_de_live", MODE_PRIVATE).getBoolean("pediu", false)) {
             getSharedPreferences("aviso_de_live", MODE_PRIVATE).edit().putBoolean("pediu", true).apply();
             requestPermissions(new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 7201);
+            ocupado = true;
         }
         // The game may have been installed or updated while we were in the background.
         refresh();
@@ -1056,8 +1059,9 @@ public class SelectorActivity extends AppCompatActivity {
             findViewById(R.id.selector_root).postDelayed(() -> {
                 if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) mostrarGuia();
             }, 450);
-        } else if (!lancandoAgora && !Atalho.jaOferecido(this) && findGame() != null && Atalho.suportado(this)) {
-            // once, after the guide: the shortcut that keeps the habit from opening the plain game
+        } else if (!lancandoAgora && !ocupado && !GameRuntime.jogoAberto() && Atalho.horaDeOferecer(this) && findGame() != null
+                && Atalho.suportado(this)) {
+            // once, after the first game through the app: the shortcut that keeps the habit from opening the plain game
             findViewById(R.id.selector_root).postDelayed(() -> {
                 if (!isFinishing() && getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) oferecerAtalho();
             }, 600);
@@ -2345,6 +2349,7 @@ public class SelectorActivity extends AppCompatActivity {
                 FusionSettings.getUseIl2Cpp2Mono(this, packageName));
 
         intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Atalho.marcarJogou(this);
         startActivity(intent);
         //noinspection deprecation
         overridePendingTransition(0, 0);
