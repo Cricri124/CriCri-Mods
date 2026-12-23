@@ -32,7 +32,7 @@ public final class SiteLogado {
         fila.execute(() -> {
             String link = null, motivo = "rede";
             try {
-                TwitchBr.Resposta r = TwitchBr.pedir(app, "POST", "/api/mod/site/entrar");
+                PedidoBr.Resposta r = PedidoBr.pedir(app, "POST", "/api/mod/site/entrar");
                 if (r == null || r.status == 401) motivo = "conta";
                 else if (r.status == 429) motivo = "espere";
                 else if (r.status == 200) link = seguro(new JSONObject(r.corpo).optString("link", ""));

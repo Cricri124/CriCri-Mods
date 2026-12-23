@@ -47,7 +47,9 @@ public final class DesenhoDoMenu {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         final float dp;
 
-        Desenho(Context c) { dp = c.getResources().getDisplayMetrics().density; }
+        Desenho(Context c) { this(c.getResources().getDisplayMetrics().density); }
+
+        Desenho(float dp) { this.dp = dp; }
 
         @Override public void setAlpha(int alpha) { }
         @Override public void setColorFilter(@Nullable ColorFilter filtro) { }
@@ -102,8 +104,10 @@ public final class DesenhoDoMenu {
         private static final float EM_CIMA = 26, EMBAIXO = 18;
         private final float emCima;
 
-        public Parede(Context c, boolean deitado) {
-            super(c);
+        public Parede(Context c, boolean deitado) { this(c.getResources().getDisplayMetrics().density, deitado); }
+
+        Parede(float dp, boolean deitado) {
+            super(dp);
             emCima = deitado ? 0 : EM_CIMA;
         }
 
@@ -196,8 +200,10 @@ public final class DesenhoDoMenu {
         public Botao(Context c, Cor cor) { this(c, cor, false); }
 
         /** {@code colado}: MAIS OPÇÕES aberto, sem canto embaixo e sem sombra, encostado na lista. */
-        public Botao(Context c, Cor cor, boolean colado) {
-            super(c);
+        public Botao(Context c, Cor cor, boolean colado) { this(c.getResources().getDisplayMetrics().density, cor, colado); }
+
+        Botao(float dp, Cor cor, boolean colado) {
+            super(dp);
             this.cor = cor;
             this.colado = colado;
         }
@@ -582,6 +588,8 @@ public final class DesenhoDoMenu {
     /** O pé com o botão grande: fundo escuro e uma linha em cima. */
     public static final class Pe extends Desenho {
         public Pe(Context c) { super(c); }
+
+        Pe(float dp) { super(dp); }
 
         @Override public void draw(@NonNull Canvas c) {
             Rect r = getBounds();

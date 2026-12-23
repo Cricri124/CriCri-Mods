@@ -249,8 +249,10 @@ public class ReworkCapturasTest {
                     assertEquals("texto cortado: " + nome, 0, l.getEllipsisCount(i));
                     assertTrue("texto sai pela lateral: " + nome, l.getLineMax(i) <= l.getWidth() + 1);
                 }
+                // LetraDoMenu apara a linha da fonte de propósito (1,2 para 1,0): a folga dela não é texto
+                float aparada = v instanceof dev.allofus.fusioncore.inicio.LetraDoMenu ? t.getTextSize() * 0.4f : 0;
                 assertTrue("texto sai pela altura: " + nome,
-                        l.getHeight() <= t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom() + 1);
+                        l.getHeight() - aparada <= t.getHeight() - t.getCompoundPaddingTop() - t.getCompoundPaddingBottom() + 1);
             }
         }
         if (v instanceof ViewGroup) {

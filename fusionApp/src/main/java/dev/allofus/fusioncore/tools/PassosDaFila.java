@@ -8,7 +8,7 @@ import java.util.List;
  * O passo a passo do link da fila (06/12/2026): o que falta para entrar na fila da live e o botão que resolve cada coisa. Só a regra, sem
  * tela (os testes leem daqui). A tela é a folha do SelectorActivity.
  *
- * Ordem: jogo instalado → conta do CRICRI BR → login do jogo (só se venceu) → Twitch → mod Servidor ligado → fila aberta. Avisos que não
+ * Ordem: jogo instalado → conta do CRICRI BR → login do jogo (só se venceu) → mod Servidor ligado → fila aberta. Avisos que não
  * seguram a entrada: app com versão nova, mods não conferidos nesta versão do jogo e a janelinha da vez por cima dos outros apps.
  */
 public final class PassosDaFila {
@@ -23,14 +23,13 @@ public final class PassosDaFila {
         public boolean temChave;
         public boolean loginVencido;
         /** null: ainda não sabemos (sem a chave, ou o servidor não respondeu). */
-        public Boolean twitchLigada;
         public boolean modServidorLigado = true;
         public boolean janelinhaPermitida = true;
         /** A fila do link; null enquanto pergunta. */
         public LinkDaFila.Info fila;
     }
 
-    public enum Id { JOGO, CONTA, LOGIN, TWITCH, MOD, FILA, APP, MODS_VERSAO, JANELINHA }
+    public enum Id { JOGO, CONTA, LOGIN, MOD, FILA, APP, MODS_VERSAO, JANELINHA }
 
     public enum Situacao {
         /** feito */
@@ -67,10 +66,6 @@ public final class PassosDaFila {
         p.add(new Passo(Id.JOGO, e.temJogo ? Situacao.OK : Situacao.FALTA));
         p.add(new Passo(Id.CONTA, e.temChave ? Situacao.OK : Situacao.FALTA));
         if (e.loginVencido) p.add(new Passo(Id.LOGIN, Situacao.FALTA));
-        Situacao twitch = !e.temChave ? Situacao.DEPOIS
-                : e.twitchLigada == null ? (e.fila == null || e.fila.status == 0 ? Situacao.CONFERINDO : Situacao.FALTA)
-                : e.twitchLigada ? Situacao.OK : Situacao.FALTA;
-        p.add(new Passo(Id.TWITCH, twitch));
         p.add(new Passo(Id.MOD, e.modServidorLigado ? Situacao.OK : Situacao.FALTA));
         Situacao fila = e.fila == null ? Situacao.CONFERINDO
                 : e.fila.existe && e.fila.aberta ? Situacao.OK

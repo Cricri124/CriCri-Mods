@@ -28,11 +28,4 @@ public final class ContaVisualDeTeste {
             new Handler(Looper.getMainLooper()).post(() -> fim.pronto(FilaBr.juntar(200, null, null)));
         }
     }
-
-    @Implements(TwitchBr.class)
-    public static class TwitchSemRede {
-        @Implementation protected static void estado(Context c, TwitchBr.Fim<TwitchBr.Estado> fim) {
-            new Handler(Looper.getMainLooper()).post(() -> fim.pronto(new TwitchBr.Estado(false, false, "")));
-        }
-    }
 }

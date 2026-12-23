@@ -54,8 +54,7 @@ public class LinkDaFilaTest {
         PassosDaFila.Estado e = new PassosDaFila.Estado();
         e.temJogo = true;
         e.temChave = true;
-        e.twitchLigada = true;
-        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":true,\"naFila\":3,\"id\":\"x\",\"twitchLigada\":true}");
+        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":true,\"naFila\":3,\"id\":\"x\"}");
         return e;
     }
 
@@ -67,29 +66,28 @@ public class LinkDaFilaTest {
     }
 
     @Test
-    public void semAContaATwitchEsperaEOPrimeiroQueFaltaEAConta() throws Exception {
+    public void semAContaOPrimeiroQueFaltaEAConta() throws Exception {
         PassosDaFila.Estado e = tudoCerto();
         e.temChave = false;
-        e.twitchLigada = null;
         e.fila = fila(200, false, "{\"nick\":\"Cris\",\"aberta\":true,\"naFila\":3}");
         List<PassosDaFila.Passo> passos = PassosDaFila.calcular(e);
         assertFalse(PassosDaFila.pronto(e));
         assertEquals(PassosDaFila.Id.CONTA, PassosDaFila.primeiroQueFalta(passos).id);
-        assertEquals(PassosDaFila.Situacao.DEPOIS, achar(passos, PassosDaFila.Id.TWITCH).situacao);
     }
 
+    /** (23/12) A live é no YouTube: o servidor dizer que a Twitch não está ligada não segura ninguém. */
     @Test
-    public void semATwitchFaltaATwitchComBotao() throws Exception {
+    public void semTwitchEntraDoMesmoJeito() throws Exception {
         PassosDaFila.Estado e = tudoCerto();
-        e.twitchLigada = false;
-        assertFalse(PassosDaFila.pronto(e));
-        assertEquals(PassosDaFila.Id.TWITCH, PassosDaFila.primeiroQueFalta(PassosDaFila.calcular(e)).id);
+        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":true,\"naFila\":3,\"id\":\"x\",\"twitchLigada\":false}");
+        assertTrue(PassosDaFila.pronto(e));
+        for (PassosDaFila.Passo passo : PassosDaFila.calcular(e)) assertFalse(passo.id.name().contains("TWITCH"));
     }
 
     @Test
     public void filaFechadaOuLinkVelhoNaoEntra() throws Exception {
         PassosDaFila.Estado e = tudoCerto();
-        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":false,\"twitchLigada\":true}");
+        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":false}");
         assertFalse(PassosDaFila.pronto(e));
         assertEquals(PassosDaFila.Situacao.ESPERA, achar(PassosDaFila.calcular(e), PassosDaFila.Id.FILA).situacao);
 
@@ -101,7 +99,7 @@ public class LinkDaFilaTest {
     @Test
     public void oDonoNaoEntraNaPropriaFila() throws Exception {
         PassosDaFila.Estado e = tudoCerto();
-        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":true,\"euDono\":true,\"twitchLigada\":true}");
+        e.fila = fila(200, true, "{\"nick\":\"Cris\",\"aberta\":true,\"euDono\":true}");
         assertFalse(PassosDaFila.pronto(e));
     }
 
@@ -133,11 +131,9 @@ public class LinkDaFilaTest {
     @Test
     public void semRespostaDoServidorPedeParaTentarDeNovo() throws Exception {
         PassosDaFila.Estado e = tudoCerto();
-        e.twitchLigada = null;
         e.fila = fila(0, true, null);
         List<PassosDaFila.Passo> passos = PassosDaFila.calcular(e);
         assertEquals(PassosDaFila.Situacao.FALTA, achar(passos, PassosDaFila.Id.FILA).situacao);
-        assertEquals(PassosDaFila.Situacao.CONFERINDO, achar(passos, PassosDaFila.Id.TWITCH).situacao);
         assertFalse(PassosDaFila.pronto(e));
     }
 

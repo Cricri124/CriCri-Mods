@@ -59,7 +59,7 @@ import dev.allofus.fusioncore.tools.JniBridge;
  */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi",
-        shadows = {ContaVisualDeTeste.FilaSemRede.class, ContaVisualDeTeste.TwitchSemRede.class})
+        shadows = {ContaVisualDeTeste.FilaSemRede.class})
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class TelasFotoTest {
     private static final String JOGO = "com.innersloth.spacemafia";
@@ -233,7 +233,7 @@ public class TelasFotoTest {
         instalarJogo("2026.11.3");
         Guia.marcarVisto(ctx);
         Activity tela = abrirApp();
-        tela.findViewById(R.id.about_button).performClick();
+        tela.findViewById(R.id.inicio_op_sobre).performClick();
         esperar(100);
         Dialog sobre = ShadowDialog.getLatestDialog();
         assertNotNull(sobre);
@@ -542,7 +542,7 @@ public class TelasFotoTest {
         Activity tela = abrirApp();
         float dp = tela.getResources().getDisplayMetrics().density;
         // the first screen has its own test (TelaInicialTest)
-        int[] alvos = {R.id.about_button, R.id.avisos_button, R.id.conta_trocar, R.id.conta_entrar, R.id.chave_br_mais, R.id.play_button};
+        int[] alvos = {R.id.pagina_voltar, R.id.avisos_button, R.id.conta_trocar, R.id.conta_entrar, R.id.chave_br_mais, R.id.play_button};
         for (int id : alvos) {
             tela.findViewById(R.id.nav_conta).performClick();
             esperar(100);

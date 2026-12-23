@@ -41,7 +41,7 @@ import dev.allofus.fusioncore.SelectorActivity;
  */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi",
-        shadows = {ContaVisualDeTeste.FilaSemRede.class, ContaVisualDeTeste.TwitchSemRede.class})
+        shadows = {ContaVisualDeTeste.FilaSemRede.class})
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class TelaDoCanalTest {
     private static final File TELAS = new File("build/telas");

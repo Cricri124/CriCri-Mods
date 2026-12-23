@@ -48,6 +48,7 @@ final class FolhaDoLogin {
             folha.dismiss();
             entrar.run();
         });
+        v.findViewById(R.id.login_folha_video).setOnClickListener(x -> Tutorial.abrir(tela, Tutorial.LOGIN));
         View link = v.findViewById(R.id.login_folha_convidado);
         link.setVisibility(convidado != null ? View.VISIBLE : View.GONE);
         if (convidado != null) link.setOnClickListener(x -> {

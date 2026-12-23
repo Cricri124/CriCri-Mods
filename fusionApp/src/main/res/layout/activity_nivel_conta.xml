@@ -6,14 +6,19 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:id="@+id/nivel_root"
-    android:background="@color/cricri_fundo">
+    android:background="@drawable/peca_parede">
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/nivel_toolbar"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/peca_topo"
+        app:titleTextAppearance="@style/CriCri.Text.Barra"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="56dp"
         app:title="@string/nivel_titulo"
-        app:navigationIcon="@drawable/ic_back"
+        app:navigationIcon="@drawable/ic_inicio_voltar"
         app:navigationContentDescription="@string/settings_action_back" />
     <ScrollView
         android:layout_width="match_parent"
@@ -24,7 +29,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_margin="10dp"
+            android:background="@drawable/peca_cartao"
+            android:padding="17dp">
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

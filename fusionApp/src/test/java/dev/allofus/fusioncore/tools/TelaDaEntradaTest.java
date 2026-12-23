@@ -57,7 +57,7 @@ public class TelaDaEntradaTest {
         abreOJogo(false);
         assertEquals(View.GONE, espera.getVisibility());
         assertEquals(View.GONE, espera.findViewById(R.id.loadingTitulo).getVisibility());
-        assertEquals("o fundo de sempre", 0xE6101820, ((android.graphics.drawable.ColorDrawable) espera.getBackground()).getColor());
+        assertEquals("o fundo de sempre", 0xE6213D39, ((android.graphics.drawable.ColorDrawable) espera.getBackground()).getColor());
     }
 
     @Test
@@ -66,7 +66,7 @@ public class TelaDaEntradaTest {
         assertEquals(View.VISIBLE, espera.getVisibility());
         assertEquals(View.VISIBLE, espera.findViewById(R.id.loadingTitulo).getVisibility());
         assertEquals("Abrindo o Among Us…", frase());
-        assertEquals("o jogo não aparece atrás", 0xFF101820, ((android.graphics.drawable.ColorDrawable) espera.getBackground()).getColor());
+        assertEquals("o jogo não aparece atrás", 0xFF213D39, ((android.graphics.drawable.ColorDrawable) espera.getBackground()).getColor());
         assertTrue("o toque não cai no menu de trás", espera.isClickable());
         espera(8_000);
         TelaDaEntrada.passo("conectando");

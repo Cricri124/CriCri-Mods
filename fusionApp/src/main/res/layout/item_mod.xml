@@ -4,10 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/peca_cartao"
+    android:foreground="@drawable/toque_inicio"
     android:orientation="vertical"
-    android:paddingTop="16dp"
-    android:paddingBottom="16dp"
+    android:paddingStart="13dp"
+    android:paddingTop="13dp"
+    android:paddingEnd="13dp"
+    android:paddingBottom="14dp"
     android:focusable="true"
     android:clickable="true">
     <com.google.android.material.imageview.ShapeableImageView
@@ -45,16 +49,17 @@
                 android:id="@+id/mod_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/barlow_black"
+                android:textAllCaps="true"
                 android:textColor="?android:attr/textColorPrimary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="20sp" />
             <TextView
                 android:id="@+id/mod_autor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="1dp"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:visibility="gone" />
             <TextView
                 android:id="@+id/mod_description"
@@ -62,14 +67,14 @@
                 android:layout_height="wrap_content"
                 android:paddingTop="2dp"
                 android:textColor="?android:attr/textColorSecondary"
-                android:textSize="14sp" />
+                android:textSize="15sp" />
             <TextView
                 android:id="@+id/mod_warning"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp"
                 android:textColor="@color/cricri_warning"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:visibility="gone" />
             <TextView
                 android:id="@+id/mod_novidade"
@@ -82,8 +87,8 @@
                 android:paddingEnd="10dp"
                 android:paddingBottom="3dp"
                 android:text="@string/mod_atualizado"
-                android:textColor="@color/cricri_link"
-                android:textSize="14sp"
+                android:textColor="#241C00"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
@@ -103,7 +108,7 @@
             android:maxWidth="84dp"
             android:text="@string/mod_sempre_ligado"
             android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

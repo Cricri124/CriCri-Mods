@@ -5,7 +5,7 @@
     android:id="@+id/entrou_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cricri_fundo"
+    android:background="@drawable/peca_parede"
     android:padding="20dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -39,8 +39,9 @@
             android:accessibilityLiveRegion="polite"
             android:gravity="center"
             android:textColor="@color/cricri_texto"
-            android:textSize="23sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/barlow_black"
+            android:textAllCaps="true"
+            android:textSize="26sp" />
         <TextView
             android:id="@+id/entrou_texto"
             android:layout_width="match_parent"

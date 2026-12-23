@@ -7,7 +7,7 @@
     android:id="@+id/loader"
     android:gravity="center"
     android:padding="24dp"
-    android:background="#E6101820">
+    android:background="#E6213D39">
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="48dp"

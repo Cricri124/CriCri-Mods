@@ -78,7 +78,7 @@ import dev.allofus.fusioncore.tools.ModsManager;
  */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 35, qualifiers = "w360dp-h756dp-port-xxhdpi",
-        shadows = {FilaDeTeste.SemRede.class, ContaVisualDeTeste.TwitchSemRede.class, CentralDeAvisosTest.ServidorDeTeste.class})
+        shadows = {FilaDeTeste.SemRede.class, CentralDeAvisosTest.ServidorDeTeste.class})
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class TelaInicialTest {
     private static final String JOGO = "com.innersloth.spacemafia";
@@ -116,23 +116,32 @@ public class TelaInicialTest {
 
     // ------------------------------------------------------------------ as nove situações
 
-    /** (23/12) O vídeo que ensina a jogar: destacado até abrir uma vez, depois uma linha fina no mesmo lugar. */
+    /** (23/12) NÃO SEI O QUE FAZER abre o vídeo na parte do passo em que a pessoa está; depois de aberto uma vez, vira uma linha fina. */
     @Test
     public void tutorial() throws Exception {
         instalarJogo();
         SelectorActivity tela = abrir();
-        assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_tutorial_selo).getVisibility());
-        assertEquals("NÃO SABE COMO JOGAR?", texto(tela, R.id.inicio_tutorial_titulo));
-        assertEquals("MAIS OPÇÕES não repete o tutorial em pé", View.GONE, tela.findViewById(R.id.inicio_op_tutorial).getVisibility());
+        assertEquals("NÃO SEI O QUE FAZER", texto(tela, R.id.inicio_tutorial_titulo));
+        assertEquals("O vídeo abre na parte de entrar com o Google.", texto(tela, R.id.inicio_tutorial_sub));
+        assertEquals("MAIS OPÇÕES não repete em pé", View.GONE, tela.findViewById(R.id.inicio_op_tutorial).getVisibility());
         conferir(tela, "tutorial-novo");
         tela.findViewById(R.id.inicio_tutorial).performClick();
         esperar();
-        assertEquals(SelectorActivity.TUTORIAL, sombra(tela).getNextStartedActivity().getDataString());
-        assertEquals("VER O TUTORIAL DE NOVO", texto(tela, R.id.inicio_tutorial_titulo));
-        assertEquals(View.GONE, tela.findViewById(R.id.inicio_tutorial_selo).getVisibility());
+        assertEquals(BuildConfig.SITE_URL + "/tutorial?parte=login", sombra(tela).getNextStartedActivity().getDataString());
+        assertEquals(View.GONE, tela.findViewById(R.id.inicio_tutorial_sub).getVisibility());
         conferir(tela, "tutorial-visto");
         tela.finish();
-        assertEquals("continua fino ao abrir de novo", "VER O TUTORIAL DE NOVO", texto(abrir(), R.id.inicio_tutorial_titulo));
+        assertEquals("continua fino", View.GONE, abrir().findViewById(R.id.inicio_tutorial_sub).getVisibility());
+    }
+
+    @Test
+    public void tutorial_cadaPassoTemASuaParte() {
+        java.util.Set<String> partes = new java.util.HashSet<>(java.util.Arrays.asList("instalar", "login", "link", "conta", "mods", "jogar", "fila"));
+        for (Situacao s : Situacao.values()) assertTrue(s.name(), partes.contains(Tutorial.parte(s)));
+        assertEquals("instalar", Tutorial.parte(Situacao.SEM_JOGO));
+        assertEquals("conta", Tutorial.parte(Situacao.FALTA_CONTA_BR));
+        assertEquals("jogar", Tutorial.parte(Situacao.PRONTO));
+        assertEquals("fila", Tutorial.parte(Situacao.FILA_ABERTA));
     }
 
     @Test @Config(qualifiers = DEITADO)
@@ -143,7 +152,7 @@ public class TelaInicialTest {
         esperar();
         assertEquals(View.VISIBLE, tela.findViewById(R.id.inicio_op_tutorial).getVisibility());
         tela.findViewById(R.id.inicio_op_tutorial).performClick();
-        assertEquals(SelectorActivity.TUTORIAL, sombra(tela).getNextStartedActivity().getDataString());
+        assertEquals(BuildConfig.SITE_URL + "/tutorial?parte=login", sombra(tela).getNextStartedActivity().getDataString());
     }
 
     @Test
@@ -430,13 +439,13 @@ public class TelaInicialTest {
             tela.findViewById(par[0]).performClick();
             esperar();
             assertEquals(View.GONE, tela.findViewById(R.id.painel_inicio).getVisibility());
-            for (int id : new int[] { par[1], R.id.cabecalho, R.id.navegacao, R.id.barra_jogar }) assertEquals(View.VISIBLE, tela.findViewById(id).getVisibility());
+            for (int id : new int[] { par[1], R.id.painel_paginas }) assertEquals(View.VISIBLE, tela.findViewById(id).getVisibility());
             foto(tela.getWindow().getDecorView(), par[0] == R.id.inicio_mods ? "mods-de-hoje" : "conta-de-hoje");
             tela.getOnBackPressedDispatcher().onBackPressed();
             esperar();
             assertFalse(tela.isFinishing());
             assertEquals(View.VISIBLE, tela.findViewById(R.id.painel_inicio).getVisibility());
-            assertEquals(View.GONE, tela.findViewById(R.id.barra_jogar).getVisibility());
+            assertEquals(View.GONE, tela.findViewById(R.id.painel_paginas).getVisibility());
         }
     }
 

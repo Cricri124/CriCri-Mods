@@ -1,36 +1,41 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <color name="staticSplashScreenBackgroundColor">#101820</color>
-    <color name="cricri_accent">#FF8652</color>
-    <color name="cricri_accent_suave">#263F34</color>
-    <color name="cricri_link">#8EDDE5</color>
-    <color name="cricri_tile">#263640</color>
-    <color name="cricri_warning">#F4CD78</color>
-    <color name="cricri_ok">#8BD4AA</color>
+    <color name="cricri_accent">#2CE8C9</color>
+    <color name="cricri_accent_suave">#1D4A44</color>
+    <color name="cricri_link">#93F4E2</color>
+    <color name="cricri_tile">#3A4046</color>
+    <color name="cricri_warning">#F7C71F</color>
+    <color name="cricri_ok">#6BE58F</color>
     <color name="cricri_erro">#FFAAA5</color>
-    <color name="cricri_barra">#19252F</color>
-    <color name="cricri_linha">#354651</color>
+    <color name="cricri_barra">#292929</color>
+    <color name="cricri_linha">#3B424E</color>
     <color name="mod_replay_fundo">#1E2F45</color>
     <color name="mod_replay">#8EC1FF</color>
     <color name="mod_otimizacao_fundo">#3A3016</color>
     <color name="mod_otimizacao">#FFD25C</color>
-    <color name="mod_conta_fundo">#1C3527</color>
-    <color name="mod_conta">#86D9A2</color>
+    <color name="mod_conta_fundo">#15181F</color>
+    <color name="mod_conta">#F7C71F</color>
     <color name="mod_servidor_fundo">#13353A</color>
     <color name="mod_servidor">#7FE3D7</color>
     <color name="mod_menu_fundo">#2B2140</color>
     <color name="mod_menu">#C7A6FF</color>
-    <color name="mod_padrao_fundo">#263640</color>
-    <color name="mod_padrao">#B8C7CE</color>
-    <color name="cricri_fundo">#101820</color>
-    <color name="cricri_texto">#F4F7F8</color>
-    <color name="cricri_secundario">#B8C7CE</color>
-    <color name="cricri_sobre_accent">#19140F</color>
+    <color name="mod_padrao_fundo">#15181F</color>
+    <color name="mod_padrao">#2CE8C9</color>
+    <color name="cricri_fundo">#213D39</color>
+    <color name="cricri_texto">#F5F7FF</color>
+    <color name="cricri_secundario">#D5DBE4</color>
+    <color name="cricri_sobre_accent">#0B2F2A</color>
     <!-- (14/12, login fácil) os passos da aba Conta e a folha do login (protótipo aprovado 01/02) -->
-    <color name="cricri_passo_feito">#54C48C</color>
+    <color name="cricri_passo_feito">#2ECC5C</color>
     <color name="cricri_sobre_feito">#0C1E14</color>
-    <color name="cricri_passo_neutro">#46606C</color>
+    <color name="cricri_passo_neutro">#4F5252</color>
     <color name="cricri_navegador">#F5F5F8</color>
     <color name="cricri_navegador_texto">#3C3C46</color>
     <color name="cricri_google_azul">#1A73E8</color>
+    <!-- (23/12) o passo da vez: o amarelo das folhas do login -->
+    <color name="cricri_agora">#F7C71F</color>
+    <color name="cricri_sobre_agora">#241C00</color>
+    <!-- os botões que não são a ação principal -->
+    <color name="cricri_teal">#4B8279</color>
 </resources>

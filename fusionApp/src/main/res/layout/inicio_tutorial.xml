@@ -44,22 +44,6 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/inicio_tutorial_selo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:background="@drawable/bg_selo_tutorial"
-            android:fontFamily="@font/barlow_black"
-            android:importantForAccessibility="no"
-            android:paddingStart="7dp"
-            android:paddingTop="1dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="2dp"
-            android:text="@string/inicio_tutorial_selo"
-            android:textColor="#241C00"
-            android:textSize="12sp" />
-
         <dev.allofus.fusioncore.inicio.LetraDoMenu
             android:id="@+id/inicio_tutorial_titulo"
             style="@style/CriCri.Inicio.Letra"
@@ -77,7 +61,6 @@
             android:fontFamily="@font/barlow_bold"
             android:importantForAccessibility="no"
             android:maxLines="4"
-            android:text="@string/inicio_tutorial_sub"
             android:textColor="#D5DEE0"
             android:textSize="14sp" />
     </LinearLayout>

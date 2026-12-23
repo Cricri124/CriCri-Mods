@@ -290,14 +290,6 @@ public class SelectorActivity extends AppCompatActivity {
         View root = findViewById(R.id.selector_root);
         Utilities.applyWindowInsets(root, 0);
         MaterialButtonToggleGroup nav = findViewById(R.id.navegacao);
-        // O grupo impõe uma linha e reticências ao inflar os filhos. Deixe os rótulos
-        // crescerem com a fonte do Android, preservando as três abas e seus alvos de toque.
-        for (int i = 0; i < nav.getChildCount(); i++) {
-            MaterialButton botao = (MaterialButton) nav.getChildAt(i);
-            botao.setSingleLine(false);
-            botao.setMaxLines(Integer.MAX_VALUE);
-            botao.setEllipsize(null);
-        }
         nav.addOnButtonCheckedListener((grupo, id, marcado) -> { if (marcado) mudarAba(id); });
         findViewById(R.id.conta_nivel).setOnClickListener(v -> abrirNivel());
         findViewById(R.id.ajustes_button).setOnClickListener(v -> abrirAjustes());
@@ -337,7 +329,7 @@ public class SelectorActivity extends AppCompatActivity {
 
         findViewById(R.id.play_button).setOnClickListener(v -> jogar());
         findViewById(R.id.install_game_button).setOnClickListener(v -> openGameStorePage());
-        findViewById(R.id.about_button).setOnClickListener(v -> showAbout());
+        findViewById(R.id.pagina_voltar).setOnClickListener(v -> abrirAba(R.id.nav_inicio));
         findViewById(R.id.avisos_button).setOnClickListener(v -> abrirCentralDeAvisos());
         findViewById(R.id.conta_entrar).setOnClickListener(v -> entrar());
 
@@ -432,7 +424,6 @@ public class SelectorActivity extends AppCompatActivity {
         inicio.achar(R.id.inicio_op_tutorial).setOnClickListener(v -> abrirTutorial());
         View tutorial = findViewById(R.id.inicio_tutorial);
         if (tutorial != null) tutorial.setOnClickListener(v -> abrirTutorial());
-        inicio.pintarTutorial(tutorialVisto());
         inicio.achar(R.id.inicio_op_atalho).setOnClickListener(v -> pedirAtalho());
         inicio.achar(R.id.inicio_op_live).setOnClickListener(v -> mostrarGuiaDaLive());
         inicio.achar(R.id.inicio_op_nivel).setOnClickListener(v -> abrirNivel());
@@ -440,17 +431,13 @@ public class SelectorActivity extends AppCompatActivity {
         inicio.achar(R.id.inicio_op_sobre).setOnClickListener(v -> showAbout());
     }
 
-    // ---- (23/12) o vídeo que ensina a jogar: a página é nossa, então o vídeo pode mudar sem versão nova do app ----
-
-    static final String TUTORIAL = BuildConfig.SITE_URL + "/tutorial";
-
-    private boolean tutorialVisto() { return getSharedPreferences("cricri_tutorial", MODE_PRIVATE).getBoolean("visto", false); }
-
+    // (23/12) NÃO SEI O QUE FAZER: o vídeo na parte do passo de agora
     private void abrirTutorial() {
-        abrirNoNavegador(TUTORIAL);
-        getSharedPreferences("cricri_tutorial", MODE_PRIVATE).edit().putBoolean("visto", true).apply();
-        inicio.pintarTutorial(true);
+        Tutorial.abrir(this, Tutorial.parte(inicio.estado().situacao));
+        pintarTutorial();
     }
+
+    private void pintarTutorial() { inicio.pintarTutorial(Tutorial.visto(this), Tutorial.resumo(Tutorial.parte(inicio.estado().situacao))); }
 
     private void abrirAba(int id) { ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(id); }
 
@@ -498,6 +485,7 @@ public class SelectorActivity extends AppCompatActivity {
         }
         d.entrando = entrandoNaFila;
         inicio.pintar(new EstadoDoInicio(d), jogo == null ? null : getPackageManager().getApplicationIcon(jogo.applicationInfo));
+        pintarTutorial();
         // the shortcut leaves the list once it is on the home screen; "Assistir" is there only while there is a live to watch
         inicio.achar(R.id.inicio_op_atalho).setVisibility(
                 jogo != null && Atalho.suportado(this) && !atalhoNaTelaInicial() ? View.VISIBLE : View.GONE);
@@ -582,15 +570,9 @@ public class SelectorActivity extends AppCompatActivity {
         aba = id;
         boolean noInicio = id == R.id.nav_inicio;
         findViewById(R.id.painel_inicio).setVisibility(noInicio ? View.VISIBLE : View.GONE);
-        // the bar, the tabs and the JOGAR at the bottom belong to Mods and Conta, which are still the screens of before
-        for (int peca : new int[] { R.id.cabecalho, R.id.navegacao, R.id.scroll, R.id.barra_jogar })
-            findViewById(peca).setVisibility(noInicio ? View.GONE : View.VISIBLE);
-        int cor = noInicio ? android.graphics.Color.BLACK : ContextCompat.getColor(this, R.color.cricri_fundo);
-        findViewById(R.id.selector_root).setBackgroundColor(cor);
-        //noinspection deprecation
-        getWindow().setStatusBarColor(cor);
-        //noinspection deprecation
-        getWindow().setNavigationBarColor(cor);
+        findViewById(R.id.painel_paginas).setVisibility(noInicio ? View.GONE : View.VISIBLE);
+        if (!noInicio) ((TextView) findViewById(R.id.selector_title)).setText(getString(id == R.id.nav_mods ? R.string.mods_title : R.string.conta_title)
+                .toUpperCase(new java.util.Locale("pt", "BR")));
         findViewById(R.id.painel_mods).setVisibility(id == R.id.nav_mods ? View.VISIBLE : View.GONE);
         findViewById(R.id.secao_conta).setVisibility(id == R.id.nav_conta ? View.VISIBLE : View.GONE);
         populateConta();
@@ -657,7 +639,7 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     // Enter the queue of the live {@code id} and open the game. What is missing is asked first (the CRICRI BR key, the game login, the
-    // Twitch) and the entry waits, kept for 15 min: back from each of those, it goes on by itself. {@code automatico}: a retry on the
+    // key) and the entry waits, kept for 15 min: back from each of those, it goes on by itself. {@code automatico}: a retry on the
     // return to this screen, which opens nothing again (no browser loop when the person gave up).
     private void entrarNaFila(String id, boolean automatico) {
         if (entrandoNaFila || id == null || id.isEmpty()) return;
@@ -696,12 +678,6 @@ public class SelectorActivity extends AppCompatActivity {
                 if (automatico) return;
                 Toast.makeText(this, R.string.live_precisa_chave, Toast.LENGTH_LONG).show();
                 conectarBr();
-                return;
-            }
-            if ("sem-twitch".equals(r.motivo)) {
-                if (automatico) return;
-                Toast.makeText(this, R.string.live_precisa_twitch, Toast.LENGTH_LONG).show();
-                ligarTwitch();
                 return;
             }
             if (r.motivo.isEmpty() && automatico) return;   // no answer: try again on the next return
@@ -775,7 +751,7 @@ public class SelectorActivity extends AppCompatActivity {
         consultarLink();
     }
 
-    // Back on this screen: a sheet that is open asks again (the Twitch linked in the browser, the game installed); a link kept from
+    // Back on this screen: a sheet that is open asks again (the key connected, the game installed); a link kept from
     // before (the app was closed by Android while the person was in the browser) opens the sheet again.
     private void retomarLink() {
         if (folhaDoLink != null && folhaDoLink.isShowing()) {
@@ -812,7 +788,6 @@ public class SelectorActivity extends AppCompatActivity {
         e.temChave = ChaveBr.temChave(this);
         Conta.Login login = Conta.carregar(this);
         e.loginVencido = Conta.nomeLembrado(this) != null && (login == null || !login.valido());
-        e.twitchLigada = infoDoLink == null ? null : infoDoLink.twitchLigada;
         ModsManager.Mod servidor = modDoServidor();
         e.modServidorLigado = servidor == null || ModsManager.isEnabled(this, servidor);
         e.janelinhaPermitida = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this);
@@ -922,11 +897,6 @@ public class SelectorActivity extends AppCompatActivity {
                 tituloRes = R.string.link_fila_passo_login; faltaRes = R.string.link_fila_passo_login_falta;
                 botaoRes = R.string.link_fila_passo_login_botao; acao = this::abrirLoginDoGoogle;
                 break;
-            case TWITCH:
-                tituloRes = R.string.link_fila_passo_twitch;
-                faltaRes = depois ? R.string.link_fila_passo_twitch_depois : R.string.link_fila_passo_twitch_falta;
-                botaoRes = R.string.link_fila_passo_twitch_botao; acao = this::ligarTwitch;
-                break;
             case MOD:
                 tituloRes = R.string.link_fila_passo_mod; faltaRes = R.string.link_fila_passo_mod_falta;
                 botaoRes = R.string.link_fila_passo_mod_botao; acao = this::ligarModDoServidor;
@@ -1014,7 +984,7 @@ public class SelectorActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.link_fila_copiado, Toast.LENGTH_SHORT).show();
     }
 
-    // Back on this screen with an entry waiting (the key connected, the Twitch linked in the browser): go on with it.
+    // Back on this screen with an entry waiting (the key connected): go on with it.
     private void retomarFilaPendente() {
         String id = filaPendente();
         if (id != null) entrarNaFila(id, true);
@@ -1059,7 +1029,7 @@ public class SelectorActivity extends AppCompatActivity {
         refresh();
         aquecerLogin();
         voltouDosAjustesDoLogin();
-        // (22/11) an entry in the queue waiting for the key or the Twitch goes on by itself on the way back
+        // (22/11) an entry in the queue waiting for the key goes on by itself on the way back
         retomarFilaPendente();
         // (06/12) the live queue link: the step-by-step asks again, or opens again if it was waiting
         retomarLink();
@@ -1192,7 +1162,7 @@ public class SelectorActivity extends AppCompatActivity {
         if (findGame() == null) return;
         // (0.3.7, ele: "um tutorialzinho melhor e rapido de logar no google, twitch, e jogar comigo") three steps over the real parts of
         // the first screen; a step that is already done says "Feito". (22/12) The new screen: the big button, CONTA and the window, where
-        // ENTRAR NA FILA shows up. The Twitch left the guide (the live is on YouTube now); it is still in CONTA for who needs it.
+        // ENTRAR NA FILA shows up. The Twitch left the guide (the live is on YouTube now); (23/12) and left the app.
         if (aba != R.id.nav_inicio) abrirAba(R.id.nav_inicio);
         inicio.mostrarMais(false);
         Conta.Login login = Conta.carregar(this);
@@ -1293,7 +1263,18 @@ public class SelectorActivity extends AppCompatActivity {
         } else {
             jogar.setText(Conta.nomeLembrado(this) != null ? jogarEm2Linhas(R.string.jogar_entrar_de_novo) : getString(R.string.play));
         }
+        letraDoJogar(jogar);
         pintarInicio();
+    }
+
+    // (23/12) JOGAR grande; ENTRAR COM O GOOGLE no maior tamanho que cabe numa linha (letra do Android grande, celular pequeno).
+    private void letraDoJogar(MaterialButton jogar) {
+        String texto = jogar.getText().toString();
+        jogar.setTextSize(30);
+        if (texto.startsWith(getString(R.string.play))) return;
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        float cabe = m.widthPixels - 56 * m.density, largo = jogar.getPaint().measureText(texto);
+        if (largo > cabe) jogar.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, jogar.getTextSize() * cabe / largo);
     }
 
     // "JOGAR" big and, under it, what else this tap does.
@@ -1301,10 +1282,11 @@ public class SelectorActivity extends AppCompatActivity {
         String jogar = getString(R.string.play);
         android.text.SpannableString texto = new android.text.SpannableString(jogar + "\n" + getString(segunda));
         int fim = texto.length();
-        texto.setSpan(new android.text.style.RelativeSizeSpan(0.65f), jogar.length() + 1, fim, 0);
+        texto.setSpan(new android.text.style.RelativeSizeSpan(0.53f), jogar.length() + 1, fim, 0);
+        android.graphics.Typeface letra = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.barlow_bold);
         texto.setSpan(new android.text.style.MetricAffectingSpan() {
-            @Override public void updateMeasureState(android.text.TextPaint p) { p.setTypeface(android.graphics.Typeface.DEFAULT); }
-            @Override public void updateDrawState(android.text.TextPaint p) { p.setTypeface(android.graphics.Typeface.DEFAULT); }
+            @Override public void updateMeasureState(android.text.TextPaint p) { p.setTypeface(letra); }
+            @Override public void updateDrawState(android.text.TextPaint p) { p.setTypeface(letra); }
         }, jogar.length() + 1, fim, 0);
         return texto;
     }
@@ -1318,8 +1300,6 @@ public class SelectorActivity extends AppCompatActivity {
         boolean google = (login != null && login.valido()) || Conta.renovaSozinho(this), br = ChaveBr.temChave(this);
         pintarPasso(1, R.id.passo1_cartao, R.id.passo1_marca, R.id.passo1_barra, google ? FEITO : AGORA);
         pintarPasso(2, R.id.passo2_cartao, R.id.passo2_marca, R.id.passo2_barra, br ? FEITO : google ? AGORA : DEPOIS);
-        pintarPasso(3, R.id.passo3_cartao, R.id.passo3_marca, R.id.passo3_barra, !br ? TRAVADO : twitchLigada ? FEITO : DEPOIS);
-        ((TextView) findViewById(R.id.passo3_titulo)).setTextColor(ContextCompat.getColor(this, br ? R.color.cricri_texto : R.color.cricri_secundario));
         // the mini steps start with JOGAR: they make sense once the Google login is there
         findViewById(R.id.chave_br_passos).setVisibility(google && !br ? View.VISIBLE : View.GONE);
         int prontos = (google ? 1 : 0) + (br ? 1 : 0);
@@ -1333,7 +1313,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void pintarPasso(int numero, int cartao, int marca, int barra, int estado) {
         findViewById(cartao).setBackgroundResource(estado == AGORA ? R.drawable.bg_cartao_passo_agora : R.drawable.bg_cartao_passo);
-        int fundo = estado == FEITO ? R.color.cricri_passo_feito : estado == AGORA ? R.color.cricri_accent : R.color.cricri_tile;
+        int fundo = estado == FEITO ? R.color.cricri_passo_feito : estado == AGORA ? R.color.cricri_agora : R.color.cricri_tile;
         findViewById(barra).setBackgroundTintList(ContextCompat.getColorStateList(this, fundo));
         android.view.ViewGroup bola = findViewById(marca);
         bola.setBackgroundTintList(ContextCompat.getColorStateList(this, fundo));
@@ -1347,7 +1327,7 @@ public class SelectorActivity extends AppCompatActivity {
             desenho.setImageTintList(ContextCompat.getColorStateList(this, estado == FEITO ? R.color.cricri_sobre_feito : R.color.cricri_secundario));
         } else {
             texto.setText(String.valueOf(numero));
-            texto.setTextColor(ContextCompat.getColor(this, estado == AGORA ? R.color.cricri_sobre_accent : R.color.cricri_texto));
+            texto.setTextColor(ContextCompat.getColor(this, estado == AGORA ? R.color.cricri_sobre_agora : R.color.cricri_texto));
         }
         bola.setContentDescription(estado == FEITO ? getString(R.string.passo_feito)
                 : getString(estado == TRAVADO ? R.string.passo_travado : R.string.passo_numero, numero));
@@ -1567,7 +1547,6 @@ public class SelectorActivity extends AppCompatActivity {
         ajuda.setVisibility(tem ? View.GONE : View.VISIBLE);
         ajuda.setOnClickListener(v -> comoLigarBr());
         botao.setOnClickListener(v -> conectarOuAbrirSite());
-        populateTwitchBr(tem);
         pintarPassos();
         atualizarResumo(versaoDoJogo != null);   // the key came or went: the big button says the next step
         findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
@@ -1665,83 +1644,11 @@ public class SelectorActivity extends AppCompatActivity {
         });
     }
 
-    // ---- (17/11) the Twitch of the CRICRI BR account (tools/TwitchBr): linked here, in the system browser; the server ties it to the key ----
-
-    private boolean twitchLigada;
-    private boolean foiLigarTwitch;
-    private String twitchNome = "";
-
-    // The name once linked, or "Ligar a Twitch". Asked again on every return to the home screen (the browser comes back through onResume).
-    private void populateTwitchBr(boolean temChave) {
-        // (26/11) its own row under CRICRI BR, always on screen: without the CRICRI BR account it is faded and says to link that first
-        // (the Twitch lives in that account); with it, the account's Twitch shows up by itself ("Ligada: nome") or LIGAR appears
-        TextView status = findViewById(R.id.twitch_br_status);
-        MaterialButton ligar = findViewById(R.id.twitch_br_ligar);
-        View bloco = findViewById(R.id.bloco_twitch);
-        status.setTextColor(corSecundaria());
-        if (!temChave) {
-            twitchLigada = false;
-            bloco.setAlpha(1f);
-            status.setText(R.string.twitch_precisa_br);
-            ligar.setVisibility(View.GONE);
-            return;
-        }
-        bloco.setAlpha(1f);
-        if (!twitchLigada) status.setText(R.string.twitch_conferindo);
-        ligar.setOnClickListener(v -> ligarTwitch());
-        dev.allofus.fusioncore.tools.TwitchBr.estado(this, e -> {
-            if (isDestroyed() || !ChaveBr.temChave(this)) return;
-            twitchLigada = e.conhecido && e.ligada;
-            twitchNome = e.nome;
-            if (!e.conhecido) status.setText(R.string.twitch_sem_servidor);
-            else if (e.ligada) {
-                status.setText(getString(R.string.twitch_ligada_na_br, e.nome.isEmpty() ? "sim" : e.nome));
-                status.setTextColor(ContextCompat.getColor(this, R.color.cricri_ok));
-            } else status.setText(foiLigarTwitch ? R.string.twitch_voltou_sem_ligar : R.string.twitch_nao_ligada);
-            ligar.setVisibility(e.conhecido && !e.ligada ? View.VISIBLE : View.GONE);
-            pintarPassos();
-        });
-    }
-
-    private void ligarTwitch() {
-        View botao = findViewById(R.id.twitch_br_ligar);
-        botao.setEnabled(false);   // two quick taps would open the browser twice
-        dev.allofus.fusioncore.tools.TwitchBr.ligar(this, r -> {
-            botao.setEnabled(true);
-            if (isDestroyed()) return;
-            if (r.url != null) {
-                foiLigarTwitch = true;   // back without it, the line says what usually goes wrong
-                Toast.makeText(this, R.string.twitch_br_abrindo, Toast.LENGTH_LONG).show();
-                abrirNoNavegador(r.url);
-            } else {
-                Toast.makeText(this, r.problema != null && !r.problema.isEmpty() ? r.problema : getString(R.string.twitch_br_erro), Toast.LENGTH_LONG).show();
-            }
-        });
-    }
-
-    private void confirmarDesligarTwitch() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.twitch_br_desligar_titulo)
-                .setMessage(getString(R.string.twitch_br_desligar_texto, twitchNome))
-                .setNegativeButton(R.string.conta_fechar, null)
-                .setPositiveButton(R.string.twitch_br_desligar_sim, (d, w) -> dev.allofus.fusioncore.tools.TwitchBr.desligar(this, ok -> {
-                    if (isDestroyed()) return;
-                    Toast.makeText(this, ok ? R.string.twitch_br_desligada : R.string.twitch_br_erro, Toast.LENGTH_SHORT).show();
-                    populateChaveBr();
-                }))
-                .show();
-    }
-
     // The ⋮ of a linked CRICRI BR account: the one thing left to do with it.
     private void menuDaChaveBr(View ancora) {
         android.widget.PopupMenu menu = new android.widget.PopupMenu(this, ancora);
         menu.getMenu().add(0, 1, 0, R.string.chave_br_apagar);
-        if (twitchLigada) menu.getMenu().add(0, 2, 1, R.string.twitch_br_desligar);
         menu.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == 2) {
-                confirmarDesligarTwitch();
-                return true;
-            }
             ChaveBr.apagar(this);
             Toast.makeText(this, R.string.chave_br_apagada, Toast.LENGTH_SHORT).show();
             populateChaveBr();

@@ -4,7 +4,7 @@
     android:id="@+id/bv_raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cricri_fundo"
+    android:background="@drawable/peca_parede"
     android:orientation="vertical">
 
     <!-- (22/12, 40208) As bolinhas ganham 10dp de folga e o texto some aos poucos na borda de cima ao rolar: deitado, o texto do passo 3 encostava nelas. -->

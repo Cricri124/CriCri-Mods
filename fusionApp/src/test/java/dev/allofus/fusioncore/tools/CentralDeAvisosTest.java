@@ -54,7 +54,7 @@ import dev.allofus.fusioncore.SelectorActivity;
  */
 @RunWith(AndroidJUnit4.class)
 @Config(sdk = 35, qualifiers = "w360dp-h800dp-port-xhdpi",
-        shadows = {ContaVisualDeTeste.FilaSemRede.class, ContaVisualDeTeste.TwitchSemRede.class, CentralDeAvisosTest.ServidorDeTeste.class,
+        shadows = {ContaVisualDeTeste.FilaSemRede.class, CentralDeAvisosTest.ServidorDeTeste.class,
                 SabadoDoAppTest.SabadoDeTeste.class})
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class CentralDeAvisosTest {

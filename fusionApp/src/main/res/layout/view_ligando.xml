@@ -4,7 +4,7 @@
     android:id="@+id/ligando_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cricri_fundo"
+    android:background="@drawable/peca_parede"
     android:clickable="true"
     android:focusable="true"
     android:fillViewport="true">
@@ -28,8 +28,9 @@
             android:gravity="center"
             android:text="@string/ligando_titulo"
             android:textColor="@color/cricri_texto"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/barlow_black"
+            android:textAllCaps="true"
+            android:textSize="24sp" />
         <TextView
             android:id="@+id/ligando_texto"
             style="@style/CriCri.Text.Support"

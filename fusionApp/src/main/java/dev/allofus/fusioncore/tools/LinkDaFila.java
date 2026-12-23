@@ -26,7 +26,7 @@ import dev.allofus.fusioncore.BuildConfig;
  * entrando na fila"). O site manda {@code cricrimods://fila/<codigo>} (pela página /f/<codigo>) ou o próprio
  * {@code https://cricribr.com.br/f/<codigo>} (App Link). O código é público (vai no chat da live) e não tem nada da conta.
  *
- * Com a chave do CRICRI BR: GET /api/mod/fila/link/<codigo> (traz o id que o POST fila/entrar aceita e se a Twitch está ligada). Sem a
+ * Com a chave do CRICRI BR: GET /api/mod/fila/link/<codigo> (traz o id que o POST fila/entrar aceita). Sem a
  * chave: GET /f/<codigo>/dados, o estado público da fila (nick, aberta, quantos). Só HTTPS para o SITE_URL; a chave só no cabeçalho.
  */
 public final class LinkDaFila {
@@ -161,7 +161,6 @@ public final class LinkDaFila {
         public final String nick, id, twitch;
         public final int naFila;
         /** null: não sabemos (sem a chave, ou sem resposta). */
-        public final Boolean twitchLigada;
 
         Info(int status, boolean comChave, JSONObject j) {
             this.status = status;
@@ -174,7 +173,6 @@ public final class LinkDaFila {
             id = j == null ? "" : limpo(j.optString("id", ""), 80);
             euNaFila = j != null && j.optBoolean("euNaFila", false);
             euDono = j != null && j.optBoolean("euDono", false);
-            twitchLigada = j != null && comChave && j.has("twitchLigada") ? j.optBoolean("twitchLigada", false) : null;
             String t = j == null ? "" : j.optString("twitch", "");
             twitch = t.startsWith("https://www.twitch.tv/") ? t : null;
         }

@@ -37,6 +37,7 @@ final class FolhaDoLoginAutomatico {
             folha.dismiss();
             ligar.run();
         });
+        v.findViewById(R.id.login_auto_video).setOnClickListener(x -> Tutorial.abrir(tela, Tutorial.LINK));
         v.findViewById(R.id.login_auto_depois).setOnClickListener(x -> {
             folha.dismiss();
             if (outro != null) outro.run();

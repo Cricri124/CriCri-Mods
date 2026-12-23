@@ -89,11 +89,15 @@
     <string name="inicio_um_ligado">1 ligado</string>
     <string name="inicio_ligados">%1$d ligados</string>
     <string name="inicio_conta_falta">falta entrar</string>
-    <string name="inicio_tutorial_selo">COMECE AQUI</string>
-    <string name="inicio_tutorial">NÃO SABE COMO JOGAR?</string>
-    <string name="inicio_tutorial_sub">Veja o vídeo de 1 minuto: do login até entrar na sala.</string>
-    <string name="inicio_tutorial_visto">VER O TUTORIAL DE NOVO</string>
-    <string name="inicio_op_tutorial">Tutorial: como jogar</string>
+    <string name="inicio_tutorial">NÃO SEI O QUE FAZER</string>
+    <string name="inicio_op_tutorial">Não sei o que fazer</string>
+    <string name="tutorial_ver">Ver no vídeo</string>
+    <string name="tutorial_parte_instalar">O vídeo abre na parte de instalar o Among Us.</string>
+    <string name="tutorial_parte_login">O vídeo abre na parte de entrar com o Google.</string>
+    <string name="tutorial_parte_conta">O vídeo abre na parte de ligar a conta CRICRI BR.</string>
+    <string name="tutorial_parte_mods">O vídeo abre na parte de ligar os mods.</string>
+    <string name="tutorial_parte_jogar">O vídeo abre na parte de entrar numa sala.</string>
+    <string name="tutorial_parte_fila">O vídeo abre na parte de entrar na fila da live.</string>
     <string name="inicio_conta_de_novo">login venceu</string>
     <string name="inicio_conta_sem">sem conta</string>
     <!-- (22/12, 40208) entrou com o Google e o jogo não deu o nome -->

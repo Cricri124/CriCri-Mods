@@ -10,9 +10,9 @@
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
     <style name="Theme.CriCriMods.Base" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/barlow</item>
         <item name="android:colorBackground">@color/cricri_fundo</item>
-        <item name="android:windowBackground">@color/cricri_fundo</item>
+        <item name="android:windowBackground">@drawable/peca_parede</item>
         <item name="android:textColorPrimary">@color/cricri_texto</item>
         <item name="android:textColorSecondary">@color/cricri_secundario</item>
         <item name="colorPrimary">@color/cricri_accent</item>
@@ -35,9 +35,10 @@
         <item name="colorOutlineVariant">@color/cricri_linha</item>
         <item name="colorError">@color/cricri_erro</item>
         <item name="colorControlNormal">@color/cricri_secundario</item>
-        <item name="android:statusBarColor">@color/cricri_fundo</item>
-        <item name="android:navigationBarColor">@color/cricri_fundo</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="chipStyle">@style/CriCri.Chip</item>
         <item name="materialButtonStyle">@style/CriCri.Button</item>
         <item name="materialAlertDialogTheme">@style/CriCri.Dialog</item>
         <item name="bottomSheetDialogTheme">@style/CriCri.Sheet</item>
@@ -53,52 +54,63 @@
     </style>
     <style name="CriCri.FotoDoMod" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">6dp</item>
     </style>
     <style name="CriCri.Text.Body" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:textSize">16sp</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:textColor">@color/cricri_texto</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="fontFamily">@font/barlow</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="CriCri.Text.Support" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/cricri_secundario</item>
+        <item name="android:fontFamily">@font/barlow</item>
+        <item name="fontFamily">@font/barlow</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="CriCri.Text.Title" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textSize">24sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="fontFamily">@font/barlow_black</item>
+        <item name="android:textAllCaps">true</item>
         <item name="android:textColor">@color/cricri_texto</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="CriCri.Text.Section" parent="CriCri.Text.Body">
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:layout_marginTop">24dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="fontFamily">@font/barlow_black</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
         <item name="android:accessibilityHeading">true</item>
     </style>
     <style name="CriCri.Button" parent="Widget.Material3.Button">
-        <item name="cornerRadius">12dp</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:letterSpacing">0</item>
+        <item name="android:background">@drawable/peca_botao_agua</item>
+        <item name="backgroundTint">@color/cricri_accent</item>
+        <item name="android:foreground">@drawable/toque_inicio</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">9dp</item>
+        <item name="android:paddingBottom">15dp</item>
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="fontFamily">@font/barlow_black</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">@color/cricri_sobre_accent</item>
+        <item name="android:letterSpacing">0.01</item>
         <item name="android:elevation">0dp</item>
         <item name="android:stateListAnimator">@null</item>
-        <item name="android:insetTop">4dp</item>
-        <item name="android:insetBottom">4dp</item>
+        <item name="android:layout_marginTop">8dp</item>
     </style>
-    <style name="CriCri.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="cornerRadius">12dp</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/cricri_link</item>
-        <item name="strokeColor">@color/cricri_linha</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:elevation">0dp</item>
+    <style name="CriCri.Button.Secondary" parent="CriCri.Button">
+        <item name="android:background">@drawable/peca_botao_teal</item>
+        <item name="backgroundTint">@color/cricri_teal</item>
+        <item name="android:textColor">#E9FFFB</item>
+        <item name="android:textSize">18sp</item>
     </style>
     <!-- O Material lê também left/right ao preparar o fundo; só start/end não basta aqui. -->
     <style name="CriCri.Button.Navigation" parent="CriCri.Button.Secondary">
@@ -111,9 +123,38 @@
     <style name="CriCri.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
         <item name="android:textColor">@color/cricri_link</item>
         <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="CriCri.Text.Barra" parent="CriCri.Text.Title">
+        <item name="android:textSize">23sp</item>
+    </style>
+    <style name="CriCri.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/ficha_fundo</item>
+        <item name="chipStrokeColor">#101010</item>
+        <item name="chipStrokeWidth">2dp</item>
+        <item name="chipCornerRadius">8dp</item>
+        <item name="android:textColor">@color/ficha_letra</item>
+        <item name="checkedIconEnabled">false</item>
+    </style>
+    <!-- (23/12) uma linha de lista que abre outra coisa: o nome e a seta -->
+    <style name="CriCri.Linha" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/peca_linha</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/ic_inicio_ir</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="fontFamily">@font/barlow_bold</item>
+        <item name="android:textColor">@color/cricri_texto</item>
+        <item name="android:textSize">17sp</item>
     </style>
     <style name="CriCri.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">@color/cricri_barra</item>
@@ -121,6 +162,23 @@
         <item name="shapeAppearanceMediumComponent">@style/CriCri.Shape</item>
         <item name="buttonBarPositiveButtonStyle">@style/CriCri.Button.Text</item>
         <item name="buttonBarNegativeButtonStyle">@style/CriCri.Button.Text</item>
+        <item name="buttonBarNeutralButtonStyle">@style/CriCri.Button.Text</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="alertDialogStyle">@style/CriCri.Dialog.Surface</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/CriCri.Dialog.Titulo</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/CriCri.Dialog.Texto</item>
+    </style>
+    <style name="CriCri.Dialog.Surface" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/CriCri.Shape</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="backgroundTint">@color/cricri_barra</item>
+    </style>
+    <style name="CriCri.Dialog.Titulo" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/CriCri.Text.Title</item>
+        <item name="android:maxLines">4</item>
+    </style>
+    <style name="CriCri.Dialog.Texto" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textAppearance">@style/CriCri.Text.Body</item>
     </style>
     <style name="CriCri.Shape" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerSize">12dp</item>
@@ -129,15 +187,18 @@
         <item name="bottomSheetStyle">@style/CriCri.Sheet.Surface</item>
     </style>
     <style name="CriCri.Sheet.Surface" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">@color/cricri_barra</item>
+        <item name="android:background">@drawable/peca_folha</item>
+        <item name="backgroundTint">@null</item>
+        <item name="shapeAppearance">@null</item>
+        <item name="shapeAppearanceOverlay">@null</item>
         <item name="android:elevation">0dp</item>
-        <item name="shapeAppearance">@style/CriCri.Shape</item>
     </style>
     <!-- (21/12, login fácil) a folha do login é um pouco mais clara que as outras e tem o canto de 16 dp (protótipo 02) -->
     <style name="CriCri.Sheet.Login" parent="CriCri.Sheet">
         <item name="bottomSheetStyle">@style/CriCri.Sheet.Login.Surface</item>
     </style>
-    <style name="CriCri.Sheet.Login.Surface" parent="CriCri.Sheet.Surface">
+    <style name="CriCri.Sheet.Login.Surface" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:elevation">0dp</item>
         <!-- (22/12) o cinza escuro da tela inicial nova; o contorno preto vem do FolhaDoLogin -->
         <item name="backgroundTint">#292929</item>
         <item name="shapeAppearance">@style/CriCri.Shape.Login</item>

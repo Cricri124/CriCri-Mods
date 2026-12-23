@@ -66,7 +66,7 @@ public class LinkDaFilaActivity extends AppCompatActivity {
     private void entrarComOJogoAberto(String codigo) {
         android.content.Context app = getApplicationContext();
         LinkDaFila.consultar(this, codigo, info -> {
-            if (info.existe && info.comChave && !info.euDono && info.aberta && Boolean.TRUE.equals(info.twitchLigada) && !info.id.isEmpty()) {
+            if (info.existe && info.comChave && !info.euDono && info.aberta && !info.id.isEmpty()) {
                 if (info.euNaFila) {
                     Toast.makeText(app, R.string.link_fila_ja_esta, Toast.LENGTH_LONG).show();
                 } else {

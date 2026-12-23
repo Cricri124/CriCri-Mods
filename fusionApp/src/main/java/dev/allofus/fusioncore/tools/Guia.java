@@ -162,18 +162,18 @@ public final class Guia {
             // a quiet text button next to the filled "Próximo"
             pular = new MaterialButton(activity);
             pular.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.TRANSPARENT));
-            pular.setTextColor(CLARO);
+            pular.setBackground(null);
+            pular.setTextColor(0xFF93F4E2);
             pular.setTypeface(ResourcesCompat.getFont(activity, R.font.barlow_bold));
             pular.setElevation(0);
             pular.setStateListAnimator(null);
             pular.setText(R.string.guia_pular);
             pular.setOnClickListener(v -> terminar());
-            // light and neutral (dark text on near-white, about 15:1): white on the orange was 3:1 at this size, and the orange
-            // is JOGAR's
+            // o azul-petróleo dos botões do app: a cor viva é só do JOGAR
             proximo = new MaterialButton(activity);
-            // o verde-água do botão grande com a letra escura dele (9:1)
-            proximo.setTextColor(0xFF0B2F2A);
-            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF2CE8C9));
+            proximo.setTextColor(0xFFF4FFFD);
+            proximo.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.cricri_teal)));
+            proximo.setBackgroundResource(R.drawable.peca_botao_teal);
             proximo.setTypeface(ResourcesCompat.getFont(activity, R.font.barlow_black));
             proximo.setRippleColor(android.content.res.ColorStateList.valueOf(Color.argb(40, 0, 0, 0)));
             proximo.setOnClickListener(v -> {

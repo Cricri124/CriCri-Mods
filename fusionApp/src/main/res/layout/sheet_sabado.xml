@@ -34,8 +34,9 @@
             android:layout_marginTop="2dp"
             android:accessibilityHeading="true"
             android:textColor="?android:attr/textColorPrimary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/barlow_black"
+            android:textAllCaps="true"
+            android:textSize="24sp" />
         <TextView
             android:id="@+id/sabado_sub"
             android:layout_width="match_parent"

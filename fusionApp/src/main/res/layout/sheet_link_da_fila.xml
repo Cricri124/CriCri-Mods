@@ -39,8 +39,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:textColor="?android:attr/textColorPrimary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:fontFamily="@font/barlow_black"
+            android:textAllCaps="true"
+            android:textSize="24sp" />
         <TextView
             android:id="@+id/link_fila_sub"
             android:layout_width="match_parent"

@@ -22,15 +22,37 @@
             android:background="@drawable/bg_alca"
             android:backgroundTint="#6B7070"
             android:importantForAccessibility="no" />
-        <TextView
-            android:fontFamily="@font/barlow_black"
-            android:id="@+id/login_auto_titulo"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/login_auto_titulo"
-            android:textColor="@color/cricri_texto"
-            android:textSize="21sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:fontFamily="@font/barlow_black"
+                android:id="@+id/login_auto_titulo"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/login_auto_titulo"
+                android:textColor="@color/cricri_texto"
+                android:textSize="21sp" />
+            <!-- (23/12) o vídeo que ensina, na parte deste passo -->
+            <TextView
+                android:id="@+id/login_auto_video"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:drawableStart="@drawable/ic_inicio_tocar_pequeno"
+                android:drawablePadding="6dp"
+                android:fontFamily="@font/barlow_bold"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:paddingStart="8dp"
+                android:text="@string/tutorial_ver"
+                android:textColor="@color/cricri_link"
+                android:textSize="15sp" />
+        </LinearLayout>
         <TextView
             android:id="@+id/login_auto_dura"
             android:fontFamily="@font/barlow_semibold"

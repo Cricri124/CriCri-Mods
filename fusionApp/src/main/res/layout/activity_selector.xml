@@ -1,683 +1,513 @@
-<?xml version='1.0' encoding='utf-8'?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/selector_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:id="@+id/selector_root"
-    android:background="@color/cricri_fundo">
-    <!-- (22/12) A primeira tela nova (view_inicio) entra aqui, sozinha: a barra, as abas e o JOGAR de baixo são só das telas Mods e Conta. -->
-    <FrameLayout
-        android:id="@+id/painel_inicio"
+    android:background="#000000"
+    android:orientation="vertical">
+    <!-- (22/12) A primeira tela (view_inicio) entra aqui, sozinha. -->
+    <FrameLayout android:id="@+id/painel_inicio"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
-    <LinearLayout
-        android:id="@+id/cabecalho"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="8dp"
-        android:orientation="horizontal">
-        <ImageView
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="12dp"
-            android:src="@mipmap/app_icon"
-            android:importantForAccessibility="no" />
-        <TextView
-            android:id="@+id/selector_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/app_name"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-        <!-- (06/12) O sino da central de notificações, com a bolinha de quantos avisos novos. -->
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp">
-            <ImageButton
-                android:id="@+id/avisos_button"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/avisos_sino"
-                android:src="@drawable/ic_notificacao"
-                app:tint="?android:attr/textColorPrimary" />
-            <TextView
-                android:id="@+id/avisos_contagem"
-                android:layout_width="wrap_content"
-                android:layout_height="18dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="6dp"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_bolinha_aviso"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:minWidth="18dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:textColor="@color/cricri_sobre_accent"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </FrameLayout>
-        <ImageButton
-            android:id="@+id/about_button"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/about_title"
-            android:src="@drawable/ic_info" />
-    </LinearLayout>
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/navegacao"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        app:singleSelection="true"
-        app:selectionRequired="true"
-        app:checkedButton="@id/nav_inicio">
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/nav_inicio"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/nav_inicio"
-            style="@style/CriCri.Button.Navigation"
-            android:layout_weight="1"
-            android:textAllCaps="false" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/nav_mods"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/mods_title"
-            style="@style/CriCri.Button.Navigation"
-            android:layout_weight="1"
-            android:textAllCaps="false" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/nav_conta"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:text="@string/conta_title"
-            style="@style/CriCri.Button.Navigation"
-            android:layout_weight="1"
-            android:textAllCaps="false" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-    <ScrollView
-        android:id="@+id/scroll"
+    <!-- (23/12, ele: "deixa a aba conta e mods com o design novo") Mods e Conta: a mesma parede, a barra com voltar, o cartão e o JOGAR da
+         primeira tela. A navegação é a primeira tela; o grupo escondido só guarda qual está aberta. -->
+    <LinearLayout android:id="@+id/painel_paginas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true"
-        android:clipToPadding="false">
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:background="@drawable/peca_parede"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="24dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:id="@+id/secao_conta"
-                android:visibility="gone">
-                <!-- (21/12, login fácil; protótipo aprovado 14/12, folha 01) "Sua conta": os passos numerados. Os blocos de hoje moram dentro
-                     dos cartões; quem pinta o ✓, o laranja e o cadeado é SelectorActivity.pintarPassos. -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:accessibilityHeading="true"
-                        android:text="@string/passos_titulo"
-                        android:textColor="@color/cricri_texto"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/passos_selo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_selo_prontos"
-                        android:paddingStart="8dp"
-                        android:paddingTop="2dp"
-                        android:paddingEnd="8dp"
-                        android:paddingBottom="2dp"
-                        android:textColor="@color/cricri_passo_feito"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:importantForAccessibility="noHideDescendants"
-                    android:orientation="horizontal">
-                    <View
-                        android:id="@+id/passo1_barra"
-                        android:layout_width="0dp"
-                        android:layout_height="4dp"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_barra_passo" />
-                    <View
-                        android:id="@+id/passo2_barra"
-                        android:layout_width="0dp"
-                        android:layout_height="4dp"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_barra_passo" />
-                    <View
-                        android:id="@+id/passo3_barra"
-                        android:layout_width="0dp"
-                        android:layout_height="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_barra_passo" />
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/passo1_cartao"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_cartao_passo"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingTop="2dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="14dp">
-                    <include
-                        android:id="@+id/passo1_marca"
-                        layout="@layout/view_marca_passo"
-                        android:layout_width="27dp"
-                        android:layout_height="27dp"
-                        android:layout_marginTop="10dp" />
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:accessibilityHeading="true"
-                                android:gravity="center_vertical"
-                                android:minHeight="27dp"
-                                android:text="@string/passo1_titulo"
-                                android:textColor="@color/cricri_texto"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-                            <TextView
-                                android:id="@+id/conta_trocar"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:background="?attr/selectableItemBackground"
-                                android:gravity="center_vertical|end"
-                                android:minWidth="48dp"
-                                android:minHeight="48dp"
-                                android:text="@string/conta_trocar"
-                                android:textColor="@color/cricri_link"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:id="@+id/conta_lugar_conta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="-10dp"
-                            android:orientation="vertical">
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:id="@+id/bloco_conta">
-                                <TextView
-                                    android:id="@+id/conta_status"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:paddingTop="2dp"
-                                    android:textColor="?android:attr/textColorSecondary"
-                                    android:textSize="14sp" />
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/conta_entrar"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/conta_entrar_curto"
-                                    style="@style/CriCri.Button.Secondary"
-                                    android:textAllCaps="false" />
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/conta_auto"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/login_auto_botao"
-                                    style="@style/CriCri.Button.Secondary"
-                                    android:visibility="gone"
-                                    android:textAllCaps="false" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/passo2_cartao"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_cartao_passo"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="16dp">
-                    <include
-                        android:id="@+id/passo2_marca"
-                        layout="@layout/view_marca_passo"
-                        android:layout_width="27dp"
-                        android:layout_height="27dp"
-                        android:layout_marginTop="0dp" />
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:accessibilityHeading="true"
-                                android:gravity="center_vertical"
-                                android:minHeight="27dp"
-                                android:text="@string/passo2_titulo"
-                                android:textColor="@color/cricri_texto"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:id="@+id/bloco_chave_br"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-                            <TextView
-                                android:id="@+id/chave_br_status"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:textColor="?android:attr/textColorSecondary"
-                                android:textSize="13sp" />
-                            <LinearLayout
-                                android:id="@+id/chave_br_passos"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical">
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-                                    <TextView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:background="@drawable/bg_marca_passo"
-                                        android:backgroundTint="@color/cricri_tile"
-                                        android:gravity="center"
-                                        android:text="1"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="10dp"
-                                        android:textStyle="bold" />
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="8dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/chave_br_mini1"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="13sp" />
-                                </LinearLayout>
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-                                    <TextView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:background="@drawable/bg_marca_passo"
-                                        android:backgroundTint="@color/cricri_tile"
-                                        android:gravity="center"
-                                        android:text="2"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="10dp"
-                                        android:textStyle="bold" />
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="8dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/chave_br_mini2"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="13sp" />
-                                </LinearLayout>
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="8dp"
-                                    android:gravity="center_vertical"
-                                    android:orientation="horizontal">
-                                    <TextView
-                                        android:layout_width="18dp"
-                                        android:layout_height="18dp"
-                                        android:background="@drawable/bg_marca_passo"
-                                        android:backgroundTint="@color/cricri_tile"
-                                        android:gravity="center"
-                                        android:text="3"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="10dp"
-                                        android:textStyle="bold" />
-                                    <TextView
-                                        android:layout_width="0dp"
-                                        android:layout_height="wrap_content"
-                                        android:layout_marginStart="8dp"
-                                        android:layout_weight="1"
-                                        android:text="@string/chave_br_mini3"
-                                        android:textColor="@color/cricri_texto"
-                                        android:textSize="13sp" />
-                                </LinearLayout>
-                            </LinearLayout>
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/chave_br_botao"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/chave_br_abrir_de_novo"
-                                style="@style/CriCri.Button.Secondary"
-                                android:textAllCaps="false" />
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/chave_br_site"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/chave_br_site"
-                                style="@style/CriCri.Button.Secondary"
-                                android:textAllCaps="false" />
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/conta_nivel"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/nivel_titulo"
-                                style="@style/CriCri.Button.Secondary"
-                                android:textAllCaps="false" />
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/chave_br_mais"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/chave_br_mais"
-                                style="@style/CriCri.Button.Text"
-                                android:textAllCaps="false" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-                <LinearLayout
-                    android:id="@+id/passo3_cartao"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_cartao_passo"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="14dp">
-                    <include
-                        android:id="@+id/passo3_marca"
-                        layout="@layout/view_marca_passo"
-                        android:layout_width="27dp"
-                        android:layout_height="27dp"
-                        android:layout_marginTop="0dp" />
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-                            <TextView
-                                android:id="@+id/passo3_titulo"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:accessibilityHeading="true"
-                                android:gravity="center_vertical"
-                                android:minHeight="27dp"
-                                android:text="@string/passo3_titulo"
-                                android:textColor="@color/cricri_texto"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:id="@+id/conta_lugar_twitch"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:id="@+id/bloco_twitch">
-                                <TextView
-                                    android:id="@+id/twitch_br_status"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:paddingTop="2dp"
-                                    android:textColor="?android:attr/textColorSecondary"
-                                    android:textSize="14sp" />
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/twitch_br_ligar"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/twitch_br_ligar"
-                                    style="@style/CriCri.Button.Secondary"
-                                    android:textAllCaps="false" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp">
-                    <TextView
-                        android:id="@+id/chave_br_colar_link"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:text="@string/chave_br_outro_jeito"
-                        android:textColor="@color/cricri_link"
-                        android:textSize="13sp" />
-                    <TextView
-                        android:id="@+id/chave_br_ajuda_link"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:gravity="center_vertical|end"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:text="@string/chave_br_ajuda"
-                        android:textColor="@color/cricri_link"
-                        android:textSize="13sp" />
-                </LinearLayout>
-                <TextView
-                    android:id="@+id/live_guia_link"
+            android:id="@+id/cabecalho"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/peca_topo"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp"
+            android:paddingBottom="3dp">
+            <ImageButton android:id="@+id/pagina_voltar"
+                android:layout_width="50dp"
+                android:layout_height="52dp"
+                android:background="@drawable/peca_quadro"
+                android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/pagina_voltar"
+                android:src="@drawable/ic_inicio_voltar" />
+            <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/selector_title"
+                style="@style/CriCri.Inicio.Letra"
+                android:layout_width="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:importantForAccessibility="yes"
+                android:textSize="25sp" />
+            <FrameLayout android:layout_width="50dp"
+                android:layout_height="52dp">
+                <ImageButton android:id="@+id/avisos_button"
+                    android:layout_width="50dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/peca_quadro"
+                    android:foreground="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/avisos_sino"
+                    android:padding="13dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_inicio_sino" />
+                <TextView android:id="@+id/avisos_contagem"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:text="@string/live_guia_link"
-                    android:textColor="@color/cricri_link"
-                    android:textSize="14sp" />
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/ajustes_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/game_settings_title"
-                    style="@style/CriCri.Button.Text"
-                    android:textAllCaps="false" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="1dp"
+                    android:background="@drawable/numero_inicio"
+                    android:fontFamily="@font/barlow_black"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:includeFontPadding="false"
+                    android:minWidth="19dp"
+                    android:minHeight="19dp"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:textColor="#F5F7FF"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButtonToggleGroup android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/navegacao"
+            android:visibility="gone"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@id/nav_inicio">
+            <com.google.android.material.button.MaterialButton android:id="@+id/nav_inicio"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/nav_inicio"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/nav_mods"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/mods_title"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/nav_conta"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/conta_title"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <ScrollView android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:id="@+id/painel_mods"
-                android:visibility="gone">
-                <TextView
-                    android:layout_width="match_parent"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="20dp">
+                <LinearLayout android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/mods_title"
-                    style="@style/CriCri.Text.Section" />
-                <!-- (22/12) esta linha era do Início -->
-                <TextView
-                    android:id="@+id/inicio_dica"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/inicio_dica"
-                    style="@style/CriCri.Text.Support" />
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/mods_busca_caixa"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/mods_busca"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    app:endIconMode="clear_text">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/mods_busca"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:imeOptions="actionSearch" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mods_procurar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/procurar"
-                    style="@style/CriCri.Button.Secondary"
-                    android:textAllCaps="false" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/mods_dica"
-                    android:id="@+id/mods_resultado"
-                    style="@style/CriCri.Text.Support" />
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:id="@+id/mods_list" />
-                <!-- (06/12) canal de atualização: Estável / Beta (tools/TelaDoCanal) -->
-                <LinearLayout
-                    android:id="@+id/mods_canal_bloco"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:id="@+id/secao_conta"
                     android:orientation="vertical"
                     android:visibility="gone">
-                    <TextView
-                        android:layout_width="match_parent"
+                    <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/canal_titulo"
-                        style="@style/CriCri.Text.Section" />
-                    <TextView
-                        android:id="@+id/mods_canal_texto"
-                        android:layout_width="match_parent"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:fontFamily="@font/barlow_black"
+                            android:gravity="center_vertical"
+                            android:minHeight="30dp"
+                            android:text="@string/passos_titulo"
+                            android:textAllCaps="true"
+                            android:textColor="@color/cricri_texto"
+                            android:textSize="25sp" />
+                        <TextView android:id="@+id/passos_selo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_selo_prontos"
+                            android:fontFamily="@font/barlow_bold"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:textColor="@color/cricri_passo_feito"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/canal_estavel_texto"
+                        android:layout_marginTop="7dp"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:orientation="horizontal">
+                        <View android:id="@+id/passo1_barra"
+                            android:layout_width="0dp"
+                            android:layout_height="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_barra_passo"
+                            android:layout_marginEnd="7dp" />
+                        <View android:id="@+id/passo2_barra"
+                            android:layout_width="0dp"
+                            android:layout_height="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_barra_passo"
+                            android:layout_marginEnd="7dp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/passo1_cartao"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_cartao_passo"
+                        android:orientation="horizontal"
+                        android:paddingStart="13dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="15dp">
+                        <include android:id="@+id/passo1_marca"
+                            layout="@layout/view_marca_passo"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:layout_marginTop="9dp" />
+                        <LinearLayout android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="11dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <LinearLayout android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+                                <TextView android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:accessibilityHeading="true"
+                                    android:fontFamily="@font/barlow_black"
+                                    android:gravity="center_vertical"
+                                    android:minHeight="30dp"
+                                    android:text="@string/passo1_titulo"
+                                    android:textAllCaps="true"
+                                    android:textColor="@color/cricri_texto"
+                                    android:textSize="20sp" />
+                                <TextView android:id="@+id/conta_trocar"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="?attr/selectableItemBackground"
+                                    android:fontFamily="@font/barlow_bold"
+                                    android:gravity="center_vertical|end"
+                                    android:minWidth="48dp"
+                                    android:minHeight="48dp"
+                                    android:text="@string/conta_trocar"
+                                    android:textColor="@color/cricri_link"
+                                    android:textSize="16sp" />
+                            </LinearLayout>
+                            <LinearLayout android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/conta_lugar_conta"
+                                android:layout_marginTop="-8dp"
+                                android:orientation="vertical">
+                                <LinearLayout android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/bloco_conta"
+                                    android:orientation="vertical">
+                                    <TextView android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:id="@+id/conta_status"
+                                        android:fontFamily="@font/barlow"
+                                        android:textColor="@color/cricri_secundario"
+                                        android:textSize="16sp"
+                                        android:paddingTop="2dp" />
+                                    <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:id="@+id/conta_entrar"
+                                        android:text="@string/conta_entrar_curto"
+                                        style="@style/CriCri.Button.Secondary" />
+                                    <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:id="@+id/conta_auto"
+                                        android:text="@string/login_auto_botao"
+                                        style="@style/CriCri.Button.Secondary"
+                                        android:visibility="gone" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/passo2_cartao"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_cartao_passo"
+                        android:orientation="horizontal"
+                        android:paddingStart="13dp"
+                        android:paddingTop="13dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="15dp">
+                        <include android:id="@+id/passo2_marca"
+                            layout="@layout/view_marca_passo"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp" />
+                        <LinearLayout android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="11dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityHeading="true"
+                                android:fontFamily="@font/barlow_black"
+                                android:gravity="center_vertical"
+                                android:minHeight="30dp"
+                                android:text="@string/passo2_titulo"
+                                android:textAllCaps="true"
+                                android:textColor="@color/cricri_texto"
+                                android:textSize="20sp" />
+                            <LinearLayout android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:id="@+id/bloco_chave_br"
+                                android:orientation="vertical">
+                                <TextView android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/chave_br_status"
+                                    android:fontFamily="@font/barlow"
+                                    android:textColor="@color/cricri_secundario"
+                                    android:textSize="16sp" />
+                                <LinearLayout android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/chave_br_passos"
+                                    android:orientation="vertical">
+                                    <LinearLayout android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="9dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:layout_width="26dp"
+                                            android:layout_height="26dp"
+                                            android:background="@drawable/bg_marca_passo"
+                                            android:backgroundTint="#F7C71F"
+                                            android:fontFamily="@font/barlow_black"
+                                            android:gravity="center"
+                                            android:text="1"
+                                            android:textColor="#241C00"
+                                            android:textSize="14dp" />
+                                        <TextView android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="9dp"
+                                            android:layout_weight="1"
+                                            android:fontFamily="@font/barlow"
+                                            android:text="@string/chave_br_mini1"
+                                            android:textColor="@color/cricri_texto"
+                                            android:textSize="16sp" />
+                                    </LinearLayout>
+                                    <LinearLayout android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="9dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:layout_width="26dp"
+                                            android:layout_height="26dp"
+                                            android:background="@drawable/bg_marca_passo"
+                                            android:backgroundTint="#4F5252"
+                                            android:fontFamily="@font/barlow_black"
+                                            android:gravity="center"
+                                            android:text="2"
+                                            android:textColor="#F7C71F"
+                                            android:textSize="14dp" />
+                                        <TextView android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="9dp"
+                                            android:layout_weight="1"
+                                            android:fontFamily="@font/barlow"
+                                            android:text="@string/chave_br_mini2"
+                                            android:textColor="@color/cricri_texto"
+                                            android:textSize="16sp" />
+                                    </LinearLayout>
+                                    <LinearLayout android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="9dp"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+                                        <TextView android:layout_width="26dp"
+                                            android:layout_height="26dp"
+                                            android:background="@drawable/bg_marca_passo"
+                                            android:backgroundTint="#4F5252"
+                                            android:fontFamily="@font/barlow_black"
+                                            android:gravity="center"
+                                            android:text="3"
+                                            android:textColor="#F7C71F"
+                                            android:textSize="14dp" />
+                                        <TextView android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="9dp"
+                                            android:layout_weight="1"
+                                            android:fontFamily="@font/barlow"
+                                            android:text="@string/chave_br_mini3"
+                                            android:textColor="@color/cricri_texto"
+                                            android:textSize="16sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                                <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/chave_br_botao"
+                                    android:text="@string/chave_br_abrir_de_novo"
+                                    style="@style/CriCri.Button.Secondary" />
+                                <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/chave_br_site"
+                                    android:text="@string/chave_br_site"
+                                    style="@style/CriCri.Button.Secondary" />
+                                <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/conta_nivel"
+                                    android:text="@string/nivel_titulo"
+                                    style="@style/CriCri.Button.Secondary" />
+                                <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:id="@+id/chave_br_mais"
+                                    android:text="@string/chave_br_mais"
+                                    style="@style/CriCri.Button.Text" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                    <!-- (23/12) os quatro links soltos viraram uma lista só -->
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/peca_cartao"
+                        android:orientation="vertical"
+                        android:padding="3dp">
+                        <TextView android:id="@+id/live_guia_link"
+                            style="@style/CriCri.Linha"
+                            android:text="@string/live_guia_link" />
+                        <TextView android:id="@+id/chave_br_ajuda_link"
+                            style="@style/CriCri.Linha"
+                            android:text="@string/chave_br_ajuda" />
+                        <TextView android:id="@+id/chave_br_colar_link"
+                            style="@style/CriCri.Linha"
+                            android:text="@string/chave_br_outro_jeito" />
+                        <TextView android:id="@+id/ajustes_button"
+                            style="@style/CriCri.Linha"
+                            android:text="@string/game_settings_title" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/painel_mods"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/inicio_dica"
+                        android:layout_marginTop="14dp"
+                        android:fontFamily="@font/barlow_bold"
+                        android:text="@string/inicio_dica"
+                        android:textColor="@color/cricri_texto"
+                        android:textSize="17sp" />
+                    <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/mods_busca_caixa"
+                        android:hint="@string/mods_busca"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        app:endIconMode="clear_text">
+                        <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/mods_busca"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:imeOptions="actionSearch" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/mods_procurar"
+                        android:text="@string/procurar"
+                        style="@style/CriCri.Button.Secondary" />
+                    <TextView android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/mods_resultado"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/mods_dica"
                         style="@style/CriCri.Text.Support" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/mods_canal_botao"
-                        android:layout_width="match_parent"
+                    <LinearLayout android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/canal_ir_beta"
-                        style="@style/CriCri.Button.Secondary"
-                        android:textAllCaps="false" />
+                        android:id="@+id/mods_list"
+                        android:orientation="vertical" />
+                    <!-- (06/12) canal de atualização: Estável / Beta (tools/TelaDoCanal) -->
+                    <LinearLayout android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:id="@+id/mods_canal_bloco"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/canal_titulo"
+                            style="@style/CriCri.Text.Section" />
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/mods_canal_texto"
+                            android:text="@string/canal_estavel_texto"
+                            style="@style/CriCri.Text.Support" />
+                        <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:id="@+id/mods_canal_botao"
+                            android:text="@string/canal_ir_beta"
+                            style="@style/CriCri.Button.Secondary" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+        </ScrollView>
+        <LinearLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/barra_jogar"
+            android:background="@drawable/bg_barra_jogar"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="12dp">
+            <TextView android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/jogar_resumo"
+                android:fontFamily="@font/barlow"
+                android:gravity="center"
+                android:textColor="@color/cricri_secundario"
+                android:textSize="15sp" />
+            <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/play_button"
+                android:text="@string/play"
+                style="@style/CriCri.Button"
+                android:ellipsize="none"
+                android:maxLines="3"
+                android:minHeight="68dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:textAllCaps="false"
+                android:textSize="30sp" />
+            <com.google.android.material.button.MaterialButton android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:id="@+id/install_game_button"
+                android:text="@string/install_game"
+                style="@style/CriCri.Button"
+                android:ellipsize="none"
+                android:maxLines="3"
+                android:minHeight="68dp"
+                android:textAllCaps="false"
+                android:textSize="30sp"
+                android:visibility="gone" />
         </LinearLayout>
-    </ScrollView>
-    <LinearLayout
-        android:id="@+id/barra_jogar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_barra_jogar"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="10dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="16dp">
-        <TextView
-            android:id="@+id/jogar_resumo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textColor="?android:attr/textColorSecondary"
-            android:textSize="14sp" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/play_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:ellipsize="none"
-            android:maxLines="3"
-            android:minHeight="56dp"
-            android:text="@string/play"
-            android:textColor="@color/cricri_sobre_accent"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            app:backgroundTint="@color/cricri_accent"
-            app:cornerRadius="12dp"
-            android:textAllCaps="false" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/install_game_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:minHeight="56dp"
-            android:text="@string/install_game"
-            android:textColor="@color/cricri_sobre_accent"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            app:backgroundTint="@color/cricri_accent"
-            app:cornerRadius="12dp"
-            android:textAllCaps="false" />
     </LinearLayout>
 </LinearLayout>

@@ -40,8 +40,8 @@ public class NavegacaoReworkTest {
         assertEquals(View.VISIBLE,a.findViewById(R.id.painel_inicio).getVisibility());
         assertFalse(a.isFinishing());
     }
-    /** (22/12) A primeira tela nova só mostra o estado: a conta e a Twitch moram na Conta, os mods nos Mods, e nada é uma segunda cópia. */
-    @Test public void contaETwitchNaConta_modsNosMods() {
+    /** (22/12) A primeira tela nova só mostra o estado: a conta mora na Conta, os mods nos Mods, e nada é uma segunda cópia. */
+    @Test public void contaNaConta_modsNosMods() {
         Context c=ApplicationProvider.getApplicationContext();
         android.content.pm.PackageInfo jogo=new android.content.pm.PackageInfo();
         jogo.packageName="com.innersloth.spacemafia"; jogo.versionName="2026.11.3";
@@ -50,7 +50,7 @@ public class NavegacaoReworkTest {
         ((org.robolectric.shadows.ShadowPackageManager)org.robolectric.shadow.api.Shadow.extract(c.getPackageManager())).installPackage(jogo);
         SelectorActivity a=Robolectric.buildActivity(SelectorActivity.class).setup().get();
         View inicio=a.findViewById(R.id.painel_inicio), conta=a.findViewById(R.id.secao_conta);
-        for(int id:new int[]{R.id.conta_entrar,R.id.bloco_twitch,R.id.chave_br_status}){
+        for(int id:new int[]{R.id.conta_entrar,R.id.chave_br_status}){
             assertNull(inicio.findViewById(id));
             assertNotNull(conta.findViewById(id));
         }

@@ -275,9 +275,8 @@ public class LoginFacilTest {
         assertEquals("1 de 2 pronto", texto(tela, R.id.passos_selo));
         assertEquals("Feito", tela.findViewById(R.id.passo1_marca).getContentDescription().toString());
         assertEquals("Passo 2", tela.findViewById(R.id.passo2_marca).getContentDescription().toString());
-        assertEquals("Passo 3, ainda não dá", tela.findViewById(R.id.passo3_marca).getContentDescription().toString());
         assertEquals(View.GONE, tela.findViewById(R.id.conta_entrar).getVisibility());
-        assertEquals("Depois do passo 2.", texto(tela, R.id.twitch_br_status));
+        assertFalse("a live é no YouTube", tudoEscritoNaTela(tela).contains("twitch"));
         assertEquals("JOGAR\na conta CRICRI BR liga sozinha", texto(tela, R.id.play_button));
         assertTrue(texto(tela, R.id.jogar_resumo).startsWith("Jogador · "));
         tela.findViewById(R.id.chave_br_ajuda_link).performClick();
@@ -791,5 +790,17 @@ public class LoginFacilTest {
         } catch (Exception e) {
             throw new AssertionError("foto " + nome, e);
         }
+    }
+
+    private static String tudoEscritoNaTela(Activity tela) {
+        StringBuilder t = new StringBuilder();
+        java.util.ArrayDeque<View> fila = new java.util.ArrayDeque<>();
+        fila.add(tela.getWindow().getDecorView());
+        while (!fila.isEmpty()) {
+            View v = fila.poll();
+            if (v instanceof TextView) t.append(((TextView) v).getText()).append('\n');
+            if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) fila.add(((android.view.ViewGroup) v).getChildAt(i));
+        }
+        return t.toString().toLowerCase(java.util.Locale.ROOT);
     }
 }

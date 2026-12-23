@@ -1,5 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- (06/12) A bolinha de "novo" da central de notificações e do sino. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/cricri_accent" />
-</shape>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#DB262E" /><corners android:radius="10dp" /><stroke android:width="2dp" android:color="#FFFFFF" /></shape>
