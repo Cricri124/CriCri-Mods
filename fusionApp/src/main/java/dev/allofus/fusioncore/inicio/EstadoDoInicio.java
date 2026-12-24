@@ -9,13 +9,21 @@ import dev.allofus.fusioncore.R;
  * linha embaixo dele e o que está escrito em MODS e CONTA. Só a decisão, sem Android: entra o que o app sabe ({@link Dados}), sai o que
  * mostrar. Quem pinta é {@link TelaInicial}; quem faz é o SelectorActivity, com as mesmas funções de antes.
  *
- * A ordem de quem manda na janela: sem o jogo, sem internet, a fila da live, a conta, os mods, tudo pronto.
+ * A ordem de quem manda na janela: sem o jogo, sem internet, a suspensão, a fila da live, a conta, sem chat, os mods, tudo pronto.
  */
 public final class EstadoDoInicio {
     public enum Situacao {
         SEM_JOGO, SEM_INTERNET, FILA_ABERTA, FILA_PAUSADA, NA_FILA, PRIMEIRA_VEZ, LOGIN_RECUSADO, LOGIN_VENCIDO, SEM_CONTA, FALTA_CONTA_BR,
-        MOD_NAO_TESTADO, SEM_MODS, PRONTO
+        MOD_NAO_TESTADO, SEM_MODS, PRONTO,
+        /** (24/12, folha 2) o que vale na conta do CRICRI BR; LIBERADO: a equipe aceitou o pedido e a pessoa ainda não leu */
+        SUSPENSO, BANIDO, SEM_CHAT, LIBERADO
     }
+
+    /** (24/12) O castigo da conta, como o servidor contou (tools/SuporteBr). */
+    public enum Castigo { NENHUM, SUSPENSO, BANIDO, SEM_CHAT }
+
+    /** O pedido de revisão desse castigo. */
+    public enum Revisao { NENHUMA, ESPERANDO, RESPONDIDA }
 
     public enum Fila { NENHUMA, ABERTA, PAUSADA }
 
@@ -48,6 +56,15 @@ public final class EstadoDoInicio {
         public String dono = "";
         /** A resposta do servidor sobre a fila: 200, 401, 429... 0 = não respondeu; -1 = ainda não perguntou. */
         public int respostaDaFila = -1;
+        public Castigo castigo = Castigo.NENHUM;
+        /** Quanto falta para acabar, em milissegundos; -1 = sem data. */
+        public long faltaDoCastigo = -1;
+        public Revisao revisao = Revisao.NENHUMA;
+        public boolean liberado, eraSoOChat;
+        /** Respostas da equipe que a pessoa ainda não abriu. */
+        public int respostas;
+        /** O servidor ainda não disse o que vale na conta: um 401 da fila pode ser a suspensão, e não a conta que caiu. */
+        public boolean contaSemResposta;
     }
 
     public static final int AVISAR_MINUTOS = 10;
@@ -97,6 +114,9 @@ public final class EstadoDoInicio {
         if (!d.temJogo) return Situacao.SEM_JOGO;
         if (d.semInternet) return Situacao.SEM_INTERNET;
         if (d.contaBr) {
+            if (d.castigo == Castigo.SUSPENSO) return Situacao.SUSPENSO;
+            if (d.castigo == Castigo.BANIDO) return Situacao.BANIDO;
+            if (d.liberado) return Situacao.LIBERADO;
             if (d.fila != Fila.NENHUMA && d.naFila) return Situacao.NA_FILA;
             if (d.fila == Fila.ABERTA) return Situacao.FILA_ABERTA;
             if (d.fila == Fila.PAUSADA) return Situacao.FILA_PAUSADA;
@@ -107,6 +127,7 @@ public final class EstadoDoInicio {
             return d.escolheuSemConta ? Situacao.SEM_CONTA : Situacao.PRIMEIRA_VEZ;
         }
         if (!d.contaBr) return Situacao.FALTA_CONTA_BR;
+        if (d.castigo == Castigo.SEM_CHAT) return Situacao.SEM_CHAT;   // joga normal: a fila e o login vêm antes
         if (d.modsLigados == 0) return Situacao.SEM_MODS;
         return d.modsTestados ? Situacao.PRONTO : Situacao.MOD_NAO_TESTADO;
     }
@@ -120,7 +141,8 @@ public final class EstadoDoInicio {
                 return AvisoDaFila.NENHUM;
             case 401:
             case 403:
-                return AvisoDaFila.CONTA_CAIU;
+                // (24/12) suspensa ou banida, a fila responde 401 e a conta continua ligada: a janela já diz tudo
+                return d.contaSemResposta || d.castigo == Castigo.SUSPENSO || d.castigo == Castigo.BANIDO ? AvisoDaFila.NENHUM : AvisoDaFila.CONTA_CAIU;
             case 429:
                 return AvisoDaFila.ESPERE;
             default:
@@ -142,6 +164,14 @@ public final class EstadoDoInicio {
                 return R.string.inicio_na_fila;
             case PRONTO:
                 return R.string.inicio_pronto;
+            case SUSPENSO:
+                return R.string.castigo_suspenso;
+            case BANIDO:
+                return R.string.castigo_banido;
+            case SEM_CHAT:
+                return R.string.castigo_sem_chat;
+            case LIBERADO:
+                return d.eraSoOChat ? R.string.revisao_aceita_chat : R.string.castigo_liberado;
             case SEM_CONTA:
             case FALTA_CONTA_BR:
             case MOD_NAO_TESTADO:
@@ -159,6 +189,9 @@ public final class EstadoDoInicio {
                 return R.string.inicio_sem_a_fila;
             case NA_FILA:
                 return R.string.inicio_abre_e_espera;
+            case SUSPENSO:
+            case BANIDO:
+                return R.string.castigo_outros_servidores;
             case LOGIN_VENCIDO:
             case LOGIN_RECUSADO:
                 return R.string.inicio_abre_e_entra;
@@ -199,6 +232,13 @@ public final class EstadoDoInicio {
                 return r.getString(R.string.inicio_texto_mod_nao_testado);
             case SEM_MODS:
                 return r.getString(R.string.inicio_texto_sem_mods);
+            case SUSPENSO:
+            case BANIDO:
+            case SEM_CHAT:
+                return r.getString(d.revisao == Revisao.ESPERANDO ? R.string.castigo_revisao_esperando
+                        : d.revisao == Revisao.RESPONDIDA ? R.string.castigo_revisao_respondida : R.string.castigo_foi_engano);
+            case LIBERADO:
+                return r.getString(R.string.castigo_liberado_texto);
             default:
                 if (d.nome.isEmpty()) return r.getString(R.string.inicio_texto_pronto_sem_nome);
                 if (d.minutosDoLogin < AVISAR_MINUTOS) {
@@ -225,6 +265,15 @@ public final class EstadoDoInicio {
         if (!d.contaBr) return d.nome.isEmpty() ? r.getString(R.string.inicio_conta_conectada) : d.nome;
         return d.nome.isEmpty() ? r.getString(R.string.inicio_conta_ok) : d.nome;
     }
+
+    /** A janela é a do castigo (ou da boa notícia), no lugar do título com as luzes. */
+    public boolean janelaDoCastigo() {
+        return situacao == Situacao.SUSPENSO || situacao == Situacao.BANIDO || situacao == Situacao.SEM_CHAT || situacao == Situacao.LIBERADO;
+    }
+
+    public long faltaDoCastigo() { return d.faltaDoCastigo; }
+
+    public int respostas() { return d.contaBr ? d.respostas : 0; }
 
     public boolean aoVivo() { return d.aoVivo; }
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) O botão grande do pé, com ou sem ícone. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/suporte_pe_botao" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/peca_botao_agua"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="@drawable/toque_inicio"
+    android:gravity="center"
+    android:minHeight="66dp"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="3dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="10dp">
+
+    <ImageView android:id="@+id/suporte_pe_icone" android:layout_width="33dp" android:layout_height="33dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/suporte_pe_letra"
+        style="@style/CriCri.Suporte.Letra"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textColor="#0B2F2A"
+        android:textSize="25sp" />
+</LinearLayout>

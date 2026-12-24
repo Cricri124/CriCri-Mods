@@ -32,7 +32,10 @@ public final class DesenhoDoMenu {
         AGUA(0xFF2CE8C9, 0xFF93F4E2, 0xFF1A9C87),
         VERDE(0xFF2ECC5C, 0xFF8FE6AB, 0xFF219242),
         TEAL(0xFF4A7F79, 0xFF568C86, 0xFF3A6762),
-        CINZA(0xFF4F5252, 0, 0xFF3B3E3E);
+        CINZA(0xFF4F5252, 0, 0xFF3B3E3E),
+        /** (24/12, folhas do suporte) RESOLVEU! e FUNCIONOU; e VER O MOTIVO, na janela vermelha. */
+        ESCURO(0xFF14572C, 0xFF316B46, 0xFF0E4020),
+        AMARELO(0xFFF7C71F, 0xFFF8CE3A, 0xFFC79A0F);
 
         final int corpo, listra, faixa;
 

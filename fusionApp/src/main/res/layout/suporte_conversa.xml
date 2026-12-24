@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) A conversa com a equipe. Quem pinta: SuporteConversaActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <LinearLayout android:id="@+id/suporte_selo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="11dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="4dp">
+
+        <ImageView android:id="@+id/suporte_selo_icone" android:layout_width="15dp" android:layout_height="15dp"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_certo" />
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/suporte_selo_letra"
+            style="@style/CriCri.Suporte.Letra"
+            android:accessibilityLiveRegion="polite"
+            android:maxLines="2"
+            android:textColor="#D9FFE4"
+            android:textSize="13.5sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/suporte_baloes" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <LinearLayout android:id="@+id/suporte_funcionou_linha" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <LinearLayout android:id="@+id/suporte_funcionou" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_marginEnd="9dp"
+            android:layout_weight="1"
+            android:background="@drawable/peca_botao_escuro"
+            android:contentDescription="@string/suporte_funcionou"
+            android:foreground="@drawable/toque_inicio"
+            android:gravity="center"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="10dp">
+
+            <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                android:layout_marginEnd="7dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_inicio_certo" />
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu
+                style="@style/CriCri.Suporte.Letra"
+                android:importantForAccessibility="no"
+                android:text="@string/suporte_funcionou"
+                android:textColor="#FFFFFF"
+                android:textSize="17.5sp" />
+        </LinearLayout>
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/suporte_ainda_nao"
+            style="@style/CriCri.Suporte.Botao"
+            android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/peca_botao_cinza"
+            android:minHeight="56dp"
+            android:text="@string/suporte_ainda_nao"
+            android:textSize="17.5sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/suporte_conversa_fim"
+        style="@style/CriCri.Suporte.Rotulo"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:visibility="gone" />
+
+    <TextView android:id="@+id/suporte_problema"
+        style="@style/CriCri.Suporte.Problema"
+        android:visibility="gone" />
+</LinearLayout>

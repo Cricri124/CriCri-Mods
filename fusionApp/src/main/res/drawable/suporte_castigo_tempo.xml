@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte) O tempo que falta, dentro da janela vermelha. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#0B0D10" /><corners android:radius="11dp" /></shape></item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="rectangle"><solid android:color="#15080A" /><corners android:radius="8dp" /><stroke android:width="1.5dp" android:color="#3B424E" /></shape></item>
+</layer-list>

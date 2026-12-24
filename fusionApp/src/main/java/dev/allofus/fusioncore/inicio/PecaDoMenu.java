@@ -65,6 +65,18 @@ public abstract class PecaDoMenu extends Drawable {
         @Override Drawable criar(float dp) { return new DesenhoDoMenu.Botao(dp, DesenhoDoMenu.Cor.AGUA, false); }
     }
 
+    public static final class Cinza extends PecaDoMenu {
+        @Override Drawable criar(float dp) { return new DesenhoDoMenu.Botao(dp, DesenhoDoMenu.Cor.CINZA, false); }
+    }
+
+    public static final class Escuro extends PecaDoMenu {
+        @Override Drawable criar(float dp) { return new DesenhoDoMenu.Botao(dp, DesenhoDoMenu.Cor.ESCURO, false); }
+    }
+
+    public static final class Amarelo extends PecaDoMenu {
+        @Override Drawable criar(float dp) { return new DesenhoDoMenu.Botao(dp, DesenhoDoMenu.Cor.AMARELO, false); }
+    }
+
     public static final class Teal extends PecaDoMenu {
         @Override Drawable criar(float dp) { return new DesenhoDoMenu.Botao(dp, DesenhoDoMenu.Cor.TEAL, false); }
     }

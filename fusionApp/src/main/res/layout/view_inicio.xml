@@ -29,6 +29,8 @@
 
             <include layout="@layout/inicio_tutorial" />
 
+            <include layout="@layout/inicio_equipe" />
+
             <include layout="@layout/inicio_mais" />
 
             <include layout="@layout/inicio_aviso_fila" />

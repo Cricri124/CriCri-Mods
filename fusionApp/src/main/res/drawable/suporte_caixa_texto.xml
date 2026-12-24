@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte) Onde a pessoa escreve. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:state_focused="true"><layer-list>
+    <item><shape android:shape="rectangle"><solid android:color="#0B0D10" /><corners android:radius="10dp" /></shape></item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="rectangle"><solid android:color="#0F1217" /><corners android:radius="7dp" /><stroke android:width="2dp" android:color="#2CE8C9" /></shape></item>
+  </layer-list></item>
+  <item><layer-list>
+    <item><shape android:shape="rectangle"><solid android:color="#0B0D10" /><corners android:radius="10dp" /></shape></item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp"><shape android:shape="rectangle"><solid android:color="#0F1217" /><corners android:radius="7dp" /><stroke android:width="1.5dp" android:color="#6B7684" /></shape></item>
+  </layer-list></item>
+</selector>

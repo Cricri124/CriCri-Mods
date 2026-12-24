@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) PEDIR REVISÃO: as escolhas e o texto. Quem pinta: CastigoPedirActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout android:id="@+id/pedir_qual" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            style="@style/CriCri.Suporte.Titulo"
+            android:layout_width="match_parent"
+            android:layout_marginBottom="9dp"
+            android:text="@string/revisao_qual"
+            android:textSize="22sp" />
+
+        <LinearLayout android:id="@+id/pedir_qual_lista" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/pedir_titulo"
+        style="@style/CriCri.Suporte.Titulo"
+        android:layout_width="match_parent"
+        android:layout_marginTop="-2dp"
+        android:layout_marginBottom="9dp"
+        android:text="@string/suporte_o_que_aconteceu"
+        android:textSize="22sp" />
+
+    <LinearLayout android:id="@+id/pedir_escolhas" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu
+        style="@style/CriCri.Suporte.Titulo"
+        android:layout_width="match_parent"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="9dp"
+        android:text="@string/revisao_conte"
+        android:textSize="22sp" />
+
+    <EditText android:id="@+id/suporte_texto"
+        style="@style/CriCri.Suporte.Escrever"
+        android:hint="@string/suporte_escreva_aqui"
+        android:minHeight="138dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="13dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView android:layout_width="31dp" android:layout_height="31dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_sobre" />
+
+        <TextView
+            style="@style/CriCri.Inicio.Texto"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="@string/revisao_verdade"
+            android:textColor="#F5F7FF"
+            android:textSize="14.5sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/suporte_problema"
+        style="@style/CriCri.Suporte.Problema"
+        android:visibility="gone" />
+</LinearLayout>

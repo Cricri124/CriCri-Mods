@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) Uma escolha de várias: a bolinha e o nome. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/opcao" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="7dp"
+    android:background="@drawable/suporte_opcao"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="7dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="7dp">
+
+    <View android:layout_width="20dp" android:layout_height="20dp"
+        android:background="@drawable/suporte_marca"
+        android:duplicateParentState="true" />
+
+    <TextView android:id="@+id/opcao_texto"
+        style="@style/CriCri.Inicio.Texto"
+        android:layout_width="0dp"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/barlow_bold"
+        android:textColor="#F5F7FF"
+        android:textSize="16sp" />
+</LinearLayout>

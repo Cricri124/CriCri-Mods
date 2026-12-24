@@ -211,6 +211,19 @@
     <!-- (24/12) Os Termos do CRICRI BR, antes do JOGAR e em Conta. Só o próprio app abre. -->
     <activity android:name="dev.allofus.fusioncore.TermosActivity"
         android:theme="@style/Theme.CriCriMods" android:exported="false" />
+    <!-- (24/12) O suporte, o motivo da suspensão e o pedido de revisão. Só o próprio app abre. -->
+    <activity android:name="dev.allofus.fusioncore.SuporteActivity" android:launchMode="singleTop"
+        android:theme="@style/Theme.CriCriMods" android:exported="false" />
+    <activity android:name="dev.allofus.fusioncore.SuporteContarActivity"
+        android:theme="@style/Theme.CriCriMods" android:windowSoftInputMode="adjustResize|stateHidden" android:exported="false" />
+    <activity android:name="dev.allofus.fusioncore.SuporteConversaActivity"
+        android:theme="@style/Theme.CriCriMods" android:windowSoftInputMode="adjustResize|stateHidden" android:exported="false" />
+    <activity android:name="dev.allofus.fusioncore.CastigoActivity"
+        android:theme="@style/Theme.CriCriMods" android:exported="false" />
+    <activity android:name="dev.allofus.fusioncore.CastigoPedirActivity"
+        android:theme="@style/Theme.CriCriMods" android:windowSoftInputMode="adjustResize|stateHidden" android:exported="false" />
+    <activity android:name="dev.allofus.fusioncore.CastigoPedidoActivity"
+        android:theme="@style/Theme.CriCriMods" android:exported="false" />
     <!-- StubActivity for dynamic loading of unregistered activities -->
     <activity
         android:name="dev.allofus.fusioncore.SecondaryStubActivity"

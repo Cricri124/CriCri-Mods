@@ -25,6 +25,7 @@ import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 
 import dev.allofus.fusioncore.R;
+import dev.allofus.fusioncore.tools.SuporteBr;
 
 /**
  * A primeira tela nova (22/12, folha 1 aprovada pelo CriCri): põe o layout em pé ou deitado no lugar dele, veste os fundos desenhados por
@@ -146,6 +147,7 @@ public final class TelaInicial {
         if (capa != null) {
             ehBotao(achar(R.id.inicio_tutorial));
         }
+        achar(R.id.inicio_equipe).setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.CINZA));
         View jogar = achar(R.id.inicio_jogar);
         jogar.setBackground(new DesenhoDoMenu.Botao(tela, DesenhoDoMenu.Cor.AGUA));
         // o brilho que passa fica por cima, junto do desenho do toque (que continua igual)
@@ -166,6 +168,8 @@ public final class TelaInicial {
         opcao(R.id.inicio_op_tutorial, R.drawable.ic_inicio_tocar, R.string.inicio_op_tutorial);
         achar(R.id.inicio_op_tutorial).setVisibility(capa == null ? View.VISIBLE : View.GONE);
         ehBotao(achar(R.id.inicio_op_tutorial));
+        opcao(R.id.inicio_op_equipe, R.drawable.ic_suporte_balao, R.string.suporte_op_falar);
+        achar(R.id.inicio_op_equipe).setVisibility(deitado ? View.VISIBLE : View.GONE);
         opcao(R.id.inicio_op_assistir, R.drawable.ic_inicio_live, R.string.inicio_op_assistir);
         opcao(R.id.inicio_op_atalho, R.drawable.ic_inicio_atalho, R.string.inicio_op_atalho);
         opcao(R.id.inicio_op_live, R.drawable.ic_inicio_live, R.string.inicio_op_live);
@@ -176,7 +180,7 @@ public final class TelaInicial {
 
         for (int id : new int[] { R.id.inicio_avisos, R.id.inicio_ajuda, R.id.inicio_acao, R.id.inicio_mods, R.id.inicio_conta, R.id.inicio_mais,
                 R.id.inicio_jogar, R.id.inicio_op_assistir, R.id.inicio_op_atalho, R.id.inicio_op_live, R.id.inicio_op_nivel,
-                R.id.inicio_op_ajustes, R.id.inicio_op_sobre }) ehBotao(achar(id));
+                R.id.inicio_op_ajustes, R.id.inicio_op_sobre, R.id.inicio_equipe, R.id.inicio_op_equipe, R.id.inicio_castigo_botao }) ehBotao(achar(id));
         achar(R.id.inicio_mais).setOnClickListener(v -> mostrarMais(!maisAberto));
     }
 
@@ -231,8 +235,11 @@ public final class TelaInicial {
         escrever(R.id.inicio_titulo, r.getString(e.titulo));
         escrever(R.id.inicio_texto, e.texto(r));
 
+        castigo(e, r);
+        equipe(e.respostas(), r);
+
         // na live, no lugar das luzes entra o botão da fila (folha 1, "live")
-        mostrar(R.id.inicio_luzes, !e.seloDaLive);
+        mostrar(R.id.inicio_luzes, !e.seloDaLive && !e.janelaDoCastigo());
         luz(R.id.inicio_luz_jogo, R.id.inicio_luz_jogo_icone, R.id.inicio_luz_jogo_nome, R.string.inicio_luz_jogo, e.jogo);
         luz(R.id.inicio_luz_conta, R.id.inicio_luz_conta_icone, R.id.inicio_luz_conta_nome, R.string.inicio_luz_conta, e.conta);
         luz(R.id.inicio_luz_mods, R.id.inicio_luz_mods_icone, R.id.inicio_luz_mods_nome, R.string.inicio_luz_mods, e.mods);
@@ -265,6 +272,47 @@ public final class TelaInicial {
         if (texto != 0) aviso.setText(texto);
     }
 
+    /** (24/12, folha 2 aprovada) SUSPENSO DO CRICRI BR no lugar de TUDO PRONTO: o vidro fica vermelho e sem céu, e o JOGAR continua. */
+    private void castigo(EstadoDoInicio e, Resources r) {
+        boolean sim = e.janelaDoCastigo(), liberado = e.situacao == EstadoDoInicio.Situacao.LIBERADO, chat = e.situacao == EstadoDoInicio.Situacao.SEM_CHAT;
+        View caixa = achar(R.id.inicio_ceu_caixa);
+        if (sim) caixa.setBackgroundResource(liberado ? R.drawable.suporte_liberado_vidro : R.drawable.suporte_castigo_vidro);
+        else if (caixa.getBackground() != vidro) caixa.setBackground(vidro);
+        mostrar(R.id.inicio_castigo, sim);
+        mostrar(R.id.inicio_titulo, !sim);
+        mostrar(R.id.inicio_texto, !sim);
+        if (!sim) return;
+        this.<ImageView>achar(R.id.inicio_castigo_icone).setImageResource(liberado ? R.drawable.ic_inicio_certo : R.drawable.ic_suporte_martelo);
+        escrever(R.id.inicio_castigo_titulo, deitado ? r.getString(e.titulo).replace('\n', ' ') : r.getString(e.titulo));
+        mostrar(R.id.inicio_castigo_texto, liberado || chat);
+        if (liberado || chat) escrever(R.id.inicio_castigo_texto, liberado ? e.texto(r) : r.getString(R.string.castigo_sem_chat_texto));
+        mostrar(R.id.inicio_castigo_tempo, !liberado);
+        long falta = e.faltaDoCastigo();
+        mostrar(R.id.inicio_castigo_rotulo, falta >= 0);
+        escrever(R.id.inicio_castigo_rotulo, r.getString(chat ? R.string.castigo_chat_volta_em : R.string.castigo_volta_em));
+        escrever(R.id.inicio_castigo_falta, falta >= 0 ? SuporteBr.duracao(falta) : r.getString(R.string.castigo_sem_data));
+        View botao = achar(R.id.inicio_castigo_botao);
+        botao.setBackgroundResource(liberado ? R.drawable.peca_botao_teal : R.drawable.peca_botao_amarelo);
+        this.<TextView>achar(R.id.inicio_castigo_botao).setTextColor(liberado ? 0xFFD6FFF8 : 0xFF241C00);
+        String nome = r.getString(liberado ? R.string.castigo_ver_resposta : R.string.castigo_ver_motivo);
+        escrever(R.id.inicio_castigo_botao, nome);
+        botao.setContentDescription(nome);
+        mostrar(R.id.inicio_castigo_legenda, !liberado);
+        if (!liberado) escrever(R.id.inicio_castigo_legenda, e.texto(r));
+    }
+
+    /** FALAR COM A EQUIPE e quantas respostas esperam. Deitado, o botão mora em MAIS OPÇÕES e só sobe para cá quando há resposta. */
+    private void equipe(int respostas, Resources r) {
+        String quantas = respostas == 0 ? "" : r.getQuantityString(R.plurals.suporte_respostas, respostas, respostas);
+        // celular estreito ou letra grande: só o número, para FALAR COM A EQUIPE continuar legível (o leitor de tela diz tudo)
+        android.content.res.Configuration c = r.getConfiguration();
+        boolean cabe = (deitado ? c.screenWidthDp / 2f : c.screenWidthDp) - 20 >= 290 * c.fontScale;
+        mostrar(R.id.inicio_equipe, !deitado || respostas > 0);
+        mostrar(R.id.inicio_equipe_numero, respostas > 0);
+        escrever(R.id.inicio_equipe_numero, cabe ? quantas : String.valueOf(respostas));
+        achar(R.id.inicio_equipe).setContentDescription(r.getString(R.string.suporte_op_falar) + (respostas == 0 ? "" : ", " + quantas));
+    }
+
     private void grande(EstadoDoInicio e, @Nullable Drawable iconeDoJogo, Resources r) {
         boolean jogar = e.grande == EstadoDoInicio.Grande.JOGAR;
         ImageView icone = achar(R.id.inicio_jogar_icone);
@@ -288,8 +336,9 @@ public final class TelaInicial {
         legenda.setPadding(0, link ? 0 : dp(4), 0, link ? 0 : dp(12));
         legenda.setClickable(link);
         legenda.setFocusable(link);
-        // deitado, o desenho não tem a frase embaixo do JOGAR: só o link aparece, e a frase fica para o leitor de tela
-        legenda.setVisibility(deitado && !link ? View.GONE : View.VISIBLE);
+        // deitado, o desenho não tem a frase embaixo do JOGAR: só o link aparece (e "Os outros servidores continuam abertos", que a pessoa
+        // suspensa precisa ler), e a frase fica para o leitor de tela
+        legenda.setVisibility(deitado && !link && e.legenda != R.string.castigo_outros_servidores ? View.GONE : View.VISIBLE);
         legenda.setImportantForAccessibility(link ? View.IMPORTANT_FOR_ACCESSIBILITY_YES : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         achar(R.id.inicio_jogar).setContentDescription(link ? r.getString(nome) : r.getString(nome) + ". " + r.getString(e.legenda));
     }

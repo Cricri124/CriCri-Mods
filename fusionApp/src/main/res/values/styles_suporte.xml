@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12) As letras das telas do suporte: Barlow Black do jeito dela nos títulos, como nas folhas aprovadas; o resto é o da tela inicial. -->
+<resources>
+    <style name="CriCri.Suporte" parent="" />
+    <style name="CriCri.Suporte.Letra" parent="CriCri.Inicio.Pequena">
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="android:textColor">#F5F7FF</item>
+    </style>
+    <style name="CriCri.Suporte.Titulo" parent="CriCri.Suporte.Letra">
+        <item name="android:textSize">22.5sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:accessibilityHeading">true</item>
+    </style>
+    <!-- em duas linhas, uma colada na outra, como TUDO PRONTO -->
+    <style name="CriCri.Suporte.Titulo.Junto">
+        <item name="linhaDaFonte">false</item>
+    </style>
+    <!-- o botão inteiro é a letra: sem espaço, ela encolhe ou quebra entre palavras em vez de cortar -->
+    <style name="CriCri.Suporte.Botao" parent="CriCri.Suporte.Letra">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:foreground">@drawable/toque_inicio</item>
+    </style>
+    <style name="CriCri.Suporte.Rotulo" parent="CriCri.Inicio.Texto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="android:textColor">#F5F7FF</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="CriCri.Suporte.Numero" parent="CriCri.Suporte.Letra">
+        <item name="android:background">@drawable/suporte_numero</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">26dp</item>
+        <item name="android:minHeight">26dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="CriCri.Suporte.Equipe" parent="CriCri.Inicio.Texto">
+        <item name="android:fontFamily">@font/barlow_black</item>
+        <item name="android:text">@string/suporte_equipe</item>
+        <item name="android:textColor">#93F4E2</item>
+        <item name="android:textSize">13.5sp</item>
+    </style>
+    <style name="CriCri.Suporte.Problema" parent="CriCri.Inicio.Texto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:accessibilityLiveRegion">polite</item>
+        <item name="android:fontFamily">@font/barlow_bold</item>
+        <item name="android:textColor">#FFD6A0</item>
+        <item name="android:textSize">15.5sp</item>
+    </style>
+    <style name="CriCri.Suporte.Link" parent="CriCri.Inicio.Texto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/cricri_link</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="CriCri.Suporte.Escrever" parent="CriCri.Inicio.Texto">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:background">@drawable/suporte_caixa_texto</item>
+        <item name="android:gravity">top|start</item>
+        <item name="android:inputType">textMultiLine|textCapSentences|textAutoCorrect</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen</item>
+        <item name="android:maxLength">1500</item>
+        <item name="android:paddingStart">15.5dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingEnd">15.5dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:lineSpacingMultiplier">1.06</item>
+        <item name="android:textColor">#F5F7FF</item>
+        <item name="android:textColorHint">#97A3B0</item>
+        <item name="android:textSize">15.6sp</item>
+    </style>
+</resources>

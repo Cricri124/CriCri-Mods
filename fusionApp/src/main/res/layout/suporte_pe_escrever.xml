@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) O pé da conversa: escrever e mandar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="bottom"
+    android:orientation="horizontal">
+
+    <EditText android:id="@+id/suporte_mensagem"
+        style="@style/CriCri.Suporte.Escrever"
+        android:layout_width="0dp"
+        android:layout_marginEnd="9dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical|start"
+        android:hint="@string/suporte_escreva_aqui"
+        android:maxLines="5"
+        android:minHeight="50dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp" />
+
+    <FrameLayout android:id="@+id/suporte_mandar" android:layout_width="70dp" android:layout_height="52dp"
+        android:background="@drawable/peca_botao_agua"
+        android:clickable="true"
+        android:contentDescription="@string/suporte_mandar"
+        android:focusable="true"
+        android:foreground="@drawable/toque_inicio"
+        android:paddingBottom="8dp">
+
+        <ImageView android:layout_width="26dp" android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_suporte_enviar" />
+    </FrameLayout>
+</LinearLayout>

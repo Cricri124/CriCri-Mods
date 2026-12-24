@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas) Quanto falta. Desenho nosso; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="44dp" android:height="44dp" android:viewportWidth="44" android:viewportHeight="44">
+    <path android:pathData="M10 5h24M10 39h24" android:strokeColor="#101010" android:strokeWidth="6.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M13 7h18c0 9-7 10-7 15s7 6 7 15H13c0-9 7-10 7-15s-7-6-7-15z" android:fillColor="#D5DBE4" android:strokeColor="#101010" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M16.500 34h11c-1-4-5.500-6-5.500-6s-4.500 2-5.500 6z" android:fillColor="#F7C71F" />
+</vector>

@@ -116,6 +116,7 @@ public final class ChaveBr {
         SabadoDoApp.esquecer(context);
         LinkDoReplay.esquecer(context);
         TesterFundador.esquecer(context);
+        SuporteBr.esquecer(context);   // (24/12) a suspensão, os rascunhos e o que já foi lido são desta conta
     }
 
     public static void apagar(Context context) {

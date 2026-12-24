@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas 1 e 2 aprovadas pelo CriCri) Todos os textos do suporte, da suspensão e do pedido de revisão. Para criança ler sozinha:
+     frase curta, palavra do dia a dia, sempre dizendo o que apertar. O espaço de CRICRI&#160;BR não quebra a linha no meio do nome. -->
+<resources>
+    <!-- a primeira tela -->
+    <string name="suporte_falar">FALAR COM A EQUIPE</string>
+    <string name="suporte_op_falar">Falar com a equipe</string>
+    <plurals name="suporte_respostas">
+        <item quantity="one">%1$d resposta</item>
+        <item quantity="many">%1$d respostas</item>
+        <item quantity="other">%1$d respostas</item>
+    </plurals>
+
+    <!-- a janela no lugar de TUDO PRONTO -->
+    <!-- em pé, a linha quebra onde o desenho quebra; deitado vai numa linha só -->
+    <string name="castigo_suspenso">SUSPENSO DO\nCRICRI&#160;BR</string>
+    <string name="castigo_banido">BANIDO DO\nCRICRI&#160;BR</string>
+    <string name="castigo_sem_chat">SEM CHAT NO\nCRICRI&#160;BR</string>
+    <string name="castigo_liberado">VOCÊ JÁ PODE JOGAR</string>
+    <string name="castigo_sem_chat_texto">Você joga normal, mas não pode escrever no chat.</string>
+    <string name="castigo_volta_em">Você volta em</string>
+    <string name="castigo_chat_volta_em">O chat volta em</string>
+    <string name="castigo_sem_data">Sem data para voltar</string>
+    <string name="castigo_ver_motivo">VER O MOTIVO</string>
+    <string name="castigo_ver_resposta">VER A RESPOSTA</string>
+    <string name="castigo_foi_engano">Foi um engano? Dá para pedir revisão.</string>
+    <string name="castigo_revisao_esperando">A equipe está olhando o seu pedido.</string>
+    <string name="castigo_revisao_respondida">A equipe respondeu o seu pedido.</string>
+    <string name="castigo_liberado_texto">A equipe aceitou o seu pedido.</string>
+    <string name="castigo_outros_servidores">Os outros servidores continuam abertos</string>
+    <string name="castigo_fila">Você está suspenso do CRICRI BR agora. Toque em VER O MOTIVO.</string>
+    <string name="castigo_nivel">Enquanto você está suspenso, o nível não aparece aqui. Ele continua guardado.</string>
+    <string name="castigo_sabado">Você está suspenso do CRICRI BR agora. O que você ganhou continua guardado.</string>
+
+    <!-- SUPORTE -->
+    <string name="suporte_titulo">SUPORTE</string>
+    <string name="suporte_o_que_aconteceu">O QUE ACONTECEU?</string>
+    <string name="suporte_respondeu">A equipe respondeu você</string>
+    <string name="suporte_escondido">Assunto escondido: a sua gravação está ligada</string>
+    <string name="suporte_sem_senha">A equipe nunca pede a sua senha.</string>
+    <string name="suporte_meus_pedidos">MEUS PEDIDOS</string>
+    <string name="suporte_esperando">Esperando a equipe</string>
+    <string name="suporte_ja_lida">A equipe respondeu</string>
+    <string name="suporte_fechado">Terminou</string>
+    <string name="suporte_op_entrar">Não consigo entrar</string>
+    <string name="suporte_op_erro">O jogo ou o app deu erro</string>
+    <string name="suporte_op_denuncia">Denunciar um jogador</string>
+    <string name="suporte_op_castigo">Fui suspenso ou banido</string>
+    <string name="suporte_op_ideia">Tenho uma ideia</string>
+    <string name="suporte_op_outra">Outra coisa</string>
+
+    <!-- contar o problema -->
+    <string name="suporte_tente_isto">Tente isto primeiro:</string>
+    <string name="suporte_dica_entrar">Escolha o servidor CRICRI BR no jogo.</string>
+    <string name="suporte_dica_erro">Feche o jogo, abra este app de novo e toque em JOGAR.</string>
+    <string name="suporte_dica_livre">A sua conta não está suspensa. Confira se você entrou com a conta certa do Google.</string>
+    <string name="suporte_ver_video">VER NO VÍDEO</string>
+    <string name="suporte_resolveu">RESOLVEU!</string>
+    <string name="suporte_que_bom">Que bom! Boa partida.</string>
+    <string name="suporte_nao_resolveu">Não resolveu? Conte para a equipe:</string>
+    <string name="suporte_conte">Conte para a equipe:</string>
+    <string name="suporte_conte_denuncia">Quem foi e o que a pessoa fez?</string>
+    <string name="suporte_conte_ideia">Conte a sua ideia:</string>
+    <string name="suporte_hint_denuncia">Escreva o nome do jogador e o que ele fez. A equipe olha a partida.</string>
+    <string name="suporte_sobre_o_que">É sobre o quê?</string>
+    <string name="suporte_escreva_aqui">Escreva aqui</string>
+    <string name="suporte_junto">Mandar junto o erro do app</string>
+    <string name="suporte_junto_sub">Versão, celular e mods ligados.</string>
+    <string name="suporte_junto_vai">Vai isto: %1$s</string>
+    <string name="suporte_junto_nao_vai">Desligado: nada disso vai.</string>
+    <string name="suporte_enviar">ENVIAR</string>
+    <string name="suporte_enviando">ENVIANDO…</string>
+    <string name="suporte_falta_assunto">Escolha sobre o que é a sua ideia.</string>
+    <string name="suporte_pouco_texto">Conte um pouco mais (pelo menos 10 letras).</string>
+    <string name="suporte_muitos_abertos">Você já tem muitos pedidos abertos. Espere a equipe responder para mandar outro.</string>
+
+    <!-- a conversa -->
+    <string name="suporte_equipe">EQUIPE CRICRI BR</string>
+    <string name="suporte_selo_respondeu">A EQUIPE RESPONDEU</string>
+    <string name="suporte_selo_esperando">ESPERANDO A EQUIPE</string>
+    <string name="suporte_selo_fechado">PEDIDO TERMINADO</string>
+    <string name="suporte_o_app_avisa">O app avisa quando a equipe responder.</string>
+    <string name="suporte_terminou">Este pedido terminou. Precisa de mais alguma coisa? Volte e escolha o que aconteceu.</string>
+    <string name="suporte_funcionou">FUNCIONOU</string>
+    <string name="suporte_ainda_nao">AINDA NÃO</string>
+    <string name="suporte_ainda_hint">O que ainda acontece?</string>
+    <string name="suporte_mandar">Mandar a mensagem</string>
+    <string name="suporte_mandando">Mandando…</string>
+    <string name="suporte_foi_junto">Foi junto: %1$s</string>
+    <string name="suporte_voce">Você</string>
+    <string name="suporte_nao_existe">Este pedido não existe mais.</string>
+
+    <!-- sem conta, sem internet, sem resposta -->
+    <string name="suporte_procurando">PROCURANDO…</string>
+    <string name="suporte_procurando_texto">Falando com o CRICRI BR.</string>
+    <string name="suporte_entre_titulo">ENTRE NA SUA CONTA</string>
+    <string name="suporte_entre_texto">Para falar com a equipe aqui, ligue a sua conta do CRICRI BR. Não tem senha.</string>
+    <string name="suporte_entre_botao">ENTRAR NA CONTA</string>
+    <string name="suporte_no_site">ABRIR O SUPORTE NO SITE</string>
+    <string name="suporte_sem_internet_titulo">SEM INTERNET</string>
+    <string name="suporte_sem_internet">Ligue o Wi-Fi ou os dados do celular e tente de novo.</string>
+    <string name="suporte_sem_internet_inteira">Sem internet. Ligue o Wi-Fi ou os dados do celular e tente de novo.</string>
+    <string name="suporte_sem_resposta_titulo">SEM RESPOSTA</string>
+    <string name="suporte_sem_resposta">O CRICRI BR não respondeu agora. Tente de novo daqui a pouco.</string>
+    <string name="suporte_espere_titulo">ESPERE UM POUCO</string>
+    <string name="suporte_espere">Foram muitos toques seguidos. Espere 1 minuto e tente de novo.</string>
+    <string name="suporte_nao_foi_internet">Sem internet: ainda não chegou na equipe. O seu texto está guardado.</string>
+    <string name="suporte_nao_foi_resposta">O CRICRI BR não respondeu. O seu texto está guardado.</string>
+    <string name="suporte_nao_foi_espere">Foram muitas mensagens seguidas. O seu texto está guardado. Espere 1 minuto.</string>
+    <string name="suporte_nao_foi_conta">A sua conta do CRICRI BR desligou. O seu texto está guardado. Entre na conta de novo.</string>
+    <string name="suporte_mande_de_novo">%1$s Toque em mandar de novo.</string>
+
+    <!-- o motivo -->
+    <string name="motivo_titulo_suspenso">POR QUE FUI SUSPENSO</string>
+    <string name="motivo_titulo_banido">POR QUE FUI BANIDO</string>
+    <string name="motivo_titulo_sem_chat">POR QUE ESTOU SEM CHAT</string>
+    <string name="motivo_motivo">Motivo</string>
+    <string name="motivo_quando">Quando</string>
+    <string name="motivo_volta">Volta em</string>
+    <string name="motivo_decidido">Decidido por</string>
+    <string name="motivo_sem_data">Sem data</string>
+    <string name="motivo_sistema">Sistema automático</string>
+    <string name="motivo_equipe">Equipe do CRICRI BR</string>
+    <string name="motivo_sem_motivo">A equipe conta no pedido de revisão</string>
+    <string name="castigo_registrado">O que ficou registrado:</string>
+    <string name="castigo_frase">“%1$s”</string>
+    <string name="castigo_guardados">As suas skins, o nível e os replays continuam guardados.</string>
+    <string name="castigo_uma_pessoa">Acha que foi engano? Uma <b>pessoa</b> da equipe olha tudo de novo.</string>
+    <string name="castigo_pedir">PEDIR REVISÃO</string>
+    <string name="castigo_ver_pedido">VER O MEU PEDIDO</string>
+    <string name="castigo_acabou_titulo">VOCÊ JÁ PODE JOGAR</string>
+    <string name="castigo_acabou">A sua conta está livre no CRICRI BR.</string>
+    <string name="castigo_voltar">VOLTAR AO INÍCIO</string>
+
+    <!-- pedir revisão -->
+    <string name="revisao_titulo">PEDIR REVISÃO</string>
+    <string name="revisao_qual">O QUE VOCÊ QUER REVER?</string>
+    <string name="revisao_nao_fui_eu">Não fui eu</string>
+    <string name="revisao_entenderam_errado">Entenderam errado</string>
+    <string name="revisao_desculpa">Errei e quero pedir desculpa</string>
+    <string name="revisao_outra">Outra coisa</string>
+    <string name="revisao_conte">CONTE DO SEU JEITO</string>
+    <string name="revisao_verdade">Fale a verdade. A equipe vê o chat e o replay.</string>
+    <string name="revisao_enviar">ENVIAR PEDIDO</string>
+    <string name="revisao_assunto">Pedir revisão</string>
+    <string name="revisao_falta_qual">Escolha o que você quer rever.</string>
+    <string name="revisao_falta_escolha">Escolha o que aconteceu.</string>
+
+    <!-- meu pedido e a resposta -->
+    <string name="revisao_meu_pedido">MEU PEDIDO</string>
+    <string name="revisao_passo_enviado">Pedido enviado</string>
+    <string name="revisao_passo_olhando">A equipe está olhando</string>
+    <string name="revisao_passo_avisa">O app avisa quando sair a resposta.</string>
+    <string name="revisao_passo_escreveu">Ela escreveu para você. Leia aqui embaixo.</string>
+    <string name="revisao_passo_olhou">A equipe olhou</string>
+    <string name="revisao_passo_resposta">Resposta</string>
+    <string name="revisao_passo_terminou">O pedido terminou. Leia a resposta aqui embaixo.</string>
+    <string name="revisao_voce_escreveu">O que você escreveu:</string>
+    <string name="revisao_conversa">A conversa:</string>
+    <string name="revisao_enquanto_isso">Enquanto isso, você volta em</string>
+    <string name="revisao_enquanto_isso_chat">Enquanto isso, o chat volta em</string>
+    <string name="revisao_enquanto_isso_sem_data">Enquanto isso, continua</string>
+    <string name="revisao_ver_motivo">Ver o motivo</string>
+    <string name="revisao_escrever_mais">ESCREVER MAIS</string>
+    <string name="revisao_a_resposta">A RESPOSTA</string>
+    <string name="revisao_aceita">VOCÊ JÁ PODE JOGAR</string>
+    <string name="revisao_aceita_chat">O SEU CHAT VOLTOU</string>
+    <string name="revisao_saiu_suspensao">A suspensão saiu da sua conta.</string>
+    <string name="revisao_saiu_banimento">O banimento saiu da sua conta.</string>
+    <string name="revisao_saiu_silencio">Você já pode escrever no chat.</string>
+    <string name="revisao_negada">CONTINUA VALENDO</string>
+    <string name="revisao_negada_volta">Você volta em %1$s.</string>
+    <string name="revisao_negada_chat">O chat volta em %1$s.</string>
+    <string name="revisao_negada_sem_data">Sem data para voltar.</string>
+    <string name="revisao_negada_acabou">O tempo já acabou: você já pode jogar.</string>
+    <string name="revisao_algo_novo">Tem algo novo? Escreva no mesmo pedido.</string>
+    <string name="revisao_regras">VER AS REGRAS</string>
+
+    <!-- a barra do celular: nunca o assunto -->
+    <string name="suporte_aviso_titulo">A equipe respondeu você</string>
+    <string name="suporte_aviso_texto">Toque para ler no app.</string>
+</resources>

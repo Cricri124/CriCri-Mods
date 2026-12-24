@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas) Tenho uma ideia. Desenho nosso; nenhuma peça do jogo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="44dp" android:height="44dp" android:viewportWidth="44" android:viewportHeight="44">
+    <path android:pathData="M22 4a13 13 0 0 1 7 24v5H15v-5a13 13 0 0 1 7-24z" android:fillColor="#FFD23E" android:strokeColor="#101010" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M16 38h12" android:strokeColor="#B4B9C2" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

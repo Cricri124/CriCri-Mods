@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) SUSPENSO DO CRICRI BR, no lugar de TUDO PRONTO: quanto falta e o botão do motivo. Também BANIDO, SEM CHAT e a boa notícia. Quem pinta: TelaInicial. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/inicio_castigo" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView android:id="@+id/inicio_castigo_icone" android:layout_width="@dimen/castigo_icone" android:layout_height="@dimen/castigo_icone"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_suporte_martelo" />
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/inicio_castigo_titulo"
+            style="@style/CriCri.Suporte.Titulo.Junto"
+            android:layout_width="0dp"
+            android:layout_marginStart="11dp"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:importantForAccessibility="yes"
+            android:maxLines="2"
+            android:textSize="@dimen/castigo_titulo" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/inicio_castigo_texto"
+        style="@style/CriCri.Inicio.Texto"
+        android:layout_width="match_parent"
+        android:layout_marginTop="10dp"
+        android:textColor="#F5F7FF"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/inicio_castigo_tempo" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/castigo_vao"
+        android:background="@drawable/suporte_castigo_tempo"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="13dp"
+        android:paddingTop="@dimen/castigo_tempo_folga"
+        android:paddingEnd="13dp"
+        android:paddingBottom="@dimen/castigo_tempo_folga">
+
+        <ImageView android:layout_width="35dp" android:layout_height="35dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_suporte_ampulheta" />
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView android:id="@+id/inicio_castigo_rotulo"
+                style="@style/CriCri.Inicio.Texto"
+                android:textSize="14sp" />
+
+            <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/inicio_castigo_falta"
+                style="@style/CriCri.Suporte.Titulo"
+                android:layout_width="match_parent"
+                android:accessibilityHeading="false"
+                android:textSize="@dimen/castigo_falta" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu android:id="@+id/inicio_castigo_botao"
+        style="@style/CriCri.Suporte.Botao"
+        android:layout_marginTop="@dimen/castigo_vao"
+        android:background="@drawable/peca_botao_amarelo"
+        android:minHeight="@dimen/castigo_botao"
+        android:text="@string/castigo_ver_motivo"
+        android:textColor="#241C00"
+        android:textSize="20sp" />
+
+    <TextView android:id="@+id/inicio_castigo_legenda"
+        style="@style/CriCri.Inicio.Texto"
+        android:layout_width="match_parent"
+        android:layout_marginTop="9dp"
+        android:gravity="center"
+        android:textSize="14.5sp" />
+</LinearLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) Uma frase da própria pessoa que ficou registrada. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/CriCri.Inicio.Texto"
+    android:layout_width="match_parent"
+    android:layout_marginTop="6dp"
+    android:background="@drawable/suporte_caixa_texto"
+    android:paddingStart="14.5dp"
+    android:paddingTop="13dp"
+    android:paddingEnd="14.5dp"
+    android:paddingBottom="13dp"
+    android:textColor="#F5F7FF"
+    android:textSize="15.5sp" />

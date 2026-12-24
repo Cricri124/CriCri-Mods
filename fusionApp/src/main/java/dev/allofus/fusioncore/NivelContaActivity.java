@@ -71,9 +71,10 @@ public class NivelContaActivity extends AppCompatActivity {
     private void mostrarConta(Resultado r) {
         findViewById(R.id.nivel_carregando).setVisibility(r == null ? View.VISIBLE : View.GONE);
         findViewById(R.id.nivel_tentar).setVisibility(r == null || r.estado == Estado.SEM_CONTA ? View.GONE : View.VISIBLE);
-        findViewById(R.id.nivel_abrir_conta).setVisibility(r != null && (r.estado == Estado.SEM_CONTA || r.estado == Estado.RECUSADO) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.nivel_abrir_conta).setVisibility(r != null && (r.estado == Estado.SEM_CONTA || r.estado == Estado.RECUSADO) && !suspensa(r)
+                ? View.VISIBLE : View.GONE);
         findViewById(R.id.nivel_dados).setVisibility(View.GONE);
-        set(R.id.nivel_status, r == null ? getString(R.string.nivel_carregando) : getString(mensagem(r.estado)));
+        set(R.id.nivel_status, r == null ? getString(R.string.nivel_carregando) : getString(suspensa(r) ? R.string.castigo_nivel : mensagem(r.estado)));
         if (r == null || r.json == null) return;
         try {
             DadosNivel d = new DadosNivel(r.json);
@@ -172,6 +173,9 @@ public class NivelContaActivity extends AppCompatActivity {
             if(chance!=null && chance<=1)linha(linhas,R.string.nivel_fila_chance,numeros.format(chance*100)+"%");
         } catch (Exception e) { set(R.id.nivel_fila_status,getString(R.string.nivel_erro)); }
     }
+
+    /** (24/12) Suspensa, a conta recebe a mesma recusa e continua ligada: a tela não manda ligar de novo. */
+    private boolean suspensa(Resultado r) { return r.estado == Estado.RECUSADO && dev.allofus.fusioncore.tools.SuporteBr.suspensa(this); }
 
     private static int mensagem(Estado estado) {
         switch(estado) {

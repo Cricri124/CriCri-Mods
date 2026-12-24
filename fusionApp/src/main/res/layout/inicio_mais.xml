@@ -53,6 +53,10 @@
             layout="@layout/item_inicio_opcao" />
 
         <include
+            android:id="@+id/inicio_op_equipe"
+            layout="@layout/item_inicio_opcao" />
+
+        <include
             android:id="@+id/inicio_op_assistir"
             layout="@layout/item_inicio_opcao" />
 

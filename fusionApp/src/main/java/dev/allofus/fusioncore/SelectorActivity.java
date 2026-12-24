@@ -60,6 +60,7 @@ import dev.allofus.fusioncore.tools.Guia;
 import dev.allofus.fusioncore.tools.ModsManager;
 import dev.allofus.fusioncore.tools.ModsRemotos;
 import dev.allofus.fusioncore.tools.Otimizacoes;
+import dev.allofus.fusioncore.tools.SuporteBr;
 import dev.allofus.fusioncore.tools.Utilities;
 import dev.allofus.fusioncore.tools.VoltaSozinha;
 
@@ -412,6 +413,7 @@ public class SelectorActivity extends AppCompatActivity {
             if (semInternet()) Toast.makeText(this, R.string.inicio_ainda_sem_internet, Toast.LENGTH_SHORT).show();
             vendoSeAbriu = inicio.estado().acao == EstadoDoInicio.Acao.VER_A_FILA;
             refresh();
+            perguntarSituacao();
         });
         inicio.achar(R.id.inicio_mods).setOnClickListener(v -> abrirAba(R.id.nav_mods));
         inicio.achar(R.id.inicio_conta).setOnClickListener(v -> abrirAba(R.id.nav_conta));
@@ -423,6 +425,9 @@ public class SelectorActivity extends AppCompatActivity {
             FilaBr.Live live = liveComLink();
             if (live != null) abrirNoNavegador(live.url);
         });
+        inicio.achar(R.id.inicio_equipe).setOnClickListener(v -> abrirSuporte(false));
+        inicio.achar(R.id.inicio_op_equipe).setOnClickListener(v -> abrirSuporte(false));
+        inicio.achar(R.id.inicio_castigo_botao).setOnClickListener(v -> CastigoActivity.abrir(this));
         inicio.achar(R.id.inicio_op_tutorial).setOnClickListener(v -> abrirTutorial());
         View tutorial = findViewById(R.id.inicio_tutorial);
         if (tutorial != null) tutorial.setOnClickListener(v -> abrirTutorial());
@@ -486,12 +491,55 @@ public class SelectorActivity extends AppCompatActivity {
             }
         }
         d.entrando = entrandoNaFila;
+        dadosDoCastigo(d);
         inicio.pintar(new EstadoDoInicio(d), jogo == null ? null : getPackageManager().getApplicationIcon(jogo.applicationInfo));
         pintarTutorial();
         // the shortcut leaves the list once it is on the home screen; "Assistir" is there only while there is a live to watch
         inicio.achar(R.id.inicio_op_atalho).setVisibility(
                 jogo != null && Atalho.suportado(this) && !atalhoNaTelaInicial() ? View.VISIBLE : View.GONE);
         inicio.achar(R.id.inicio_op_assistir).setVisibility(liveComLink() != null ? View.VISIBLE : View.GONE);
+    }
+
+    // ---- (24/12, folhas 1 e 2 aprovadas pelo CriCri) FALAR COM A EQUIPE and the red window SUSPENSO DO CRICRI BR. What is true of the
+    // account comes from its own question (tools/SuporteBr), apart from the queue and the others: suspended, those answer 401. ----
+
+    private void abrirSuporte(boolean aResposta) {
+        startActivity(new Intent(this, SuporteActivity.class).putExtra(SuporteActivity.EXTRA_A_RESPOSTA, aResposta));
+    }
+
+    private void dadosDoCastigo(EstadoDoInicio.Dados d) {
+        if (!d.contaBr) return;
+        SuporteBr.Castigo castigo = SuporteBr.castigo(this);
+        SuporteBr.Situacao situacao = SuporteBr.situacao(this);
+        d.contaSemResposta = !SuporteBr.respondeu();
+        d.respostas = SuporteBr.respostas(this);
+        d.liberado = SuporteBr.aceitoSemVer(this) != null;
+        d.eraSoOChat = SuporteBr.SILENCIO.equals(SuporteBr.ultimoTipo(this));
+        if (castigo == null) return;
+        d.castigo = SuporteBr.BANIMENTO.equals(castigo.tipo) ? EstadoDoInicio.Castigo.BANIDO
+                : SuporteBr.SILENCIO.equals(castigo.tipo) ? EstadoDoInicio.Castigo.SEM_CHAT : EstadoDoInicio.Castigo.SUSPENSO;
+        d.faltaDoCastigo = castigo.ate < 0 ? -1 : Math.max(0, castigo.ate - System.currentTimeMillis());
+        d.revisao = situacao.apelo == null ? EstadoDoInicio.Revisao.NENHUMA
+                : SuporteBr.ESPERANDO.equals(situacao.apelo.resultado) ? EstadoDoInicio.Revisao.ESPERANDO : EstadoDoInicio.Revisao.RESPONDIDA;
+    }
+
+    /** Asks what is true of the account (at most once a minute, off the screen's thread) and paints it. JOGAR never waits for it. */
+    private void perguntarSituacao() {
+        if (semInternet()) return;
+        SuporteBr.perguntar(this, () -> { if (!isDestroyed() && !isFinishing()) pintarInicio(); });
+    }
+
+    // "Você volta em 2 dias e 5 horas" goes down with the screen open; at zero the window leaves by itself.
+    private final Runnable relogioDoCastigo = this::andarRelogioDoCastigo;
+
+    private void andarRelogioDoCastigo() {
+        View raiz = findViewById(R.id.selector_root);
+        raiz.removeCallbacks(relogioDoCastigo);
+        if (inicio.estado() != null && inicio.estado().janelaDoCastigo() && inicio.estado().faltaDoCastigo() >= 0) {
+            pintarInicio();
+            if (SuporteBr.castigo(this) == null) perguntarSituacao();
+        }
+        raiz.postDelayed(relogioDoCastigo, 30_000L);
     }
 
     private int modsLigados() {
@@ -524,7 +572,10 @@ public class SelectorActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (isDestroyed() || isFinishing() || inicio.estado() == null) return;
                     boolean antes = inicio.estado().situacao == EstadoDoInicio.Situacao.SEM_INTERNET;
-                    if (antes != semInternet()) refresh();
+                    if (antes != semInternet()) {
+                        refresh();
+                        perguntarSituacao();
+                    }
                 });
             }
         };
@@ -590,7 +641,7 @@ public class SelectorActivity extends AppCompatActivity {
         if (findGame() == null) return false;
         // (22/11) back from the login that "ENTRAR NA FILA" asked for: enter the queue first, then the game opens
         String fila = filaPendente();
-        if (fila != null && ChaveBr.temChave(this)) {
+        if (fila != null && ChaveBr.temChave(this) && !suspensaNaFila(true)) {
             entrarNaFila(fila, false);
             return true;
         }
@@ -653,6 +704,7 @@ public class SelectorActivity extends AppCompatActivity {
             conectarBr();
             return;
         }
+        if (suspensaNaFila(automatico)) return;
         Conta.Login login = Conta.carregar(this);
         String lembrado = Conta.nomeLembrado(this);
         if (lembrado != null && (login == null || !login.valido())) {
@@ -678,7 +730,7 @@ public class SelectorActivity extends AppCompatActivity {
                 return;
             }
             if (r.semChave) {
-                if (automatico) return;
+                if (suspensaNaFila(automatico) || automatico) return;
                 Toast.makeText(this, R.string.live_precisa_chave, Toast.LENGTH_LONG).show();
                 conectarBr();
                 return;
@@ -690,6 +742,14 @@ public class SelectorActivity extends AppCompatActivity {
         });
     }
 
+    // Suspended, the queue refuses the key with a 401: nothing to link again, and no retry on every return. The red window says why.
+    private boolean suspensaNaFila(boolean automatico) {
+        if (!SuporteBr.suspensa(this)) return false;
+        esquecerFilaPendente();
+        if (!automatico) Toast.makeText(this, R.string.castigo_fila, Toast.LENGTH_LONG).show();
+        return true;
+    }
+
     // ---- (06/12, ele: "um sistema de criar link pra entrar na fila, que abre o cricrimods automaticamente pra quem tem, mostra o passo a
     // passo se precisar, com botões rápidos pra resolver, e se já tiver tudo, já abre o jogo entrando na fila") The live queue link
     // (LinkDaFilaActivity): a sheet with what is missing (tools/PassosDaFila), one quick button per item, and ENTRAR NA FILA. With
@@ -699,6 +759,8 @@ public class SelectorActivity extends AppCompatActivity {
     /** (06/12) The Android notice of the notification center: opens the center sheet. */
     public static final String EXTRA_ABRIR_AVISOS = "dev.allofus.fusioncore.ABRIR_AVISOS";
     public static final String EXTRA_ABRIR_SABADO = "dev.allofus.fusioncore.ABRIR_SABADO";
+    /** (24/12) "A equipe respondeu você", na barra do celular: abre a conversa. */
+    public static final String EXTRA_ABRIR_SUPORTE = "dev.allofus.fusioncore.ABRIR_SUPORTE";
     private static final String MOD_SERVIDOR = "br.com.cricribr.servidor";
     private static final long ESPERA_DO_AUTOMATICO_MS = 1200;
     private com.google.android.material.bottomsheet.BottomSheetDialog folhaDoLink;
@@ -1020,6 +1082,8 @@ public class SelectorActivity extends AppCompatActivity {
         // (22/12, 40208) o céu da primeira tela anda só com ela na frente
         if (inicio != null) inicio.aberta(true);
         atualizarSino(false);
+        perguntarSituacao();
+        findViewById(R.id.selector_root).postDelayed(relogioDoCastigo, 30_000L);
         // (17/11) the "is live" notice: the periodic check, and (Android 13+) the notification permission, asked once with the key here
         dev.allofus.fusioncore.tools.AvisoDeLive.agendar(this);
         // (23/12) um pedido por vez: voltando dos ajustes do login, nada mais aparece; o aviso de live e o atalho esperam a próxima
@@ -1107,6 +1171,7 @@ public class SelectorActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         if (inicio != null) inicio.aberta(false);
+        findViewById(R.id.selector_root).removeCallbacks(relogioDoCastigo);
     }
 
     // Left for home, another app or the game: the browser is not needed. Left to open the login tab: it stays.
@@ -1179,7 +1244,7 @@ public class SelectorActivity extends AppCompatActivity {
         View janela = inicio.achar(R.id.inicio_janela);
         if (janela.getHeight() > findViewById(R.id.painel_inicio).getHeight() * 0.45f
                 && getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE)
-            janela = inicio.achar(R.id.inicio_titulo);
+            janela = inicio.achar(inicio.estado().janelaDoCastigo() ? R.id.inicio_castigo_titulo : R.id.inicio_titulo);
         Guia.mostrar(this, java.util.Arrays.asList(
                 new Guia.Passo(inicio.achar(R.id.inicio_jogar), R.string.guia_google_titulo, R.string.guia_google_texto)
                         .feito(login != null && login.valido()),
@@ -1592,7 +1657,8 @@ public class SelectorActivity extends AppCompatActivity {
             if (isFinishing()) return;
             if (link != null) abrirNoNavegador(link);
             else if ("espere".equals(motivo)) Toast.makeText(this, R.string.chave_br_site_espere, Toast.LENGTH_LONG).show();
-            else if ("conta".equals(motivo)) abrirNoNavegador(BuildConfig.SITE_URL + "/entrar");
+            // suspended, this answer is a 401 too: the site opens without asking to sign in again
+            else if ("conta".equals(motivo)) abrirNoNavegador(BuildConfig.SITE_URL + (SuporteBr.suspensa(this) ? "/" : "/entrar"));
             else Toast.makeText(this, R.string.chave_br_sem_servidor, Toast.LENGTH_LONG).show();
         });
     }
@@ -1691,6 +1757,7 @@ public class SelectorActivity extends AppCompatActivity {
                 case dev.allofus.fusioncore.tools.ConectarBr.CONECTADA:
                     populateChaveBr();
                     populateLive();
+                    perguntarSituacao();
                     retomarFilaPendente();
                     if (folhaDoLink != null && folhaDoLink.isShowing()) consultarLink();
                     break;
@@ -1781,6 +1848,11 @@ public class SelectorActivity extends AppCompatActivity {
             dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
             return true;
         }
+        if (intent != null && intent.getBooleanExtra(EXTRA_ABRIR_SUPORTE, false)) {
+            intent.removeExtra(EXTRA_ABRIR_SUPORTE);
+            abrirSuporte(true);
+            return true;
+        }
         if (intent == null || !intent.getBooleanExtra(EXTRA_ABRIR_AVISOS, false)) return false;
         intent.removeExtra(EXTRA_ABRIR_AVISOS);
         abrirCentralDeAvisos();
@@ -1790,6 +1862,8 @@ public class SelectorActivity extends AppCompatActivity {
     private void abrirDestinoDoAviso(String destino) {
         if (dev.allofus.fusioncore.tools.CentralDeAvisos.NO_APP_CONTA.equals(destino)) {
             ((MaterialButtonToggleGroup) findViewById(R.id.navegacao)).check(R.id.nav_conta);
+        } else if (dev.allofus.fusioncore.tools.CentralDeAvisos.NO_APP_SUPORTE.equals(destino)) {
+            abrirSuporte(true);
         } else if (dev.allofus.fusioncore.tools.TelaDaCentral.SABADO.equals(destino)) {
             dev.allofus.fusioncore.tools.TelaDoSabado.abrir(this, this::abrirDestinoDoAviso);
         } else if (dev.allofus.fusioncore.tools.TelaDoSabado.ABRIR_O_JOGO.equals(destino)) {

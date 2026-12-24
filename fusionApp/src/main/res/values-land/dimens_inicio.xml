@@ -23,4 +23,10 @@
     <dimen name="inicio_jogar_icone">78dp</dimen>
     <dimen name="inicio_selos_baixo">6dp</dimen>
     <dimen name="inicio_acao_cima">8dp</dimen>
+    <dimen name="castigo_icone">34dp</dimen>
+    <dimen name="castigo_titulo">23sp</dimen>
+    <dimen name="castigo_vao">8dp</dimen>
+    <dimen name="castigo_botao">50dp</dimen>
+    <dimen name="castigo_falta">20sp</dimen>
+    <dimen name="castigo_tempo_folga">6dp</dimen>
 </resources>

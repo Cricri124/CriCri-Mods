@@ -19,7 +19,8 @@ import dev.allofus.fusioncore.BuildConfig;
  */
 final class PedidoBr {
     private static final String BASE = BuildConfig.SITE_URL;
-    private static final int LIMITE_RESPOSTA = 64 * 1024;
+    /** (24/12) Uma conversa do suporte tem até 30 mensagens de 2.000 letras, e cada letra com acento chega em 6. */
+    private static final int LIMITE_RESPOSTA = 512 * 1024;
 
     private PedidoBr() {
     }
@@ -34,7 +35,10 @@ final class PedidoBr {
         }
     }
 
-    static Resposta pedir(Context app, String metodo, String caminho) throws IOException {
+    static Resposta pedir(Context app, String metodo, String caminho) throws IOException { return pedir(app, metodo, caminho, null); }
+
+    /** {@code json}: o corpo do POST; null manda "{}". */
+    static Resposta pedir(Context app, String metodo, String caminho, String json) throws IOException {
         String chave = ChaveBr.ler(app);
         if (chave == null) return null;
         HttpURLConnection c = (HttpURLConnection) new URL(BASE + caminho).openConnection();
@@ -45,7 +49,7 @@ final class PedidoBr {
             c.setRequestProperty("Authorization", "Bearer " + chave);
             c.setRequestProperty("Accept", "application/json");
             if ("POST".equals(metodo)) {
-                byte[] corpo = "{}".getBytes(StandardCharsets.UTF_8);
+                byte[] corpo = (json == null ? "{}" : json).getBytes(StandardCharsets.UTF_8);
                 c.setDoOutput(true);
                 c.setRequestProperty("Content-Type", "application/json");
                 c.setFixedLengthStreamingMode(corpo.length);

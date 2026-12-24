@@ -97,6 +97,12 @@ public class LetraDoMenu extends AppCompatTextView {
         if (cabe <= 0 || texto.isEmpty()) return tamanho;
         TextPaint p = new TextPaint(getPaint());
         p.setTextSize(tamanho);
+        if (texto.indexOf('\n') >= 0) {
+            // (24/12) a quebra já vem escrita ("SUSPENSO DO / CRICRI BR"): a maior linha é que precisa caber
+            float maior = 0;
+            for (String linha : texto.split("\n")) maior = Math.max(maior, medir(p, linha));
+            return maior <= cabe ? tamanho : Math.max(tamanho * MENOR, tamanho * cabe / maior * 0.985f);
+        }
         float inteira = medir(p, texto);
         if (inteira <= cabe) return tamanho;
         float numaLinha = tamanho * cabe / inteira * 0.985f;

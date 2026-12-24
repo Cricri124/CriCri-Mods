@@ -23,4 +23,11 @@
     <dimen name="inicio_jogar_icone">58dp</dimen>
     <dimen name="inicio_selos_baixo">11dp</dimen>
     <dimen name="inicio_acao_cima">12dp</dimen>
+    <!-- (24/12) a janela SUSPENSO DO CRICRI BR -->
+    <dimen name="castigo_icone">48dp</dimen>
+    <dimen name="castigo_titulo">27sp</dimen>
+    <dimen name="castigo_vao">13dp</dimen>
+    <dimen name="castigo_botao">60dp</dimen>
+    <dimen name="castigo_falta">24sp</dimen>
+    <dimen name="castigo_tempo_folga">10dp</dimen>
 </resources>

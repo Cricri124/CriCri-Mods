@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte) O alto do cartão da resposta aceita. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="#0B0D10" /><corners android:topLeftRadius="8dp" android:topRightRadius="8dp" /></shape></item>
+    <item android:bottom="3dp"><shape android:shape="rectangle"><solid android:color="#14572C" /><corners android:topLeftRadius="8dp" android:topRightRadius="8dp" /></shape></item>
+</layer-list>

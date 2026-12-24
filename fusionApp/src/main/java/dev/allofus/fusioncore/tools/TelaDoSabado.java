@@ -90,6 +90,10 @@ public final class TelaDoSabado {
             sub.setText(R.string.sabado_buscando);
             return;
         }
+        if (l.semConta() && SuporteBr.suspensa(tela)) {
+            sub.setText(R.string.castigo_sabado);   // (24/12) suspensa, o servidor responde o mesmo 401: a conta continua ligada
+            return;
+        }
         if (l.semConta()) {
             sub.setText(R.string.sabado_sem_conta);
             acao.setText(R.string.avisos_ligar_conta);

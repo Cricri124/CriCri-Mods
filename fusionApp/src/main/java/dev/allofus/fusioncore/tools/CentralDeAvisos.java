@@ -200,11 +200,13 @@ public final class CentralDeAvisos {
 
     /** Onde abrir: uma página do site (começa com "/") ou {@link #NO_APP_CONTA} (a aba Conta do app). */
     public static final String NO_APP_CONTA = "app:conta";
+    /** (24/12) A resposta da equipe abre a conversa no próprio app (SuporteActivity), não no site. */
+    public static final String NO_APP_SUPORTE = "app:suporte";
 
     /** O destino de um tipo. Tipo novo que o app ainda não conhece: a página das notificações do site. */
     public static String destino(String tipo) {
         switch (tipo == null ? "" : tipo) {
-            case "suporte": return "/suporte";
+            case "suporte": return NO_APP_SUPORTE;
             case "denuncia":
             case "punicao": return "/conta";
             case "rank":
@@ -249,6 +251,8 @@ public final class CentralDeAvisos {
 
     private static final String CANAL = "cricri_avisos";
     private static final int ID_DO_AVISO = 7202;
+    /** (24/12, folha 1, tela 5) A resposta do suporte tem o aviso dela, sempre com estas palavras: sem o assunto, quem está do lado não lê. */
+    static final int ID_DO_SUPORTE = 7204;
     private static final String AVISADO_ATE = "avisado_ate";
     private static final String NO_CELULAR = "no_celular";
 
@@ -305,13 +309,20 @@ public final class CentralDeAvisos {
     }
 
     static void avisarNoAndroid(Context app, Leitura l) {
-        List<Aviso> novos = paraAvisar(app, l);
-        if (novos.isEmpty()) return;
-        android.content.Intent abrir = new android.content.Intent(app, dev.allofus.fusioncore.SelectorActivity.class)
-                .putExtra(dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_AVISOS, true)
+        List<Aviso> novos = paraAvisar(app, l), outros = new ArrayList<>();
+        for (Aviso a : novos) if (!"suporte".equals(a.tipo)) outros.add(a);
+        if (outros.size() < novos.size()) {
+            mostrarNaBarra(app, ID_DO_SUPORTE, 6, abrirNoInicio(app, dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_SUPORTE), new String[]{
+                    app.getString(dev.allofus.fusioncore.R.string.suporte_aviso_titulo), app.getString(dev.allofus.fusioncore.R.string.suporte_aviso_texto)});
+        }
+        if (outros.isEmpty()) return;
+        mostrarNaBarra(app, ID_DO_AVISO, 4, abrirNoInicio(app, dev.allofus.fusioncore.SelectorActivity.EXTRA_ABRIR_AVISOS), textoDaBarra(l, outros));
+    }
+
+    private static android.content.Intent abrirNoInicio(Context app, String pedido) {
+        return new android.content.Intent(app, dev.allofus.fusioncore.SelectorActivity.class).putExtra(pedido, true)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
                         | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        mostrarNaBarra(app, ID_DO_AVISO, 4, abrir, textoDaBarra(l, novos));
     }
 
     /** Põe um aviso no canal "Avisos do CRICRI BR" (a central e o Sábado usam o mesmo canal). */
@@ -342,9 +353,21 @@ public final class CentralDeAvisos {
     }
 
     /** Tira o aviso da barra (a central foi aberta). */
-    public static void fecharNoAndroid(Context c) {
+    public static void fecharNoAndroid(Context c) { fecharNoAndroid(c, ID_DO_AVISO); }
+
+    static void fecharSuporteNoAndroid(Context c) { fecharNoAndroid(c, ID_DO_SUPORTE); }
+
+    private static void fecharNoAndroid(Context c, int id) {
         android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.cancel(ID_DO_AVISO);
+        if (nm != null) nm.cancel(id);
+    }
+
+    /** (24/12) As respostas do suporte foram lidas na conversa: o sino para de contar as mesmas. */
+    static void suporteLido(Context c) {
+        List<Aviso> doSuporte = new ArrayList<>();
+        for (Aviso a : guardada(c.getApplicationContext()).avisos) if ("suporte".equals(a.tipo)) doSuporte.add(a);
+        marcarTodas(c, doSuporte);
+        fecharSuporteNoAndroid(c);
     }
 
     private static Leitura guardada(Context app) {

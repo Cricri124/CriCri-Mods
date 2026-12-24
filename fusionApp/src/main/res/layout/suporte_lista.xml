@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12, folhas do suporte aprovadas pelo CriCri) SUPORTE: o que a equipe respondeu, o que aconteceu e os pedidos da pessoa. Quem pinta: SuporteActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include layout="@layout/suporte_aviso" />
+
+    <LinearLayout android:id="@+id/suporte_respondidos" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginBottom="19dp"
+        android:background="@drawable/peca_cartao"
+        android:orientation="vertical"
+        android:padding="4.5dp"
+        android:visibility="gone" />
+
+    <dev.allofus.fusioncore.inicio.LetraDoMenu
+        style="@style/CriCri.Suporte.Titulo"
+        android:layout_width="match_parent"
+        android:layout_marginBottom="8dp"
+        android:text="@string/suporte_o_que_aconteceu" />
+
+    <LinearLayout android:id="@+id/suporte_opcoes" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/peca_cartao"
+        android:orientation="vertical"
+        android:padding="4.5dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView android:layout_width="26dp" android:layout_height="26dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_inicio_cadeado" />
+
+        <TextView
+            style="@style/CriCri.Inicio.Texto"
+            android:layout_width="0dp"
+            android:layout_marginStart="9dp"
+            android:layout_weight="1"
+            android:text="@string/suporte_sem_senha"
+            android:textColor="#F5F7FF"
+            android:textSize="14.5sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/suporte_meus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="19dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <dev.allofus.fusioncore.inicio.LetraDoMenu
+            style="@style/CriCri.Suporte.Titulo"
+            android:layout_width="match_parent"
+            android:layout_marginBottom="8dp"
+            android:text="@string/suporte_meus_pedidos" />
+
+        <LinearLayout android:id="@+id/suporte_pedidos" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/peca_cartao"
+            android:orientation="vertical"
+            android:padding="4.5dp" />
+    </LinearLayout>
+</LinearLayout>
