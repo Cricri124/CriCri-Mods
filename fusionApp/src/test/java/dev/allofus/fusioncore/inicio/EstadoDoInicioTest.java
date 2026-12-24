@@ -45,6 +45,48 @@ public class EstadoDoInicioTest {
         assertEquals(mods, e.mods);
     }
 
+    // ---- (24/12) SUSPENSO DO CRICRI BR no lugar de TUDO PRONTO ----
+
+    private static EstadoDoInicio com(EstadoDoInicio.Castigo c, java.util.function.Consumer<Dados> mais) {
+        Dados d = pronto();
+        d.castigo = c;
+        d.faltaDoCastigo = 60_000;
+        mais.accept(d);
+        return new EstadoDoInicio(d);
+    }
+
+    @Test public void castigo_aJanelaEOJogar() {
+        EstadoDoInicio e = com(EstadoDoInicio.Castigo.SUSPENSO, d -> { });
+        assertEquals(Situacao.SUSPENSO, e.situacao);
+        assertEquals(Grande.JOGAR, e.grande);
+        assertEquals(R.string.castigo_outros_servidores, e.legenda);
+        assertTrue(e.janelaDoCastigo());
+        assertEquals(60_000, e.faltaDoCastigo());
+        assertEquals(Situacao.BANIDO, com(EstadoDoInicio.Castigo.BANIDO, d -> { }).situacao);
+        assertEquals(Situacao.SEM_CHAT, com(EstadoDoInicio.Castigo.SEM_CHAT, d -> { }).situacao);
+        assertEquals("não impede de jogar no CRICRI BR", R.string.inicio_abre_com_mods, com(EstadoDoInicio.Castigo.SEM_CHAT, d -> { }).legenda);
+        assertFalse(new EstadoDoInicio(pronto()).janelaDoCastigo());
+    }
+
+    /** O que falta para jogar vem antes: sem o jogo ou sem internet, a janela é a de sempre. E o login vencido não tira o aviso. */
+    @Test public void castigo_oQueVemAntes() {
+        assertEquals(Situacao.SEM_JOGO, com(EstadoDoInicio.Castigo.SUSPENSO, d -> d.temJogo = false).situacao);
+        assertEquals(Situacao.SEM_INTERNET, com(EstadoDoInicio.Castigo.SUSPENSO, d -> d.semInternet = true).situacao);
+        assertEquals(Situacao.SUSPENSO, com(EstadoDoInicio.Castigo.SUSPENSO, d -> d.modsLigados = 0).situacao);
+    }
+
+    /** O 401 da fila só quer dizer "a conta caiu" quando o servidor já disse que ela não está suspensa. */
+    @Test public void castigo_o401DaFila() {
+        assertEquals(AvisoDaFila.CONTA_CAIU, com(EstadoDoInicio.Castigo.NENHUM, d -> d.respostaDaFila = 401).avisoDaFila);
+        assertEquals(AvisoDaFila.CONTA_CAIU, com(EstadoDoInicio.Castigo.SEM_CHAT, d -> d.respostaDaFila = 401).avisoDaFila);
+        assertEquals(AvisoDaFila.NENHUM, com(EstadoDoInicio.Castigo.SUSPENSO, d -> d.respostaDaFila = 401).avisoDaFila);
+        assertEquals(AvisoDaFila.NENHUM, com(EstadoDoInicio.Castigo.BANIDO, d -> d.respostaDaFila = 401).avisoDaFila);
+        assertEquals("ainda não disse", AvisoDaFila.NENHUM, com(EstadoDoInicio.Castigo.NENHUM, d -> {
+            d.respostaDaFila = 401;
+            d.contaSemResposta = true;
+        }).avisoDaFila);
+    }
+
     @Test public void primeiraVez_soFaltaAConta() {
         confere(primeiraVez(), Situacao.PRIMEIRA_VEZ, R.string.inicio_falta_1, Grande.ENTRAR, Luz.CERTO, Luz.FALTA, Luz.CERTO);
         assertEquals(Link.JOGAR_SEM_CONTA, new EstadoDoInicio(primeiraVez()).link);

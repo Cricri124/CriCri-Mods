@@ -93,7 +93,7 @@ public class TelaInicialTest {
             + "\"euNaFila\":true}]";
     private static final File TELAS = new File("build/telas/inicio-" + BuildConfig.CANAL);
 
-    private Context ctx;
+    Context ctx;
 
     @Before
     public void preparar() {
@@ -713,7 +713,7 @@ public class TelaInicialTest {
         assertFalse("o selo de VIP só para quem é", tudo.contains("vip") && !FilaDeTeste.eu.contains("\"vip\":true"));
     }
 
-    private static void toques(View v, String onde) {
+    static void toques(View v, String onde) {
         if (v.getVisibility() != View.VISIBLE) return;
         if (v.isClickable()) {
             float dp = v.getResources().getDisplayMetrics().density;
@@ -727,7 +727,7 @@ public class TelaInicialTest {
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) toques(((ViewGroup) v).getChildAt(i), onde);
     }
 
-    private static void nadaCortado(View v, String onde) {
+    static void nadaCortado(View v, String onde) {
         if (v.getVisibility() != View.VISIBLE) return;
         if (v instanceof TextView && ((TextView) v).length() > 0 && ((TextView) v).getLayout() != null) {
             TextView t = (TextView) v;
@@ -750,7 +750,7 @@ public class TelaInicialTest {
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) nadaCortado(((ViewGroup) v).getChildAt(i), onde);
     }
 
-    private static void assertInteiro(Activity tela, int id) {
+    static void assertInteiro(Activity tela, int id) {
         View v = tela.findViewById(id);
         Rect r = new Rect();
         String nome = v.getResources().getResourceEntryName(id);
@@ -758,7 +758,7 @@ public class TelaInicialTest {
         assertEquals(nome + " cortado", v.getHeight(), r.height());
     }
 
-    private static String tudoEscrito(View v) {
+    static String tudoEscrito(View v) {
         if (v.getVisibility() != View.VISIBLE) return "";
         StringBuilder s = new StringBuilder();
         if (v instanceof TextView) s.append(((TextView) v).getText()).append('\n');
@@ -988,7 +988,7 @@ public class TelaInicialTest {
     }
 
     /** Os mesmos 7 mods do desenho, e 2 avisos por ler. */
-    private void seteMods() {
+    void seteMods() {
         java.util.List<ModsManager.Mod> todos = ModsManager.catalog(ctx);
         int ligados = 0;
         for (ModsManager.Mod mod : todos) if (mod.hidden && mod.listed) ligados++;
@@ -1001,7 +1001,7 @@ public class TelaInicialTest {
         CentralDeAvisos.marcarLida(ctx, 41);
     }
 
-    private void entrou(long segundos) {
+    void entrou(long segundos) {
         try {
             JSONObject corpo = new JSONObject().put("iss", "https://accounts.google.com").put("aud", Conta.CLIENTE_GOOGLE)
                     .put("sub", "123").put("name", "Teste 1").put("exp", System.currentTimeMillis() / 1000 + segundos);
@@ -1013,7 +1013,7 @@ public class TelaInicialTest {
         }
     }
 
-    private void instalarJogo() {
+    void instalarJogo() {
         PackageInfo pi = new PackageInfo();
         pi.packageName = JOGO;
         pi.versionName = "2026.11.3";
@@ -1028,14 +1028,14 @@ public class TelaInicialTest {
         pm.setApplicationIcon(JOGO, icone);
     }
 
-    private void semRede() {
+    void semRede() {
         ((ShadowConnectivityManager) Shadow.extract(ctx.getSystemService(ConnectivityManager.class))).setDefaultNetworkActive(false);
     }
 
     // Shadow.extract, não Shadows.shadowOf: o segundo pede classes que o SDK 37 já não tem
-    private static ShadowActivity sombra(Activity tela) { return Shadow.extract(tela); }
+    static ShadowActivity sombra(Activity tela) { return Shadow.extract(tela); }
 
-    private void redeVolta() {
+    void redeVolta() {
         ConnectivityManager cm = ctx.getSystemService(ConnectivityManager.class);
         ShadowConnectivityManager s = Shadow.extract(cm);
         s.setDefaultNetworkActive(true);
@@ -1043,35 +1043,35 @@ public class TelaInicialTest {
         esperar();
     }
 
-    private static void esquecerIntents(Activity tela) {
+    static void esquecerIntents(Activity tela) {
         while (sombra(tela).getNextStartedActivity() != null) { /* o que abriu antes */ }
     }
 
     /** O JOGAR chegou na abertura do jogo; sem os metadados do FusionCore (como nos testes), ele pede o arquivo numa janela. */
-    private static boolean abriuOJogo(Activity tela) {
+    static boolean abriuOJogo(Activity tela) {
         Intent i = sombra(tela).getNextStartedActivity();
         Dialog d = ShadowDialog.getLatestDialog();
         return (i != null && i.getComponent() != null && BootstrapActivity.class.getName().equals(i.getComponent().getClassName()))
                 || (d != null && d.isShowing() && d != FolhaDoLogin.ultima);
     }
 
-    private static String texto(Activity a, int id) { return ((TextView) a.findViewById(id)).getText().toString(); }
+    static String texto(Activity a, int id) { return ((TextView) a.findViewById(id)).getText().toString(); }
 
-    private static String rotulo(Activity a, int id) { return String.valueOf(a.findViewById(id).getContentDescription()); }
+    static String rotulo(Activity a, int id) { return String.valueOf(a.findViewById(id).getContentDescription()); }
 
-    private static void esperar() {
+    static void esperar() {
         for (int i = 0; i < 3; i++) ShadowLooper.idleMainLooper(300, TimeUnit.MILLISECONDS);
     }
 
     /** O Robolectric troca a configuração, mas não o tamanho da janela, como o Android faz ao virar. */
-    private static void medir(Activity tela) {
+    static void medir(Activity tela) {
         View raiz = tela.getWindow().getDecorView();
         android.util.DisplayMetrics m = tela.getResources().getDisplayMetrics();
         raiz.measure(View.MeasureSpec.makeMeasureSpec(m.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(m.heightPixels, View.MeasureSpec.EXACTLY));
         raiz.layout(0, 0, raiz.getMeasuredWidth(), raiz.getMeasuredHeight());
     }
 
-    private static Bitmap desenhar(View raiz) {
+    static Bitmap desenhar(View raiz) {
         Bitmap b = Bitmap.createBitmap(raiz.getWidth(), raiz.getHeight(), Bitmap.Config.ARGB_8888);
         raiz.draw(new Canvas(b));
         return b;

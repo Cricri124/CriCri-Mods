@@ -198,8 +198,9 @@ public class CentralDeAvisosTest {
         CentralDeAvisos.avisarNoAndroid(ctx, CentralDeAvisos.ler(200, j.toString()));
         android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         android.app.Notification n = ((org.robolectric.shadows.ShadowNotificationManager) org.robolectric.shadow.api.Shadow.extract(nm)).getAllNotifications().get(0);
-        assertEquals("Suporte respondido", n.extras.getString(android.app.Notification.EXTRA_TITLE));
-        assertEquals("Resposta pública.", n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString());
+        // (24/12, folha do suporte) o suporte tem o aviso dele, sem o assunto nem o texto: quem está do lado não lê
+        assertEquals("A equipe respondeu você", n.extras.getString(android.app.Notification.EXTRA_TITLE));
+        assertEquals("Toque para ler no app.", n.extras.getCharSequence(android.app.Notification.EXTRA_TEXT).toString());
         assertEquals("cricri_avisos", n.getChannelId());
 
         // desligado na central: nada
@@ -209,9 +210,47 @@ public class CentralDeAvisosTest {
         assertTrue(CentralDeAvisos.paraAvisar(ctx, CentralDeAvisos.ler(200, j.toString())).isEmpty());
     }
 
+    /** A notificação que o Android mostra quando chega um "suporte respondido" com este texto. */
+    public static android.app.Notification notificacaoDoSuporte(Context ctx, String texto) throws Exception {
+        CentralDeAvisos.esquecer(ctx);
+        CentralDeAvisos.paraAvisar(ctx, CentralDeAvisos.ler(200, RESPOSTA));   // a primeira vez só marca
+        JSONObject j = new JSONObject(RESPOSTA).put("gravando", false);
+        j.getJSONArray("avisos").put(new JSONObject().put("n", 90).put("tipo", "suporte").put("rotulo", "suporte respondido")
+                .put("particular", false).put("texto", texto).put("hora", "agora").put("onde", ""));
+        CentralDeAvisos.avisarNoAndroid(ctx, CentralDeAvisos.ler(200, j.toString()));
+        android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        List<android.app.Notification> todas = ((org.robolectric.shadows.ShadowNotificationManager) org.robolectric.shadow.api.Shadow.extract(nm)).getAllNotifications();
+        assertEquals(1, todas.size());
+        return todas.get(0);
+    }
+
+    /** O suporte e um aviso comum na mesma busca: duas notificações, cada uma com o seu toque. */
+    @Test
+    public void suporteEOutroAviso_saoDuasNotificacoes() throws Exception {
+        CentralDeAvisos.paraAvisar(ctx, CentralDeAvisos.ler(200, RESPOSTA));
+        JSONObject j = new JSONObject(RESPOSTA).put("gravando", false);
+        String outro = null;
+        for (int i = 0; i < j.getJSONArray("tipos").length(); i++) {
+            JSONObject t = j.getJSONArray("tipos").getJSONObject(i);
+            if (t.getBoolean("ligado") && !t.getString("nome").equals("suporte")) outro = t.getString("nome");
+        }
+        assertNotNull("a resposta de teste tem outro tipo ligado", outro);
+        j.getJSONArray("avisos").put(new JSONObject().put("n", 90).put("tipo", "suporte").put("rotulo", "suporte respondido").put("particular", false)
+                .put("texto", "Assunto secreto").put("hora", "agora").put("onde", ""));
+        j.getJSONArray("avisos").put(new JSONObject().put("n", 91).put("tipo", outro).put("rotulo", outro).put("particular", false)
+                .put("texto", "Aviso comum.").put("hora", "agora").put("onde", ""));
+        CentralDeAvisos.avisarNoAndroid(ctx, CentralDeAvisos.ler(200, j.toString()));
+        android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        org.robolectric.shadows.ShadowNotificationManager s = org.robolectric.shadow.api.Shadow.extract(nm);
+        assertEquals(2, s.size());
+        for (android.app.Notification n : s.getAllNotifications()) assertFalse(String.valueOf(n.extras).contains("Assunto secreto"));
+        CentralDeAvisos.suporteLido(ctx);
+        assertEquals("leu a conversa: só a do suporte sai", 1, s.size());
+    }
+
     @Test
     public void cadaTipoLevaAoLugarCerto() {
-        assertEquals("/suporte", CentralDeAvisos.destino("suporte"));
+        assertEquals("(24/12) no app, não mais no site", CentralDeAvisos.NO_APP_SUPORTE, CentralDeAvisos.destino("suporte"));
         assertEquals("/conta", CentralDeAvisos.destino("punicao"));
         assertEquals("/conta", CentralDeAvisos.destino("denuncia"));
         assertEquals("/amigo", CentralDeAvisos.destino("amigo"));
