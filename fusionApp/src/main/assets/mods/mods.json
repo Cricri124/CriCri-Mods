@@ -128,7 +128,7 @@
       "id": "com.cricri.arms",
       "name": "Among Arms",
       "author": "CriCri",
-      "version": "0.3.8",
+      "version": "0.3.9",
       "file": "CriCriArms.dll",
       "description": "Braços com física nas salas do CriCri.",
       "details": [
@@ -143,7 +143,7 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "4e92e0e0085f4c34842dd5b4ab9426c6d2bf3e2f577e0858923f7c6dfe14148c",
+      "sha256": "47cb682986155198452a47dcb1d9d4e9388e61f3eed83a4498ed9b5ca5557933",
       "atualizado": "2026-12-23",
       "novidades": [
         "Com teclado e mouse, cada botão do mouse mexe um braço.",
