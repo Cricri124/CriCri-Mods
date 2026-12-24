@@ -36,12 +36,12 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.8.5",
+      "version": "0.8.6",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
         "Acrescenta a região CriCri BR, com servidor em São Paulo: menos atraso pra quem joga do Brasil.",
-        "As regiões oficiais continuam lá; você escolhe em qual jogar.",
+        "O CRICRI BR já vem escolhido. As regiões oficiais continuam lá, se você quiser trocar.",
         "No PROCURAR, as salas vêm na ordem do site: código ultra raro, criador de conteúdo e código raro primeiro, com etiqueta e brilho. Em MAIS, as opções do CRICRI BR da sala.",
         "Em A MINHA CONTA → CONTA CRICRI BR: seu nível, rankings e códigos raros, os seus avisos, o suporte (abrir pedido e responder a equipe) e as dúvidas frequentes, sem sair do jogo.",
         "O botão ENTRAR NO SITE abre o site do CRICRI BR no navegador já com a sua conta, por um link que vale uma vez só. Não mostre esse link a ninguém.",
@@ -58,13 +58,13 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "1b24adacd523ad6da8cf131408e52d9946b40efeb3c3d2920ce34aab23801992",
+      "sha256": "5c807059e4074adfeaa9bd2614ca8b578d72cf699d910c14118d9487a749f70d",
       "novidades": [
+        "O jogo já abre com o servidor CRICRI BR escolhido.",
+        "O menu da sala abre pronto, sem os botões entrando aos poucos.",
+        "Os ícones do nome não ficam mais por cima do chat.",
         "As barras Música e Efeitos do jogo voltaram a funcionar com o mod.",
-        "Modos de jogo: sons, efeitos e cenários novos, quando estiverem liberados no CRICRI BR.",
-        "Sala cheia: com 16 pessoas ou mais, a votação vem em páginas, com setas e busca por cor.",
-        "Fila da live: na sua vez, toque em ESTOU AQUI para garantir o lugar.",
-        "Entrar numa sala do CRICRI BR ficou mais rápido."
+        "Modos de jogo: sons, efeitos e cenários novos, quando estiverem liberados no CRICRI BR."
       ],
       "atualizado": "2026-12-23"
     },
@@ -73,11 +73,12 @@
       "name": "Otimização",
       "author": "CriCri",
       "icon": "otimizacao",
-      "version": "1.2.0",
+      "version": "1.3.1",
       "file": "CriCriOtimizacao.dll",
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
         "Embaixo, no lugar do ping: o wifi colorido (verde, amarelo, vermelho), os ms e o FPS, no lobby e na partida (no menu, não aparece). Dá pra mostrar o servidor ou esconder.",
+        "Teclado e mouse ligados no celular: joga como no PC (WASD anda, E usa, Tab abre o mapa). Encostou o dedo na tela, os botões voltam.",
         "Personalizar HUD (em Definições → Controlos): arraste qualquer botão, o analógico, o chat, a lista e a barra de tarefas; mude o tamanho, a opacidade e a tecla. 3 presets e Padrão.",
         "Modo escuro: só o chat ou completo (botões de cima, analógico, lista, barra de tarefas e reunião), ou peça por peça no Personalizar HUD.",
         "Limite de FPS até o máximo da sua tela.",
@@ -90,13 +91,15 @@
       "hidden": true,
       "listed": true,
       "gameVersions": [],
-      "sha256": "834bfddade06c1a3067af7d678f63f225baae6ec4181dc0a2994ab74efea1747",
+      "sha256": "86f2d42ad0e7ba6b6c5f8591d64693559c5df1a0fa72abbe9a548b0932a0aec6",
       "novidades": [
+        "Jogue com teclado e mouse no celular, como no PC.",
+        "Definições mais organizadas e fáceis de entender.",
+        "Ultra Low: o mapa não fica mais preto.",
         "Correção de segurança: o mod não lê mais comandos de teste guardados em arquivo.",
-        "O jogo fica mais leve em salas grandes.",
-        "A janela da engrenagem não troca mais os botões de lugar."
+        "O jogo fica mais leve em salas grandes."
       ],
-      "atualizado": "2026-12-22"
+      "atualizado": "2026-12-23"
     },
     {
       "id": "br.com.cricribr.conta",
@@ -122,7 +125,7 @@
       "id": "com.cricri.arms",
       "name": "Among Arms",
       "author": "CriCri",
-      "version": "0.3.5",
+      "version": "0.3.8",
       "file": "CriCriArms.dll",
       "description": "Braços com física nas salas do CriCri.",
       "details": [
@@ -137,7 +140,12 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "6d055d8f553a6d619f9bbf00d103e3b995f8be094ba146e14638c18e7f905ab9"
+      "sha256": "4e92e0e0085f4c34842dd5b4ab9426c6d2bf3e2f577e0858923f7c6dfe14148c",
+      "atualizado": "2026-12-23",
+      "novidades": [
+        "Com teclado e mouse, cada botão do mouse mexe um braço.",
+        "Os botões dos braços somem quando você abre uma janela."
+      ]
     },
     {
       "id": "com.cricri.natal",
@@ -171,7 +179,7 @@
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.13",
+      "version": "0.2.14",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
@@ -188,13 +196,11 @@
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "4f95455ec4a5badf130e1e18651efa1f89cfa1600b007dca1d475842579523ea",
+      "sha256": "11ee8a90c7cdd639023e59fbab315eb3a6ec5166b819dc3a726d460f2a1a56d4",
       "novidades": [
+        "Aba PREDEFINIÇÕES no inventário: guarde e troque de roupa em um toque.",
         "Salve até 5 roupas e troque de uma para outra com um toque.",
-        "Marque as suas peças favoritas: elas aparecem no começo da lista.",
-        "Cabelo e chapéu ao mesmo tempo, quando estiver liberado no CRICRI BR.",
-        "O chapéu e a roupa aparecem certos desde o começo da partida.",
-        "Corrigido: o Cosmicubo abre de novo ao tocar em Ver cubo."
+        "Marque as suas peças favoritas: elas aparecem no começo da lista."
       ],
       "atualizado": "2026-12-23"
     }
