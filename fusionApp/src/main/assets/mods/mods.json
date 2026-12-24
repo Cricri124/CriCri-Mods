@@ -36,7 +36,7 @@
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.8.6",
+      "version": "0.8.7",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -58,8 +58,9 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "5c807059e4074adfeaa9bd2614ca8b578d72cf699d910c14118d9487a749f70d",
+      "sha256": "22779d5bca88ad85f4b190f25d3e883f20f9cf09ae9cdf48ead95d9346bc3b0c",
       "novidades": [
+        "Conta nova: a verificação abre dentro do jogo e, no fim, você volta para a sala que escolheu.",
         "O jogo já abre com o servidor CRICRI BR escolhido.",
         "O menu da sala abre pronto, sem os botões entrando aos poucos.",
         "Os ícones do nome não ficam mais por cima do chat.",
