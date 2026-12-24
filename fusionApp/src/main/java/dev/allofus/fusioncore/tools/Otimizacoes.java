@@ -34,7 +34,8 @@ import dev.allofus.fusioncore.BuildConfig;
 //  - writes what the screen can do (cricri-mods-tela.json: refresh rates), which Unity can't see on its own;
 //  - moves the choices made in the app's old menu into that file once;
 //  - asks Android for the display mode that matches the chosen frame rate when the game window comes up
-//    (a 120 Hz phone stays at 60 Hz unless the app asks for the mode).
+//    (a 120 Hz phone stays at 60 Hz unless the app asks for the mode) and, since 23/12, whenever the choice changes inside
+//    the game. Some phones ignore the request (HyperOS set to 60 Hz): AvisoDaTela tells the plugin, which tells the player.
 public final class Otimizacoes {
     private static final String TAG = "CriCriMods";
     private static final String PREFS_NAME = "cricri_otimizacoes";
@@ -108,12 +109,31 @@ public final class Otimizacoes {
 
     // When a game window is created or resumed: the display mode with the chosen frame rate (or the closest above).
     public static void pedirTaxaDaTela(Activity activity) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        int fps = fpsEscolhido();
+        // the drawing surface is only there a moment after the window
+        pedirTaxaDaTela(activity, fps, 1500);
+        AvisoDaTela.janelaDoJogo(activity, fps);
+    }
+
+    // What the drawing surface should be marked with when its turn comes (the choice can change in the meantime).
+    private static float taxaDaSuperficie;
+
+    // On the UI thread. fps 0 = the game's own rate: the request made before goes away.
+    static void pedirTaxaDaTela(Activity activity, int fps, long esperaDaSuperficie) {
         try {
-            int fps = fpsEscolhido();
             Window window = activity.getWindow();
             Display display = activity.getWindowManager().getDefaultDisplay();
-            if (window == null || display == null || fps <= 0) return;
+            if (window == null || display == null) return;
+            taxaDaSuperficie = Math.max(0, fps);
+            if (fps <= 0) {
+                WindowManager.LayoutParams lp = window.getAttributes();
+                if (lp.preferredDisplayModeId == 0) return;
+                lp.preferredDisplayModeId = 0;
+                window.setAttributes(lp);
+                Log.i(TAG, "Tela: sem pedido de taxa (fps do jogo)");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) marcarSuperficie(window.getDecorView(), 0f);
+                return;
+            }
             Display.Mode atual = display.getMode();
             Display.Mode melhor = null;
             for (Display.Mode m : display.getSupportedModes()) {
@@ -134,9 +154,8 @@ public final class Otimizacoes {
             // First phone test (08/11): the window asked for 120 Hz and the game still ran at 60. Also tell the
             // Unity drawing surface its frame rate, the hint Android uses per surface (Android 11+).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                final float taxa = fps;
                 final View decor = window.getDecorView();
-                decor.postDelayed(() -> marcarSuperficie(decor, taxa), 1500);
+                decor.postDelayed(() -> marcarSuperficie(decor, taxaDaSuperficie), esperaDaSuperficie);
             }
         } catch (Exception e) {
             Log.w(TAG, "pedirTaxaDaTela: " + e);
