@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12) Um botão de faixa de idade; duas por linha (TermosActivity.pintarIdade). -->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_margin="4dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_termos_idade"
+    android:foreground="?attr/selectableItemBackground"
+    android:fontFamily="@font/barlow_black"
+    android:gravity="center"
+    android:minHeight="48dp"
+    android:paddingStart="6dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="6dp"
+    android:paddingBottom="4dp"
+    android:textColor="@color/cricri_texto"
+    android:textSize="17sp" />

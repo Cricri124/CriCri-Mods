@@ -208,6 +208,9 @@
         android:exported="false" />
     <activity android:name="dev.allofus.fusioncore.NivelContaActivity"
         android:theme="@style/Theme.CriCriMods" android:exported="false" />
+    <!-- (24/12) Os Termos do CRICRI BR, antes do JOGAR e em Conta. Só o próprio app abre. -->
+    <activity android:name="dev.allofus.fusioncore.TermosActivity"
+        android:theme="@style/Theme.CriCriMods" android:exported="false" />
     <!-- StubActivity for dynamic loading of unregistered activities -->
     <activity
         android:name="dev.allofus.fusioncore.SecondaryStubActivity"

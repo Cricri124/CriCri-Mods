@@ -69,6 +69,8 @@ public class SelectorActivity extends AppCompatActivity {
     private static final String TAG = "FusionCore";
     /** Sent by the "Jogar com mods" icon: press PLAY right away. */
     public static final String EXTRA_JOGAR_AGORA = "dev.allofus.fusioncore.JOGAR_AGORA";
+    /** (24/12) o pedido de jogar veio dos Termos: o login pode ter vencido com a tela aberta, e aí renova antes, como no JOGAR. */
+    public static final String EXTRA_DOS_TERMOS = "dev.allofus.fusioncore.DOS_TERMOS";
 
     private String pendingLaunchPackage;
     private String pendingMetadataPackage;
@@ -592,7 +594,8 @@ public class SelectorActivity extends AppCompatActivity {
             entrarNaFila(fila, false);
             return true;
         }
-        maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
+        if (intent.getBooleanExtra(EXTRA_DOS_TERMOS, false)) jogar();
+        else maybeLaunchBootstrap(BuildConfig.TARGET_PACKAGE);
         return true;
     }
 
@@ -1041,6 +1044,8 @@ public class SelectorActivity extends AppCompatActivity {
         if (!GameRuntime.jogoAberto()) {
             dev.allofus.fusioncore.tools.TesterFundador.avisarEntrada(this, () -> TelaTesterFundador.mostrarSeGanhou(this));
         }
+        // (24/12) o texto dos Termos do CRICRI BR, em segundo plano, para a tela de antes do JOGAR (TermosActivity)
+        if (!GameRuntime.jogoAberto()) dev.allofus.fusioncore.tools.TermosBr.atualizar(this, () -> { if (!isFinishing() && !isDestroyed()) populateChaveBr(); });
         // Mods from the site (signed catalog), in the background; the list redraws if something new arrived.
         ModsRemotos.verificar(this, false, () -> {
             if (!isFinishing()) refresh();
@@ -1554,6 +1559,11 @@ public class SelectorActivity extends AppCompatActivity {
         pintarPassos();
         atualizarResumo(versaoDoJogo != null);   // the key came or went: the big button says the next step
         findViewById(R.id.live_guia_link).setOnClickListener(v -> mostrarGuiaDaLive());
+        // (24/12) rever ou retirar o aceite; sem o texto do servidor (ou sem login) a linha nem aparece
+        TextView termos = findViewById(R.id.termos_link);
+        termos.setVisibility(dev.allofus.fusioncore.tools.TermosBr.temOQueMostrar(this) ? View.VISIBLE : View.GONE);
+        termos.setText(TermosActivity.estado(this));
+        termos.setOnClickListener(v -> TermosActivity.abrirEmConta(this));
     }
 
     // "Como funciona?": it links by itself; the site is the other way (one confirmation there), and the key by hand is the last one.
@@ -2379,6 +2389,8 @@ public class SelectorActivity extends AppCompatActivity {
             });
 
     private void maybeLaunchBootstrap(String packageName) {
+        // (24/12) os Termos do CRICRI BR aqui, com calma, e não no meio do jogo; aceito ou pulado, a tela volta com o mesmo pedido
+        if (TermosActivity.antesDoJogo(this)) return;
         if (requestMetadataIfNeeded(packageName)) {
             return;
         }

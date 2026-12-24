@@ -5,7 +5,7 @@
       "name": "CriCri Replay",
       "author": "CriCri",
       "icon": "replay",
-      "version": "1.9.9",
+      "version": "1.9.10",
       "file": "CriCriReplay.dll",
       "description": "Assista às suas partidas de novo dentro do jogo.",
       "details": [
@@ -22,21 +22,20 @@
         "2026.11.3",
         "2026.12.1"
       ],
-      "sha256": "48b8489f004d69d2c74de1cf5f9c125b1b4bc8fec3a3726f92aef7ed980417fe",
+      "sha256": "711456cd4402c7104369f0fc8de2ee090e90415b21059da087080ec6b3d7b10c",
       "novidades": [
-        "Os modos de jogo aparecem no replay do mesmo jeito da partida.",
-        "Logo depois da partida, o replay já abre com as roupas certas.",
-        "O replay mostra as skins do CriCri e as kills especiais da partida.",
-        "O botão REPLAY do menu usa a câmera do próprio jogo."
+        "O jogo fechou no meio da partida? O replay dela não se perde mais.",
+        "As funções só ficam guardadas quando a partida acaba.",
+        "Os modos de jogo aparecem no replay do mesmo jeito da partida."
       ],
-      "atualizado": "2026-12-23"
+      "atualizado": "2026-12-24"
     },
     {
       "id": "br.com.cricribr.servidor",
       "name": "Servidor CRICRI BR",
       "author": "CriCri",
       "icon": "servidor",
-      "version": "0.8.7",
+      "version": "0.8.10",
       "file": "CriCriServidor.dll",
       "description": "O servidor brasileiro do CriCri, com o site dele dentro do jogo.",
       "details": [
@@ -58,16 +57,13 @@
       "where": "A MINHA CONTA → CONTA CRICRI BR; PROCURAR na região CriCri BR; no lobby, a aba CRICRI BR",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "22779d5bca88ad85f4b190f25d3e883f20f9cf09ae9cdf48ead95d9346bc3b0c",
+      "sha256": "f7068aa3657d35b50e18b2fc0bea98939f23484ebd01fc54e9f0476abf2e14db",
       "novidades": [
-        "Conta nova: a verificação abre dentro do jogo e, no fim, você volta para a sala que escolheu.",
-        "O jogo já abre com o servidor CRICRI BR escolhido.",
-        "O menu da sala abre pronto, sem os botões entrando aos poucos.",
-        "Os ícones do nome não ficam mais por cima do chat.",
-        "As barras Música e Efeitos do jogo voltaram a funcionar com o mod.",
-        "Modos de jogo: sons, efeitos e cenários novos, quando estiverem liberados no CRICRI BR."
+        "Não conseguiu ligar a conta? Toque em PRECISA DE AJUDA? e veja a resposta na hora.",
+        "Lista de salas vazia: agora o jogo diz onde achar as outras salas.",
+        "Conta nova: a verificação abre dentro do jogo e, no fim, você volta para a sala que escolheu."
       ],
-      "atualizado": "2026-12-23"
+      "atualizado": "2026-12-24"
     },
     {
       "id": "br.com.cricribr.otimizacao",
@@ -79,7 +75,6 @@
       "description": "FPS, ping, HUD do seu jeito e modo escuro.",
       "details": [
         "Embaixo, no lugar do ping: o wifi colorido (verde, amarelo, vermelho), os ms e o FPS, no lobby e na partida (no menu, não aparece). Dá pra mostrar o servidor ou esconder.",
-        "Teclado e mouse ligados no celular: joga como no PC (WASD anda, E usa, Tab abre o mapa). Encostou o dedo na tela, os botões voltam.",
         "Teclado e mouse ligados no celular: joga como no PC (WASD anda, E usa, Tab abre o mapa). Encostou o dedo na tela, os botões voltam.",
         "Personalizar HUD (em Definições → Controlos): arraste qualquer botão, o analógico, o chat, a lista e a barra de tarefas; mude o tamanho, a opacidade e a tecla. 3 presets e Padrão.",
         "Modo escuro: só o chat ou completo (botões de cima, analógico, lista, barra de tarefas e reunião), ou peça por peça no Personalizar HUD.",
@@ -182,7 +177,7 @@
       "id": "br.cricri.progressao",
       "name": "Skins do CriCri",
       "author": "CriCri",
-      "version": "0.2.14",
+      "version": "0.2.15",
       "file": "CriCriProgressao.dll",
       "description": "As skins do CriCri Mods: ver, ganhar e vestir.",
       "details": [
@@ -199,13 +194,13 @@
       "where": "No jogo: Personalizar → CORPO ou ROUPAS",
       "enabledByDefault": true,
       "gameVersions": [],
-      "sha256": "11ee8a90c7cdd639023e59fbab315eb3a6ec5166b819dc3a726d460f2a1a56d4",
+      "sha256": "412abf58612648008a8695662313e2abf9f17c60c60741d05a6614b3d197b66e",
       "novidades": [
-        "Aba PREDEFINIÇÕES no inventário: guarde e troque de roupa em um toque.",
-        "Salve até 5 roupas e troque de uma para outra com um toque.",
-        "Marque as suas peças favoritas: elas aparecem no começo da lista."
+        "Os chapéus não somem nem flutuam mais em cima do cabelo.",
+        "O inventário abre no pet que você está usando.",
+        "Aba PREDEFINIÇÕES no inventário: guarde e troque de roupa em um toque."
       ],
-      "atualizado": "2026-12-23"
+      "atualizado": "2026-12-24"
     }
   ],
   "removidos": [

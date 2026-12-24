@@ -844,6 +844,7 @@ public class BootstrapActivity extends AppCompatActivity {
             Otimizacoes.prepararJogo(appContext, getWindowManager().getDefaultDisplay(), bepInExDir);
             Conta.prepararJogo(appContext);
             dev.allofus.fusioncore.tools.ChaveBr.prepararJogo(appContext);
+            dev.allofus.fusioncore.tools.TermosBr.prepararJogo(appContext);
             // (07/12) "Ver replay" da denúncia: o mod Replay recebe o caminho do pedido (tools/LinkDoReplay)
             dev.allofus.fusioncore.tools.LinkDoReplay.prepararJogo(appContext);
         } //we do something else

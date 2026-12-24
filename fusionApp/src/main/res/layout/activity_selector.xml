@@ -391,6 +391,10 @@
                         <TextView android:id="@+id/live_guia_link"
                             style="@style/CriCri.Linha"
                             android:text="@string/live_guia_link" />
+                        <TextView android:id="@+id/termos_link"
+                            style="@style/CriCri.Linha"
+                            android:text="@string/termos_linha"
+                            android:visibility="gone" />
                         <TextView android:id="@+id/chave_br_ajuda_link"
                             style="@style/CriCri.Linha"
                             android:text="@string/chave_br_ajuda" />

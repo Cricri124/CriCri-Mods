@@ -95,7 +95,7 @@ public class ContaActivity extends AppCompatActivity {
         String nome = login.nome.isEmpty() ? getString(R.string.conta_sem_nome) : login.nome;
         ((TextView) findViewById(R.id.entrou_titulo)).setText(getString(R.string.entrou_titulo_format, nome));
         ((TextView) findViewById(R.id.entrou_texto)).setText(jogoAberto ? R.string.entrou_voltando_jogo
-                : jogar ? R.string.entrou_abrindo_jogo : R.string.entrou_voltando_app);
+                : jogar ? (dev.allofus.fusioncore.tools.TermosBr.precisa(this) ? R.string.entrou_falta_termos : R.string.entrou_abrindo_jogo) : R.string.entrou_voltando_app);
         ProgressBar barra = findViewById(R.id.entrou_barra);
         android.animation.ObjectAnimator.ofInt(barra, "progress", 0, barra.getMax()).setDuration(LER_MS).start();
         seguir = () -> {

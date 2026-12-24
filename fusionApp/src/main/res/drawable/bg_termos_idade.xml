@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12) A faixa de idade: as cores das fichas dos avisos (escolhida, água; as outras, chumbo), com o contorno preto do menu. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true"><shape android:shape="rectangle"><solid android:color="@color/cricri_accent" /><corners android:radius="8dp" /><stroke android:width="2dp" android:color="#101010" /></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@color/cricri_tile" /><corners android:radius="8dp" /><stroke android:width="2dp" android:color="#101010" /></shape></item>
+</selector>

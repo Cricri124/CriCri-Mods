@@ -87,6 +87,7 @@ public final class ChaveBr {
         }
         if (f.exists() && !f.delete()) throw new IOException("nao troquei a chave");
         if (!temp.renameTo(f)) throw new IOException("nao gravei a chave");
+        if (!chave.equals(antes)) TermosBr.chaveNova(context);
     }
 
     /** The key in clear, or null (none, or unreadable: then it is deleted and has to be pasted again). */
@@ -120,6 +121,7 @@ public final class ChaveBr {
     public static void apagar(Context context) {
         //noinspection ResultOfMethodCallIgnored
         arquivo(context).delete();
+        TermosBr.semChave(context);
         esquecerDaConta(context);
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");

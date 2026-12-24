@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (24/12) Uma parte dos Termos: o nome, uma frase e a seta que abre o texto completo. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/peca_linha"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="9dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="11dp">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/termos_parte_nome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/barlow_black"
+            android:textAllCaps="true"
+            android:textColor="@color/cricri_texto"
+            android:textSize="16sp" />
+        <TextView
+            android:id="@+id/termos_parte_curto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/barlow"
+            android:textColor="@color/cricri_secundario"
+            android:textSize="15sp" />
+    </LinearLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:drawableEnd="@drawable/ic_inicio_ir"
+        android:fontFamily="@font/barlow_bold"
+        android:gravity="center_vertical"
+        android:text="@string/termos_ler"
+        android:textColor="@color/cricri_link"
+        android:textSize="15sp" />
+</LinearLayout>
