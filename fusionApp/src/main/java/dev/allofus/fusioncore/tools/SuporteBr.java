@@ -127,11 +127,15 @@ public final class SuporteBr {
     /** O pedido de revisão do castigo de agora (ou o que acabou de ser aceito). */
     public static final class Apelo {
         public final String pedido, resultado;
+        /** O tipo do castigo contestado, ou vazio (o servidor de antes de 25/12 não manda). */
+        public final String tipo;
         public final long quando;
 
         Apelo(JSONObject j) {
             pedido = idLimpo(j.optString("pedido", ""));
             resultado = texto(j.optString("resultado", ""), 24);
+            String t = j.isNull("tipo") ? "" : j.optString("tipo", "");
+            tipo = SUSPENSAO.equals(t) || BANIMENTO.equals(t) || SILENCIO.equals(t) ? t : "";
             quando = Math.max(0, j.optLong("quando", 0));
         }
     }
@@ -313,6 +317,7 @@ public final class SuporteBr {
         if (minha != conta) return SEM_RESPOSTA;
         SharedPreferences.Editor e = prefs(app).edit().putString(SITUACAO, r.corpo).putStringSet(NAO_LIDAS, naoLidas);
         if (s.castigo != null) e.putString(ULTIMO_TIPO, s.castigo.tipo);
+        else if (s.apelo != null && !s.apelo.tipo.isEmpty()) e.putString(ULTIMO_TIPO, s.apelo.tipo);
         e.apply();
         return 200;
     }

@@ -63,6 +63,9 @@ public class SuporteBrTest {
         assertNull(new SuporteBr.Situacao(new JSONObject("{\"castigo\":{\"tipo\":\"outra-coisa\"},\"apelo\":{\"pedido\":\"../x\"}}")).castigo);
         assertNull(new SuporteBr.Situacao(new JSONObject("{\"apelo\":{\"pedido\":\"../x\",\"resultado\":\"aceito\"}}")).apelo);
         assertNull(new SuporteBr.Situacao(new JSONObject("{}")).castigo);
+        assertEquals("silencio", new SuporteBr.Situacao(new JSONObject("{\"apelo\":{\"pedido\":\"P9\",\"tipo\":\"silencio\"}}")).apelo.tipo);
+        assertEquals("", new SuporteBr.Situacao(new JSONObject("{\"apelo\":{\"pedido\":\"P9\",\"tipo\":null}}")).apelo.tipo);
+        assertEquals("", new SuporteBr.Situacao(new JSONObject("{\"apelo\":{\"pedido\":\"P9\",\"tipo\":\"outra-coisa\"}}")).apelo.tipo);
     }
 
     @Test public void oNumeroDoPedido_naoSaiDoEndereco() {

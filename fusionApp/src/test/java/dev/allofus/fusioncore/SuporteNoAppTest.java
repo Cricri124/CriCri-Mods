@@ -214,6 +214,20 @@ public class SuporteNoAppTest {
         conferir(motivo, "motivo-sem-chat");
     }
 
+    /** Celular novo, que nunca viu o castigo: quem diz o que saiu é o servidor. */
+    @Test public void aceito_noCelularNovo_oServidorDizOQueSaiu() {
+        SuporteDeTeste.conversa("P9", "Pedir revisão", "punicao", "fechado", "eu|hoje, 15h02|Foi brincadeira.", "equipe|hoje, 17h40|Foi engano nosso.");
+        SuporteDeTeste.situacao = SuporteDeTeste.situacao(null, "P9", "aceito", 0).replace("\"resultado\"", "\"tipo\":\"silencio\",\"resultado\"");
+        SelectorActivity tela = inicio();
+        assertEquals(SuporteBr.SILENCIO, SuporteBr.ultimoTipo(ctx));
+        tela.findViewById(R.id.inicio_castigo_botao).performClick();
+        Intent i = aberta(tela);
+        tela.finish();
+        CastigoPedidoActivity resposta = abrir(CastigoPedidoActivity.class, i);
+        assertEquals("O SEU CHAT VOLTOU", TelaInicialTest.texto(resposta, R.id.resposta_titulo));
+        assertEquals("Você já pode escrever no chat.", TelaInicialTest.texto(resposta, R.id.resposta_sub));
+    }
+
     /** Revisão aceita: a boa notícia no início até a pessoa ler a resposta; depois TUDO PRONTO. */
     @Test public void aceito_apareceAteAPessoaVer() {
         suspenso();
