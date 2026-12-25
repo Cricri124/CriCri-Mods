@@ -320,7 +320,23 @@ public class SuporteNoAppTest {
         assertEquals(Situacao.PRONTO, tela.inicio.estado().situacao);
         assertEquals(AvisoDaFila.CONTA_CAIU, tela.inicio.estado().avisoDaFila);
         assertTrue("quem apaga a chave é a pessoa", SuporteDeTeste.temConta(ctx));
+        // (25/12) a tela CONTA diz a mesma coisa que o início, e como resolver
+        tela.findViewById(R.id.inicio_aviso_fila).performClick();
+        assertEquals("Desligou. Para ligar de novo, é só entrar numa sala do CRICRI BR.", TelaInicialTest.texto(tela, R.id.chave_br_status));
+        assertEquals("1 de 2 pronto", TelaInicialTest.texto(tela, R.id.passos_selo));
+        assertEquals(android.view.View.GONE, tela.findViewById(R.id.chave_br_site).getVisibility());
+        assertEquals(android.view.View.VISIBLE, tela.findViewById(R.id.chave_br_mais).getVisibility());
+        assertEquals(android.view.View.VISIBLE, tela.findViewById(R.id.chave_br_passos).getVisibility());
         tela.finish();
+
+        // o servidor voltou a dizer que ela vale: tudo como antes
+        SuporteDeTeste.statusDaSituacao = 200;
+        FilaDeTeste.status = 200;
+        SuporteDeTeste.passouOMinuto(ctx);
+        tela = inicio();
+        assertEquals("Ligada. Não precisa entrar de novo.", TelaInicialTest.texto(tela, R.id.chave_br_status));
+        tela.finish();
+        FilaDeTeste.status = 401;
 
         // estava suspensa e a chave deixou de valer: a janela de antes não fica presa na tela
         SuporteDeTeste.statusDaSituacao = 200;

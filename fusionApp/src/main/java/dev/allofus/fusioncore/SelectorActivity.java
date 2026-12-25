@@ -526,7 +526,11 @@ public class SelectorActivity extends AppCompatActivity {
     /** Asks what is true of the account (at most once a minute, off the screen's thread) and paints it. JOGAR never waits for it. */
     private void perguntarSituacao() {
         if (semInternet()) return;
-        SuporteBr.perguntar(this, () -> { if (!isDestroyed() && !isFinishing()) pintarInicio(); });
+        SuporteBr.perguntar(this, () -> {
+            if (isDestroyed() || isFinishing()) return;
+            pintarInicio();
+            if (SuporteBr.contaCaiu(this) != pintouCaiu) populateChaveBr();
+        });
     }
 
     // "Você volta em 2 dias e 5 horas" goes down with the screen open; at zero the window leaves by itself.
@@ -1325,7 +1329,7 @@ public class SelectorActivity extends AppCompatActivity {
                 : ligados == 1 ? getString(R.string.resumo_um_mod)
                 : getString(R.string.resumo_mods_format, ligados);
         String linha = getString(R.string.resumo_format, quem, mods);
-        boolean faltaBr = entra && !ChaveBr.temChave(this);
+        boolean faltaBr = entra && !brLigada();
         resumo.setText(faltaBr ? getString(R.string.resumo_falta_br, linha) : linha);
 
         // (21/12, login fácil; protótipo 01) the big button says the next step
@@ -1371,7 +1375,7 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void pintarPassos() {
         Conta.Login login = Conta.carregar(this);
-        boolean google = (login != null && login.valido()) || Conta.renovaSozinho(this), br = ChaveBr.temChave(this);
+        boolean google = (login != null && login.valido()) || Conta.renovaSozinho(this), br = brLigada();
         pintarPasso(1, R.id.passo1_cartao, R.id.passo1_marca, R.id.passo1_barra, google ? FEITO : AGORA);
         pintarPasso(2, R.id.passo2_cartao, R.id.passo2_marca, R.id.passo2_barra, br ? FEITO : google ? AGORA : DEPOIS);
         // the mini steps start with JOGAR: they make sense once the Google login is there
@@ -1596,9 +1600,15 @@ public class SelectorActivity extends AppCompatActivity {
 
     // ---- the CRICRI BR mod key (tools/ChaveBr): pasted from the site, kept encrypted ----
 
+    /** (25/12) Com a chave aqui e o servidor dizendo que ela não vale, a conta NÃO está ligada: "Ligada" ao lado de "desligou" confundia. */
+    private boolean brLigada() { return ChaveBr.temChave(this) && !SuporteBr.contaCaiu(this); }
+
+    private boolean pintouCaiu;
+
     private void populateChaveBr() {
-        boolean tem = ChaveBr.temChave(this);
-        ((TextView) findViewById(R.id.chave_br_status)).setText(tem ? R.string.chave_br_ligada : R.string.chave_br_sem);
+        boolean tem = brLigada();
+        pintouCaiu = SuporteBr.contaCaiu(this);
+        ((TextView) findViewById(R.id.chave_br_status)).setText(tem ? R.string.chave_br_ligada : pintouCaiu ? R.string.chave_br_caiu : R.string.chave_br_sem);
         MaterialButton botao = findViewById(R.id.chave_br_botao);
         String aguardando = tem ? null : dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
         // The account links by itself in the first CRICRI BR lobby (the card says so, with the 3 steps). The button exists only while a link
@@ -1606,7 +1616,7 @@ public class SelectorActivity extends AppCompatActivity {
         // the key was a filled "Apagar" beside it, the loudest thing of the block, done in one tap with no question; it is in the ⋮ now.
         botao.setVisibility(aguardando != null ? View.VISIBLE : View.GONE);
         View mais = findViewById(R.id.chave_br_mais);
-        mais.setVisibility(tem ? View.VISIBLE : View.GONE);
+        mais.setVisibility(ChaveBr.temChave(this) ? View.VISIBLE : View.GONE);
         mais.setOnClickListener(this::menuDaChaveBr);
         // (06/12) the level needs the CRICRI BR account: without it the line above says so and the button logs in
         findViewById(R.id.conta_nivel).setVisibility(tem ? View.VISIBLE : View.GONE);
@@ -1671,8 +1681,8 @@ public class SelectorActivity extends AppCompatActivity {
 
     private void conectarOuAbrirSite() {
         String link = dev.allofus.fusioncore.tools.ConectarBr.linkEmAndamento();
-        if (link != null && !ChaveBr.temChave(this)) abrirNoNavegador(link);
-        else if (!ChaveBr.temChave(this)) conectarBr();
+        if (link != null && !brLigada()) abrirNoNavegador(link);
+        else if (!brLigada()) conectarBr();
         populateChaveBr();
     }
 

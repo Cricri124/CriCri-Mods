@@ -28,6 +28,7 @@
     <string name="chave_br_titulo">Conta do CRICRI BR</string>
     <string name="chave_br_sem">Não tem senha. Liga sozinha na 1ª vez que você entra numa sala do CRICRI BR.</string>
     <string name="chave_br_ligada">Ligada. Não precisa entrar de novo.</string>
+    <string name="chave_br_caiu">Desligou. Para ligar de novo, é só entrar numa sala do CRICRI BR.</string>
     <string name="chave_br_site">Abrir o site já logado</string>
     <string name="chave_br_site_abrindo">Abrindo o site…</string>
     <string name="chave_br_site_sem_conta">Primeiro toque em JOGAR e entre numa sala do CRICRI BR: a conta liga sozinha.</string>

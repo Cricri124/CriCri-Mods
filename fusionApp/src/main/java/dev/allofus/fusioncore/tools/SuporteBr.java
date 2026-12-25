@@ -366,6 +366,12 @@ public final class SuporteBr {
     /** O servidor já disse (200, 401, 404...) o que vale nesta conta desde que o app abriu? Sem isso, um 401 das outras não prova nada. */
     public static boolean respondeu() { return SEM_REDE && !servidorDeTeste || statusDaSituacao > 0 && statusDaSituacao != 429 && statusDaSituacao < 500; }
 
+    /**
+     * A própria situação respondeu 401: a chave guardada não vale mais (não é suspensão, que responde 200). Vale até a chave mudar ou o servidor
+     * dizer outra coisa; quem liga de novo é a próxima sala do CRICRI BR.
+     */
+    public static boolean contaCaiu(Context c) { return statusDaSituacao == 401 && ChaveBr.temChave(c); }
+
     /** O tipo do último castigo visto aqui: quando o pedido é aceito, o castigo some da resposta e a tela ainda precisa dizer o que saiu. */
     public static String ultimoTipo(Context c) { return prefs(c).getString(ULTIMO_TIPO, SUSPENSAO); }
 
