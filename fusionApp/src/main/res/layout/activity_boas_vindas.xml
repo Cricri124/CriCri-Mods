@@ -135,17 +135,18 @@
             android:minHeight="52dp"
             android:text="@string/bv_voltar" />
 
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
+        <!-- (25/12) o que sobra da linha: "Concordo, começar" saía cortado na direita em tela de 360dp -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/bv_proximo"
             style="@style/CriCri.Button"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
             android:minHeight="52dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:textSize="16sp"
             android:text="@string/bv_proximo" />
     </LinearLayout>
 </LinearLayout>

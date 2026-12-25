@@ -1,15 +1,15 @@
-# Política de privacidade do CriCri Mods — texto 4 (a live: YouTube, fila e /ia; Lobby Vivo, aprovado em 21/12)
+# Política de privacidade do CriCri Mods — texto 6 (25/12: o que vai junto no pedido de ajuda pelo app; antes, a live: YouTube, fila e /ia; Lobby Vivo, aprovado em 21/12)
 
 > O CriCri aprovou em 06/12 publicar nesta madrugada ("essa madrugada ja pode liberar os termos e terem que aceitar dnv"). Texto =
 > TERMOS-NOVOS-JUNTOS.md, sem as marcas 🆕. Contato decidido por ele: "Suporte do site"
 > (cricribr.com.br/suporte pede login: por isso o e-mail público cricricontato@gmail.com, o mesmo da ficha da Play).
-> O mesmo texto está no app (`politica_privacidade_texto`, aceite VERSAO 5) e na página `docs/play-store/loja/privacidade-app.html`,
+> O mesmo texto está no app (`politica_privacidade_texto`, aceite VERSAO 6) e na página `docs/play-store/loja/privacidade-app.html`,
 > que sobe para https://cricribr.com.br/mods/privacidade-app.html. Mudou aqui, muda lá.
 
 ---
 
 **Política de privacidade do CriCri Mods**
-Última atualização: 22 de dezembro de 2026
+Última atualização: 25 de dezembro de 2026
 
 O CriCri Mods é um app gratuito, feito pelo CriCri (canal de Among Us), que abre o Among Us instalado no seu celular com os mods do CriCri. Este texto explica que dados o app usa, para quê e como apagar.
 
@@ -28,6 +28,7 @@ Pela Play Store. Os mods vêm dentro do app: ele não baixa código de lugar nen
 - **Fila da live (opcional):** se você entrar na fila de um criador, o CRICRI BR guarda o seu lugar, quantas partidas você jogou nela e, se você esperou e não jogou, a data, para você ter preferência na próxima live. Essa data some quando você joga ou em 14 dias.
 - **Chat da live no YouTube:** quando o criador liga o chat da live, o servidor do CRICRI BR lê esse chat pelos Serviços de API do YouTube: o que foi escrito, o ID e o nome do canal e se é membro. Vale também a Política de Privacidade do Google (policies.google.com/privacy).
 - **Ideias com /ia (opcional):** na live do CriCri, se você mandar uma ideia com /ia (no lobby ou no chat do YouTube), o servidor manda só o texto dela, sem o seu nome nem a sua conta, para a IA da Anthropic (empresa dos Estados Unidos) escolher a próxima partida. As ideias finalistas aparecem na tela da live com o seu nome. O servidor guarda a ideia e o nome só enquanto a live está no ar.
+- **Pedir ajuda pelo app (opcional):** Quando você pede ajuda pelo app e deixa ligada a opção "Mandar junto o erro do app", enviamos junto com a sua mensagem a versão do app, o modelo do seu celular e os mods ligados, só para a equipe resolver o problema. O app mostra antes o que vai, e com a opção desligada nada disso é enviado.
 - **Entrar com o Google no jogo:** acontece nas páginas oficiais do Google e da Innersloth. O app não vê nem guarda a sua senha. Ele guarda no celular o login do jogo (vale cerca de 1 hora) e o nome e o identificador da conta, para lembrar quem entrou.
 - **Mods:** alguns mods conversam com servidores do CriCri — por exemplo, o Servidor CRICRI BR (salas e conta) e a Comunidade do CriCri Replay (o identificador da conta do jogo e o nick, só quando você abre a Comunidade). Cada mod diz isso na página dele, na aba Mods.
 - **Versão Beta (site), não a da loja:** baixa a lista de mods e os mods do site do CRICRI BR. Esse pedido não leva dados seus.

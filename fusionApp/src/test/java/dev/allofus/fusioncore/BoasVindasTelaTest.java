@@ -116,7 +116,7 @@ public class BoasVindasTelaTest {
         assertTrue(mensagem.getText().toString().contains("O QUE SAI DO SEU CELULAR"));
         // (21/12) a live: o que os Termos do CRICRI BR dizem está também aqui, e sem falar de dinheiro
         String politica = mensagem.getText().toString();
-        for (String item : new String[]{ "Canal do YouTube pelo chat da live", "Fila da live (opcional)", "Chat da live no YouTube", "Ideias com /ia", "Anthropic", "30 dias", "14 dias" })
+        for (String item : new String[]{ "Canal do YouTube pelo chat da live", "Fila da live (opcional)", "Chat da live no YouTube", "Ideias com /ia", "Anthropic", "30 dias", "14 dias", "Mandar junto o erro do app" })
             assertTrue("falta na política: " + item, politica.contains(item));
         assertFalse(politica.toLowerCase().contains("pagamento"));
     }
@@ -129,11 +129,14 @@ public class BoasVindasTelaTest {
         BoasVindasActivity a = Robolectric.buildActivity(BoasVindasActivity.class).setup().get();
         // uma página só, com o que mudou, a política inteira no botão e a saída sem concordar
         assertEquals(a.getString(R.string.bv5_titulo), texto(a, R.id.bv_titulo));
-        assertEquals(3, ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildCount());
+        assertEquals(2, ((LinearLayout) a.findViewById(R.id.bv_itens)).getChildCount());
         assertEquals(View.VISIBLE, a.findViewById(R.id.bv_politica).getVisibility());
         assertEquals("Sair", texto(a, R.id.bv_voltar));
         assertEquals(a.getString(R.string.bv_comecar), texto(a, R.id.bv_proximo));
         foto(a, "boas-vindas-" + BuildConfig.CANAL + "-mudou");
+        View botao = a.findViewById(R.id.bv_proximo), barra = a.findViewById(R.id.bv_barra);
+        assertTrue("o botão cabe inteiro na barra", botao.getRight() <= barra.getWidth() - barra.getPaddingRight());
+        assertEquals("em uma linha só", 1, ((TextView) botao).getLineCount());
         a.findViewById(R.id.bv_proximo).performClick();
         assertTrue(a.isFinishing());
         assertFalse(BoasVindasActivity.precisa(ctx));
